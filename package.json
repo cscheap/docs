@@ -9,11 +9,12 @@
     "api:generate": "node scripts/api-reference.mjs",
     "api:check": "node scripts/api-reference.mjs --check",
     "docs:check": "npm run api:check && node scripts/build.mjs",
+    "style:check": "node scripts/style.mjs",
     "docs:build": "node scripts/build.mjs --release",
     "test": "node --test tests/*.test.mjs",
     "test:kv": "node --env-file-if-exists=.env scripts/kv-store.integration.mjs",
     "test:publish-local": "node --env-file-if-exists=.env scripts/publish-local-test.mjs",
-    "check": "npm run typecheck && npm run docs:check && npm test",
+    "check": "npm run typecheck && npm run style:check && npm run docs:check && npm test",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

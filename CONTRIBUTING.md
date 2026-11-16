@@ -35,7 +35,7 @@
 
 ## 编辑入口
 
-代理直接编辑单元文件，获用户明确授权后推送 `master`（GitHub contents API 带 `sha`、409 重试，或 `git push`）。“编辑此页”链接本仓原始正文。生成的 API 参考（`generated: true`）改其 schema / 生成配置后运行 `npm run api:generate`，不编辑生成结果；KV 对象与前端缓存都不是正文权威源。
+代理直接编辑单元文件，获用户明确授权后推送 `master`（GitHub contents API 带 `sha`、409 重试，或 `git push`）。“编辑此页”链接本仓原始正文。API 参考（`generated: true`）没有正文文件，页面由编译器从 `openapi/` 渲染；接口文字在 cscheap-api 中修改，重新导出后运行 `npm run api:generate`；KV 对象与前端缓存都不是正文权威源。
 
 修改后运行 `npm run check`。维护步骤见[编辑流程](docs/architecture/editing.md)与[发布操作](docs/architecture/release-operations.md)。不需要可视化后台或内容索引服务。
 

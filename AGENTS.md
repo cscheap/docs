@@ -11,7 +11,8 @@
 - Git 是正文权威来源。KV / R2 只保存可重建的发布产物（内容寻址对象、频道 manifest、指针、标记）；不能另建一份手工维护的数据库正文。
 - MDX 使用已登记的组件模板和属性（只有 Callout）。新组件代码需要 frontend 部署，不承诺任意 MDX JavaScript 都可以免部署运行。
 - 文档目录、导航、正文、搜索和版本记录必须指向同一频道 manifest。navigation.json 列出每个单元；published 页不得链接到 production 之外的单元，否则生产频道构建失败。
-- generated: true 的单元由 npm run api:generate 生成，只改 openapi/ 投影与生成器，不手改其正文；生成器保留 stage / deprecated / workflow。
+- generated: true 的单元只有 item.json，正文由编译器从 openapi/ 渲染，不提交接口正文；接口文字在 cscheap-api 修改后重新导出，npm run api:generate 登记单元并保留 stage / deprecated / workflow。
+- 手写正文和 OpenAPI 文字都遵守 docs/architecture/writing-guide.md；可机器判断的规则由 npm run style:check 检查。
 - 不实现跨仓自动汇总 PR，不创建独立对外文档站，不把正文更新转换成 frontend 构建触发。
 - 当前前端读取端尚未切到 v3；不得把 KV 激活成功说成线上已读取新内容。
 - 不虚构账号、权限、许可证、生产承诺或版本号；不自动 git commit / push，需用户明确要求（代理定时任务按其自身授权写入）。

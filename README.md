@@ -4,7 +4,7 @@ cs.cheap 的对外文档权威仓库。正文按**内容单元**存放：`conten
 
 内容流程：**Git 单元 → CI 编译（一次编译、按频道投影）→ Workers KV（JSON 对象）+ R2（二进制资源）→ frontend 按频道读取**。仓库只有一个发布分支 `master`；单元的 `stage` 决定它进入哪个频道（`reviewed` 进 preview，`published` 进 preview 与 production）。正文、译文、导航变化不需要构建 frontend；新组件或不兼容契约变化需要先部署前端。
 
-当前正文为 **93 个单元 × 3 种语言 = 279 页**，其中 55 个 API 参考单元由生成器从固定 API 版本生成。Fumadocs 工具链生成标题 ID、目录和搜索结构，Shiki 在编译时生成双主题代码高亮；前端不执行 MDX，也不在请求中深校验正文。
+当前正文为 **93 个单元 × 3 种语言 = 279 页**，其中 55 个 API 参考单元没有正文文件，页面在构建时从固定 API 版本的 OpenAPI 渲染。Fumadocs 工具链生成标题 ID、目录和搜索结构，Shiki 在编译时生成双主题代码高亮；前端不执行 MDX，也不在请求中深校验正文。
 
 ## 本地命令
 
@@ -42,7 +42,7 @@ content/<section>/<page>/
 | `stage` | `draft` / `reviewed` / `published` / `held` / `retired` |
 | `deprecated` | 可选布尔，默认 false |
 | `sources` | 非空、无重复：`spider` / `refinery` / `api` / `frontend` |
-| `generated` | 可选；`true` 表示由 `npm run api:generate` 生成，不得手改正文 |
+| `generated` | 可选；`true` 表示正文由编译器从 `openapi/` 渲染，单元目录下只有 `item.json` |
 | `workflow` | 非空数组，只追加。每项 `{ stage, by, at, note? }`：`by` ∈ `human` / `claude-code` / `grok` / `chatgpt` / `claude`；`at` 为 RFC 3339 UTC、以 `Z` 结尾；`note` ≤ 500 字。`at` 单调不减，末项 `stage` 必须等于顶层 `stage` |
 
 `stage` 与频道：
@@ -93,8 +93,9 @@ Grok / ChatGPT / Claude 等代理直接向 `master` 写单元，两种方式等�
 | [编辑流程](docs/architecture/editing.md) | stage 流转、workflow 日志、代理写入 |
 | [发布与回滚](docs/architecture/publishing.md) | 键布局、频道、激活算法、一致性模型与读取协议 |
 | [发布操作](docs/architecture/release-operations.md) | 命令、Secrets、Actions、回滚、本地验收 |
-| [写作规范](docs/architecture/writing-guide.md) | 任务优先、示例、成功判断与翻译 |
+| [写作规范](docs/architecture/writing-guide.md) | 页面类型、结构、标点、术语、示例与翻译 |
 | [贡献指南](CONTRIBUTING.md) | 事实来源与编写规范 |
 | [内容契约 v3 决策](docs/decisions/0006-content-contract-v3.md) | 为什么按页拆分、KV 交付、stage 分频道 |
+| [接口参考渲染与书写规范决策](docs/decisions/0007-openapi-rendered-reference-and-writing-rules.md) | 为什么接口正文只来自 OpenAPI，书写规范如何强制 |
 
 对外导航按“开始使用 → 常用操作 → 账号与费用 → 问题排查 → API 参考 → 进阶：自定义费率 → 附录：概念与原理”组织。目录路径保持不变，`concepts/` 对应附录；项目名称只用于维护责任与来源追踪。

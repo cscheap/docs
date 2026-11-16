@@ -36,5 +36,6 @@ flowchart LR
 - [内容发布](publishing.md)
 - [发布操作](release-operations.md)
 - [内容契约 v3 决策](../decisions/0006-content-contract-v3.md)
+- [接口参考渲染与书写规范决策](../decisions/0007-openapi-rendered-reference-and-writing-rules.md)
 
 93 个单元、279 页正文及其业务 SHA 基线从 v2 无损迁入（源提交 `f11a521a0dcd32636ad04495414f207f38657451`，全部 `stage: published`）。frontend 读取端切到 v3 是独立任务；历史验证报告保留原时间点事实。

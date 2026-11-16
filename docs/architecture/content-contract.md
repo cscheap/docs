@@ -25,7 +25,7 @@ content/<section>/<page>/
   "stage": "published",                             // draft | reviewed | published | held | retired
   "deprecated": false,                              // 可选，默认 false
   "sources": ["api"],                               // 非空、无重复：spider | refinery | api | frontend
-  "generated": true,                                // 可选；true = 由生成器生成，不得手改正文
+  "generated": true,                                // 可选；true = 正文由编译器从 openapi/ 渲染，目录下只有 item.json
   "workflow": [                                     // 非空、只追加
     { "stage": "published", "by": "claude-code", "at": "2026-11-04T08:00:00Z", "note": "migrated from v2" }
   ]
@@ -100,6 +100,6 @@ manifest 是对象类型的唯一出处：读取端按 `pages[].object` 用 Page
 
 ## 客户 API 内容
 
-API 字段和结构来自 baselines/api.json 锁定 SHA 的公开导出，由 `scripts/api-reference.mjs` 生成 `content/api/reference/<group>/<name>/` 单元。筛选 hidden operation，并仅纳入 roles 为空或包含 user 的客户接口；管理员专用与机器专用端点排除，描述在「Administrators」小节处截断，`scope` 查询参数去掉。
+API 字段和结构来自 baselines/api.json 锁定 SHA 的公开导出，由 `scripts/api-reference.mjs` 登记 `content/api/reference/<group>/<name>/` 单元，正文由编译器调用 `scripts/api-render.mjs` 从 `openapi/` 渲染，不提交到 Git（[ADR 0007](../decisions/0007-openapi-rendered-reference-and-writing-rules.md)）。筛选 hidden operation，并仅纳入 roles 为空或包含 user 的客户接口；管理员专用与机器专用端点排除，描述在「Administrators」小节处截断，`scope` 查询参数去掉。
 
-生成器**拥有** `docId`、`slug`、`kind`、`sources`、`generated: true` 与三个 `.mdx` 全文（译文 `sourceDigest` 按上文规则计算）；`stage`、`deprecated`、`workflow` 若单元已存在则原样保留。新单元初始 `stage: draft`，`workflow` 一条 `{ stage: "draft", by: "claude-code", at: <baselines/api.json.capturedOn + "T00:00:00Z">, note: "generated from api baseline <commit 前 12 位>" }`，取基线日期而非当前时间，保证重复生成确定。`--check` 只比较生成器拥有的字段与文件。参考页路径由显式映射固定，不因函数名或 tag 改名改变 URL。
+生成器**拥有** `docId`、`slug`、`kind`、`sources`、`generated: true`。生成单元目录下只有 `item.json`，出现 `.mdx` 会使构建失败；页面的 title 取接口 summary，description 取接口说明的第一句；`stage`、`deprecated`、`workflow` 若单元已存在则原样保留。新单元初始 `stage: draft`，`workflow` 一条 `{ stage: "draft", by: "claude-code", at: <baselines/api.json.capturedOn + "T00:00:00Z">, note: "generated from api baseline <commit 前 12 位>" }`，取基线日期而非当前时间，保证重复生成确定。`--check` 只比较生成器拥有的字段，并确认每个接口在三种语言下都能渲染。参考页路径由显式映射固定，不因函数名或 tag 改名改变 URL。

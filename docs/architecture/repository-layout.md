@@ -11,7 +11,7 @@ docs/
 │   ├── get-started/
 │   ├── concepts/
 │   ├── guides/
-│   ├── api/                      # api/reference/<group>/<name>/ 由生成器生成（generated: true）
+│   ├── api/                      # api/reference/<group>/<name>/ 只有 item.json，正文由 openapi/ 渲染
 │   ├── billing/
 │   ├── dashboard/
 │   └── support/
