@@ -134,3 +134,10 @@ test('TC-06 reference-style images cannot bypass repository asset restrictions',
   const root = await fixtureRepo({ units: [intro({ en: { body: '## H\n\n![external][image]\n\n[image]: https://example.com/image.png\n' } })] }); t.after(() => cleanup(root));
   await assert.rejects(compile({ root, docsCommit: COMMIT }));
 });
+
+test('bold, emphasis and strikethrough compile and are indexed as plain text', async () => {
+  const { compileBody } = await import('../scripts/mdx.mjs');
+  const { body, structuredData } = await compileBody('## Head\n\nOpen **Settings** now, *really* ~~not~~.\n\n| a |\n| --- |\n| **x** |\n', []);
+  assert.ok(JSON.stringify(body).includes('"tagName":"strong"'));
+  assert.equal(structuredData.contents[0].content, 'Open Settings now, really not.');
+});

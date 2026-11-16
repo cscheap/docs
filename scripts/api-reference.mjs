@@ -1,61 +1,11 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { Item } from '../contracts/schema.ts';
-import { serializeItem, serializeLocaleFile, sourceDigestOf, LOCALE_FILES } from './unit.mjs';
+import { serializeItem, LOCALE_FILES } from './unit.mjs';
+import { operations, closure, renderOperation } from './api-render.mjs';
 
 const locales = ['en', 'zh-CN', 'ru'];
-const operations = [
-  ['get', '/prices', 'prices/get-price'], ['post', '/prices/batch', 'prices/batch-prices'],
-  ['get', '/prices/export', 'prices/export-prices'], ['get', '/websites', 'markets/list-markets'],
-  ['get', '/websites/{code}', 'markets/get-market'], ['get', '/websites/{code}/fee-schedule', 'markets/get-fees'],
-  ['get', '/currencies', 'currencies/list-currencies'], ['get', '/currencies/{currency_id}', 'currencies/get-currency'],
-  ['get', '/me', 'account/get-account'], ['get', '/config', 'platform/get-config'],
-  ['get', '/endpoints', 'platform/list-endpoints'], ['get', '/health', 'platform/get-health'],
-  ['get', '/status', 'platform/get-status'],
-  ['get', '/fee-workspace', 'fees/get-fee-workspace'],
-  ['get', '/calculation-chains', 'calculation-chains/list-chains'],
-  ['post', '/calculation-chains', 'calculation-chains/create-chain'],
-  ['get', '/calculation-chains/search', 'calculation-chains/search-chains'],
-  ['post', '/calculation-chains/validate', 'calculation-chains/validate-chain'],
-  ['post', '/calculation-chains/preview', 'calculation-chains/preview-chain'],
-  ['get', '/calculation-chains/{calculation_chain_id}', 'calculation-chains/get-chain'],
-  ['put', '/calculation-chains/{calculation_chain_id}', 'calculation-chains/update-chain'],
-  ['post', '/calculation-chains/{calculation_chain_id}/deprecate', 'calculation-chains/deprecate-chain'],
-  ['get', '/calculation-chains/{calculation_chain_id}/events', 'calculation-chains/list-chain-events'],
-  ['post', '/calculation-chains/{calculation_chain_id}/fork', 'calculation-chains/fork-chain'],
-  ['get', '/calculation-chains/{calculation_chain_id}/revisions', 'calculation-chains/list-chain-revisions'],
-  ['get', '/calculation-chains/{calculation_chain_id}/revisions/{revision}', 'calculation-chains/get-chain-revision'],
-  ['get', '/fee-operators', 'fee-operators/list-fee-operators'],
-  ['post', '/fee-operators', 'fee-operators/create-fee-operator'],
-  ['get', '/fee-operators/{op_id}', 'fee-operators/get-fee-operator'],
-  ['put', '/fee-operators/{op_id}', 'fee-operators/update-fee-operator'],
-  ['delete', '/fee-operators/{op_id}', 'fee-operators/delete-fee-operator'],
-  ['post', '/fee-operators/{op_id}/fork', 'fee-operators/fork-fee-operator'],
-  ['get', '/fee-operators/{op_id}/revisions', 'fee-operators/list-fee-operator-revisions'],
-  ['get', '/convert-operators', 'convert-operators/list-convert-operators'],
-  ['post', '/convert-operators', 'convert-operators/create-convert-operator'],
-  ['get', '/convert-operators/{op_id}', 'convert-operators/get-convert-operator'],
-  ['put', '/convert-operators/{op_id}', 'convert-operators/update-convert-operator'],
-  ['delete', '/convert-operators/{op_id}', 'convert-operators/delete-convert-operator'],
-  ['post', '/convert-operators/{op_id}/fork', 'convert-operators/fork-convert-operator'],
-  ['get', '/convert-operators/{op_id}/revisions', 'convert-operators/list-convert-operator-revisions'],
-  ['get', '/convert-operator-groups', 'convert-groups/list-convert-groups'],
-  ['post', '/convert-operator-groups', 'convert-groups/create-convert-group'],
-  ['get', '/convert-operator-groups/{op_id}', 'convert-groups/get-convert-group'],
-  ['put', '/convert-operator-groups/{op_id}', 'convert-groups/update-convert-group'],
-  ['delete', '/convert-operator-groups/{op_id}', 'convert-groups/delete-convert-group'],
-  ['post', '/convert-operator-groups/{op_id}/fork', 'convert-groups/fork-convert-group'],
-  ['get', '/convert-operator-groups/{op_id}/revisions', 'convert-groups/list-convert-group-revisions'],
-  ['get', '/website-calculation-chain-bindings', 'bindings/list-bindings'],
-  ['put', '/website-calculation-chain-bindings/{website_code}/{purpose}', 'bindings/set-binding'],
-  ['delete', '/website-calculation-chain-bindings/{website_code}/{purpose}', 'bindings/reset-binding'],
-  ['get', '/me/currencies', 'my-currencies/list-my-currencies'],
-  ['post', '/me/currencies', 'my-currencies/create-my-currency'],
-  ['get', '/me/currencies/{code}', 'my-currencies/get-my-currency'],
-  ['put', '/me/currencies/{code}', 'my-currencies/update-my-currency'],
-  ['delete', '/me/currencies/{code}', 'my-currencies/delete-my-currency'],
-];
 // Public user docs leave out admin-only content (2026-10-24 ruling): the API keeps it in a trailing
 // Administrators section of each operation description, and the `scope` query parameter (whose
 // non-default value is administrator-only) is dropped from every scoped operation.
@@ -90,28 +40,6 @@ function clean(value) {
       : clean(v);
   }
   return out;
-}
-// Page prose drops bold markers: the Fumadocs structured-data stringifier recurses without end on
-// `**…**` (found 2026-10-25). The JSON blocks and the published OpenAPI keep the original text.
-const prose = text => text.replace(/\*\*([^*\n]+?)\*\*/g, '$1');
-function references(value, found = new Set()) {
-  if (Array.isArray(value)) value.forEach(v => references(v, found));
-  else if (value && typeof value === 'object') {
-    if (value.$ref) {
-      if (!value.$ref.startsWith('#/components/schemas/')) throw new Error('Unexpected external schema reference');
-      found.add(value.$ref.split('/').at(-1));
-    }
-    Object.values(value).forEach(v => references(v, found));
-  }
-  return found;
-}
-function closure(value, schemas) {
-  const needed = references(value);
-  for (const key of needed) {
-    if (!schemas[key]) throw new Error(`Missing API schema ${key}`);
-    references(schemas[key], needed);
-  }
-  return Object.fromEntries([...needed].sort().map(k => [k, schemas[k]]));
 }
 const baseline = await read('baselines/api.json');
 if (!check && !fromOpenapi) {
@@ -163,13 +91,9 @@ if (!check && !fromOpenapi) {
 }
 const provenance = await read('openapi/provenance.json');
 if (provenance.commit !== baseline.commit) throw new Error('Regenerate API reference after updating its baseline');
-const labels = [
-  ['Operation', 'Behavior', 'Usage', 'Request', 'Responses', 'Models', 'Download the public OpenAPI schema'],
-  ['操作', '行为', '用量', '请求', '响应', '模型', '下载公开 OpenAPI schema'],
-  ['Операция', 'Поведение', 'Использование', 'Запрос', 'Ответы', 'Модели', 'Скачать публичную схему OpenAPI'],
-];
-// Unit ownership (plan §1.4): the generator owns docId/slug/kind/sources/generated and the three
-// locale files; stage/deprecated/workflow belong to the review flow and are preserved verbatim.
+// Unit ownership: the generator owns docId/slug/kind/sources/generated. A generated unit is only its
+// item.json; the compiler renders the page from openapi/ (scripts/api-render.mjs), so no reference
+// prose is committed. stage/deprecated/workflow belong to the review flow and are preserved verbatim.
 // New units start as draft with a deterministic timestamp derived from the API baseline date.
 const GENERATED_FIELDS = ['schemaVersion', 'docId', 'slug', 'kind', 'sources', 'generated'];
 const initialWorkflow = () => [{ stage: 'draft', by: 'claude-code', at: `${baseline.capturedOn}T00:00:00Z`, note: `generated from api baseline ${baseline.commit.slice(0, 12)}` }];
@@ -185,26 +109,17 @@ async function outputItem(dir, generated) {
     for (const key of GENERATED_FIELDS) if (JSON.stringify(current[key]) !== JSON.stringify(generated[key])) throw new Error(`Generated field ${key} differs: ${path}`);
   } else { await mkdir(dir, { recursive: true }); await writeFile(path, bytes); }
 }
-const english = new Map();
-for (const [index, locale] of locales.entries()) {
+for (const locale of locales) {
   const schema = await read(`openapi/${locale}.json`), billing = await read(`openapi/${locale}.billing.json`);
   if (sha(await readFile(`openapi/${locale}.json`)) !== provenance.files[locale]) throw new Error('OpenAPI source digest mismatch');
   const actual = Object.entries(schema.paths).flatMap(([p, ms]) => Object.keys(ms).map(m => `${m} ${p}`)).sort();
   if (JSON.stringify(actual) !== JSON.stringify(operations.map(([m,p]) => `${m} ${p}`).sort())) throw new Error('Unexpected public operation');
   await output(`assets/openapi-${locale}.json`, await readFile(`openapi/${locale}.json`, 'utf8'));
   for (const [method, path, suffix] of operations) {
-    const op = schema.paths[path][method], slug = `api/reference/${suffix}`, docId = slug.replaceAll('/', '.');
-    const [operation, behavior, usage, request, responses, models, download] = labels[index];
-    const requestSchema = { ...(op.parameters ? { parameters: op.parameters } : {}), ...(op.requestBody ? { requestBody: op.requestBody } : {}) };
-    const code = value => '```json\n' + JSON.stringify(value, null, 2) + '\n```';
-    const body = `## ${operation}\n\n\`${method.toUpperCase()} ${path}\`\n\n## ${behavior}\n\n${prose(op.description)}\n\n## ${usage}\n\n${code(billing[`${method.toUpperCase()} ${path}`])}\n\n## ${request}\n\n${code(requestSchema)}\n\n## ${responses}\n\n${code(op.responses)}\n\n## ${models}\n\n${code(closure(op, schema.components.schemas))}\n\n[${download}](/assets/openapi-${locale}.json)\n`;
-    const meta = { title: op.summary, description: `${method.toUpperCase()} ${path} — ${op.summary}` };
-    if (index) meta.sourceDigest = sourceDigestOf(english.get(slug));
-    const file = serializeLocaleFile(meta, body);
-    if (!index) english.set(slug, file);
-    const dir = `content/${slug}`;
-    if (!index) await outputItem(dir, { schemaVersion: 3, docId, slug, kind: 'reference', sources: ['api'], generated: true });
-    await output(`${dir}/${LOCALE_FILES[locale]}`, file);
+    const slug = `api/reference/${suffix}`, docId = slug.replaceAll('/', '.'), dir = `content/${slug}`;
+    renderOperation({ locale, schema, billing, method, path }); // every operation must render in every locale
+    if (locale === 'en') await outputItem(dir, { schemaVersion: 3, docId, slug, kind: 'reference', sources: ['api'], generated: true });
+    if (!check) await rm(`${dir}/${LOCALE_FILES[locale]}`, { force: true });
   }
 }
 function structural(value) {

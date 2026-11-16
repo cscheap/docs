@@ -6,6 +6,7 @@ import { resolve, basename, extname, relative, sep } from 'node:path';
 import { parseDocument } from 'yaml';
 import { compileBody, syntaxCheck, visit, toolchain, themes } from './mdx.mjs';
 import { digest, LOCALE_FILES, splitFrontmatter } from './unit.mjs';
+import { operationFor, renderOperation } from './api-render.mjs';
 import {
   Baseline, CHANNELS, Channel, CHANNEL_STAGES, INTRO_SLUG, Item, LIMITS, LOCALES, LocaleFrontmatter, Manifest, PageObject, SearchIndex, Slug, safeUrl,
 } from '../contracts/schema.ts';
@@ -85,6 +86,18 @@ export async function compile({ root = process.cwd(), docsCommit = '0'.repeat(40
   const contentStat = await lstat(contentRoot);
   if (contentStat.isSymbolicLink() || !contentStat.isDirectory()) throw new Error('content/ must be a repository directory');
   const warnings = [], all = [];
+  const exists = async path => { try { await lstat(path); return true; } catch (error) { if (error.code === 'ENOENT') return false; throw error; } };
+  const projections = new Map();
+  const openapi = async locale => {
+    if (!projections.has(locale)) {
+      const provenance = await json('openapi/provenance.json');
+      if (provenance.commit !== baselines.api.commit) throw new Error('OpenAPI projection does not match the api baseline');
+      const text = await textFile(resolve(root, `openapi/${locale}.json`), LIMITS.asset);
+      if (digest(text) !== provenance.files[locale]) throw new Error(`OpenAPI source digest mismatch: ${locale}`);
+      projections.set(locale, { schema: JSON.parse(text), billing: JSON.parse(await textFile(resolve(root, `openapi/${locale}.billing.json`), LIMITS.asset)) });
+    }
+    return projections.get(locale);
+  };
   for (const dir of await units(contentRoot)) {
     const slugPath = relative(contentRoot, dir).split(sep).join('/');
     const itemText = await textFile(resolve(dir, 'item.json'), LIMITS.item);
@@ -95,6 +108,23 @@ export async function compile({ root = process.cwd(), docsCommit = '0'.repeat(40
     }
     if (item.slug !== Slug.parse(slugPath)) throw new Error(`Slug/directory mismatch: ${slugPath}`);
     const files = {};
+    // Generated units carry no body files: their three locales are rendered from the pinned OpenAPI
+    // projection, so the reference text has exactly one source.
+    if (item.generated) {
+      const operation = operationFor(item.slug);
+      if (!operation) throw new Error(`Generated unit has no API operation: ${slugPath}`);
+      for (const locale of LOCALES) {
+        if (await exists(resolve(dir, LOCALE_FILES[locale]))) throw new Error(`Generated unit must not carry body files: ${slugPath}/${LOCALE_FILES[locale]}`);
+        const { title, description, body, unindexedHeading } = renderOperation({ locale, ...(await openapi(locale)), method: operation[0], path: operation[1] });
+        const compiled = await compileBody(body, warnings);
+        const from = compiled.toc.findIndex(h => h.depth === 2 && h.title === unindexedHeading);
+        const skipped = new Set(from < 0 ? [] : compiled.toc.slice(from).map(h => h.url.slice(1)));
+        const structuredData = { headings: compiled.structuredData.headings.filter(h => !skipped.has(h.id)), contents: compiled.structuredData.contents.filter(c => !skipped.has(c.heading)) };
+        files[locale] = { meta: LocaleFrontmatter.parse({ title, description }), ...compiled, structuredData };
+      }
+      all.push({ item, slug: item.slug, files });
+      continue;
+    }
     for (const locale of LOCALES) {
       const path = resolve(dir, LOCALE_FILES[locale]);
       let raw; try { raw = await textFile(path); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }

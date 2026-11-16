@@ -64,7 +64,10 @@ export async function highlight(node,warnings){
   if(lines.map(line=>line.map(([text])=>text).join('')).join('\n')!==node.value)throw new Error('Highlighter changed code text');
   return {type:'codeBlock',lang,...(match?{title:match[1]}:{}),colors,lines};
 }
-const transform=parser().use(remarkHeading).use(remarkStructure).use(remarkRehype,{
+// The default stringifier recurses without end on strong/emphasis/delete; index their text content instead.
+const inlineMarks=new Set(['strong','emphasis','delete']);
+const structure={stringify:{stringify(node,_parent,state,info){if(inlineMarks.has(node.type))return state.containerPhrasing(node,info);}}};
+const transform=parser().use(remarkHeading).use(remarkStructure,structure).use(remarkRehype,{
   handlers:{
     code(_state,node){return node.data.compactCode;},
     mdxJsxFlowElement(state,node){return {type:'component',name:'Callout',props:Object.fromEntries(node.attributes.map(a=>[a.name,a.value])),children:state.all(node)};},

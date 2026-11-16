@@ -7,7 +7,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { serializeItem } from '../scripts/unit.mjs';
-import { REPO } from './helpers.mjs';
+import { REPO, COMMIT } from './helpers.mjs';
+import { compile } from '../scripts/compile.mjs';
+import { renderOperation } from '../scripts/api-render.mjs';
 
 const script = join(REPO, 'scripts/api-reference.mjs');
 async function workspace() {
@@ -57,10 +59,10 @@ test('TC-14 a new unit starts as draft with the API baseline date; --check repor
   assert.equal(generate(dir).status, 0);
   assert.deepEqual(JSON.parse(await readFile(join(unit, 'item.json'), 'utf8')), item, 'deterministic on rerun');
 });
-test('TC-14 an OpenAPI description change updates the three locale files and translation digests but not the flow fields', async t => {
+test('TC-14 an OpenAPI description change reaches the compiled page with no body file in Git', async t => {
   const dir = await workspace(); t.after(() => rm(dir, { recursive: true, force: true }));
   const unit = join(dir, 'content/api/reference/platform/get-health');
-  const before = { item: await readFile(join(unit, 'item.json'), 'utf8'), en: await readFile(join(unit, 'en.mdx'), 'utf8'), zh: await readFile(join(unit, 'zh-CN.mdx'), 'utf8'), ru: await readFile(join(unit, 'ru.mdx'), 'utf8') };
+  const before = await readFile(join(unit, 'item.json'), 'utf8');
   for (const locale of ['en', 'zh-CN', 'ru']) {
     const path = join(dir, `openapi/${locale}.json`); const schema = JSON.parse(await readFile(path, 'utf8'));
     schema.paths['/health'].get.description += ' Changed for the test.';
@@ -70,11 +72,22 @@ test('TC-14 an OpenAPI description change updates the three locale files and tra
     await writeFile(join(dir, 'openapi/provenance.json'), JSON.stringify(provenance, null, 2) + '\n');
   }
   const run = generate(dir); assert.equal(run.status, 0, run.stderr);
-  assert.equal(await readFile(join(unit, 'item.json'), 'utf8'), before.item, 'flow fields untouched');
-  const en = await readFile(join(unit, 'en.mdx'), 'utf8'), zh = await readFile(join(unit, 'zh-CN.mdx'), 'utf8'), ru = await readFile(join(unit, 'ru.mdx'), 'utf8');
-  assert.notEqual(en, before.en); assert.match(en, /Changed for the test/);
-  const digest = `sha256:${createHash('sha256').update(en).digest('hex')}`;
-  for (const text of [zh, ru]) assert.match(text, new RegExp(`sourceDigest: "${digest}"`));
-  assert.notEqual(zh, before.zh); assert.notEqual(ru, before.ru);
+  assert.equal(await readFile(join(unit, 'item.json'), 'utf8'), before, 'flow fields untouched');
+  assert.deepEqual(await readdir(unit), ['item.json'], 'a generated unit is only its item.json');
   assert.equal(await readFile(join(dir, 'assets/openapi-en.json'), 'utf8'), await readFile(join(dir, 'openapi/en.json'), 'utf8'), 'published OpenAPI asset follows the source');
+  const { schema, billing } = { schema: JSON.parse(await readFile(join(dir, 'openapi/en.json'), 'utf8')), billing: JSON.parse(await readFile(join(dir, 'openapi/en.billing.json'), 'utf8')) };
+  assert.match(renderOperation({ locale: 'en', schema, billing, method: 'get', path: '/health' }).body, /Changed for the test/);
+});
+test('TC-14 the compiler renders generated units from openapi/ and rejects committed body files', async t => {
+  const dir = await workspace(); t.after(() => rm(dir, { recursive: true, force: true }));
+  for (const entry of ['navigation.json', 'redirects.json']) await cp(join(REPO, entry), join(dir, entry));
+  await rm(join(dir, 'content'), { recursive: true }); await cp(join(REPO, 'content'), join(dir, 'content'), { recursive: true });
+  const result = await compile({ root: dir, docsCommit: COMMIT });
+  const pages = result.channels.production.manifest.pages.filter(p => p.slug === 'api/reference/prices/get-price');
+  assert.deepEqual(pages.map(p => p.locale).sort(), ['en', 'ru', 'zh-CN']);
+  const page = JSON.parse(result.channels.production.objects.get(pages.find(p => p.locale === 'en').object.sha256));
+  assert.deepEqual(page.toc.filter(h => h.depth === 2).map(h => h.title), ['Usage', 'Parameters', 'Responses', 'Models']);
+  assert.ok(!page.structuredData.headings.some(h => h.content === 'Models'), 'models stay out of the search index');
+  await writeFile(join(dir, 'content/api/reference/prices/get-price/en.mdx'), '---\ntitle: "x"\ndescription: "y"\n---\n\nBody.\n');
+  await assert.rejects(compile({ root: dir, docsCommit: COMMIT }), /Generated unit must not carry body files/);
 });
