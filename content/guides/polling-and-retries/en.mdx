@@ -1,19 +1,38 @@
 ---
 title: "Polling and retries"
-description: "Read recommended_interval_seconds from GET /endpoints."
+description: "Choose a polling interval for regular price updates and retry failed requests without paying for avoidable repeats."
 ---
 
-Use this guide when your application needs regular updates. First complete [your first request](/docs/get-started/first-request), then choose [batch queries](/docs/guides/batch-prices) for a list or [export](/docs/guides/export-prices) for a whole game.
+Use this guide when your application needs regular price updates.
 
+Before you begin, complete [Your first request](/docs/get-started/first-request). Then choose [Batch price queries](/docs/guides/batch-prices) for a list of items, or [Export prices](/docs/guides/export-prices) for a whole game.
 
-## Poll deliberately
+## Choose a polling interval
 
-Read `recommended_interval_seconds` from `GET /endpoints`. It is polling guidance, not a freshness guarantee or a replacement for the request limit. Reuse results among your application's users rather than issuing identical requests for each view.
+1. Read `recommended_interval_seconds` from [`GET /endpoints`](/docs/api/reference/platform/list-endpoints).
+2. Poll no faster than that interval.
+3. Reuse results among the users of your application. Do not send an identical request for each view.
 
-For exports, use `ETag` and `If-None-Match`. Polling faster than snapshot generation does not create newer data.
+`recommended_interval_seconds` is polling guidance. It is not a freshness guarantee, and it does not replace the rate limit.
 
-## Handle failures
+For exports, use `ETag` and `If-None-Match`. Polling faster than the snapshot is generated does not create newer data.
 
-On `429`, honor `Retry-After`. On transient transport errors or `503`, use bounded exponential backoff with jitter and a maximum attempt count. Do not automatically retry invalid parameters, invalid credentials or insufficient credits without fixing their cause.
+## Retry failures
 
-Price routes read data, but successful requests can consume credits. If a response is lost, you may not know whether the server completed and charged it; retrying can incur another charge. Batch requests reduce overhead without removing this uncertainty. Log request IDs when available and avoid logging keys.
+| What you see | What to do |
+| --- | --- |
+| `429` | Wait for the duration in `Retry-After`. |
+| A transient transport error or `503` | Retry with bounded exponential backoff, jitter, and a maximum number of attempts. |
+| Invalid parameters, invalid credentials, or insufficient credits | Fix the cause first. Do not retry automatically. |
+
+## Account for lost responses
+
+<Callout type="warning">
+Price requests read data, but a successful request can consume credits. If a response is lost, you may not know whether the server completed and charged it. A retry can incur another charge.
+</Callout>
+
+Batch requests reduce overhead, but they do not remove this uncertainty. Log request IDs when they are available, and do not log keys.
+
+## Next steps
+
+- [Request costs](/docs/billing/request-costs) to estimate what a polling schedule costs.

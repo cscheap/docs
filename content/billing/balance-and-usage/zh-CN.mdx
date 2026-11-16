@@ -1,17 +1,41 @@
 ---
-title: "余额与用量"
-description: "用有效密钥调用 GET /me。"
-sourceDigest: "sha256:e68acb536f54d3ae1ef336924a5e45937441db05f497a3ccb7af38a99335c556"
+title: "余额和用量"
+description: "通过 API 查看点数总量和有效订阅，并解决与控制台不一致的问题。"
+sourceDigest: "sha256:40bf4d88ff1f6c958b549f223e1c61108a8f7cca8a0c45b34f4ddaa28f0778be"
 ---
 
-## 读取 API 账号视图
+使用 `GET /me` 读取 API 当前为你的账号记录的点数和订阅。这个请求不扣点数。
 
-用有效密钥调用 [GET /me](/docs/api/reference/account/get-account)。`data.credit.total` 是已发放点数，`used` 是已消耗点数，`remaining=max(0, total-used)`。`data.subscription` 描述当前有效时段，无有效订阅时为 null。
+下方命令使用[第一次请求](/docs/get-started/first-request)中设置的环境变量 `CSCHEAP_API_KEY`。
 
-这是 API 当前的账号快照。新购买点数、密钥和资料变更异步同步。控制台钱包余额、点数发放与 API 用量属于不同记录，不一定同一时刻更新。
+## 读取账号
 
-## 排查差异
+```bash
+curl 'https://api.cs.cheap/me' \
+  --header "Authorization: Bearer $CSCHEAP_API_KEY"
+```
 
-确认比较的是同一账号，检查订单是否履约及订阅生效日期，等待同步后刷新。不要把钱包美元余额与点数相加。并发请求下，单次响应的余额提示可能与稍后的账号读取不同。
+| 字段 | 含义 |
+| --- | --- |
+| `data.credit.total` | 已发放的点数 |
+| `data.credit.used` | 已消耗的点数 |
+| `data.credit.remaining` | `max(0, total - used)` |
+| `data.subscription` | 当前有效的时段。没有有效订阅时为 `null` |
 
-当前不提供逐请求 API 历史访问日志。问题持续时保留请求 ID、UTC 时间与订单编号，见[计费排查](/docs/support/billing)。
+全部字段见 [`GET /me` 接口参考](/docs/api/reference/account/get-account)。
+
+## 快照包含的内容
+
+响应是 API 当前的账号快照。新购买的点数、密钥变更和资料变更会异步同步到这里。
+
+控制台中的钱包余额、点数发放和 API 用量是不同的记录。它们不一定在同一时刻更新。
+
+## 解决不一致
+
+1. 确认你比较的是同一个账号。
+2. 检查订单已完成履约，并且订阅处于有效日期内。
+3. 等待同步完成，然后重新读取账号。
+
+不要把钱包中的美元金额加到点数上。并发请求可能让单次响应中的估算值与之后读取的账号数据不同。
+
+API 目前不提供逐请求的访问日志。问题持续存在时，请保留请求 ID、UTC 时间和订单编号，然后查看[计费问题排查](/docs/support/billing)。

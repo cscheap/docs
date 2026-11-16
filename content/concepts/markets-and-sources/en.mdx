@@ -1,18 +1,35 @@
 ---
 title: "Markets and sources"
-description: "market_code identifies the market being quoted."
+description: "Learn how a quote names its market and its data source, and how the API picks one quote when several sources report a market."
 ---
 
-## Two different codes
+Every quote carries two codes. `market_code` identifies the market being quoted, and `provider_code` identifies where the quote was collected.
 
-`market_code` identifies the market being quoted. `provider_code` identifies where the quote was collected. Matching codes mean first-party data; different codes mean another provider reports that market's prices. Several providers can report the same market.
+## Two codes
 
-The API returns at most one row per market and side. A listed quote outranks a delisted quote; among those, first-party data outranks aggregators; freshness breaks the next tie. Consequently, the selected quote need not be the newest quote across all providers.
+| Codes | Meaning |
+| --- | --- |
+| `market_code` equals `provider_code` | First-party data from the market itself. |
+| `market_code` differs from `provider_code` | Another provider reports the prices of that market. |
 
-## Discover coverage
+Several providers can report the same market. `CSCP` is a synthetic valuation code, not a trading venue.
 
-Use [list markets](/docs/api/reference/markets/list-markets) for the current catalogue and [service status](/docs/support/service-status) for collection health. A catalogue entry does not promise a quote for every item, app or side. `CSCP` is a synthetic valuation code, not a trading venue.
+## Which quote the API returns
+
+The API returns at most one row per market and side. When several quotes compete, it applies these rules in order:
+
+1. A listed quote outranks a delisted quote.
+2. First-party data outranks aggregators.
+3. The fresher quote wins.
+
+The selected quote is therefore not always the newest quote across all providers.
+
+## Check coverage
+
+Use [list markets](/docs/api/reference/markets/list-markets) for the current catalogue and [service status](/docs/support/service-status) for collection health. A catalogue entry does not promise a quote for every item, app, or side.
 
 ## Website directory
 
-The site's [Directory](https://cs.cheap/en/directory) groups marketplace and tool links by category. It is a browsing directory, separate from the API's data-source catalogue. A listed external tool is not necessarily a price source. Follow a card's visit link to open that service; its account and transaction rules are managed by that service.
+The [Directory](https://cs.cheap/en/directory) on the website groups market and tool links by category. It is a browsing directory, separate from the data-source catalogue of the API. A listed external tool is not necessarily a price source. The visit link on a card opens that service, and that service manages its own account and transaction rules.
+
+To learn how to read a quote, continue with [price semantics](/docs/concepts/prices).

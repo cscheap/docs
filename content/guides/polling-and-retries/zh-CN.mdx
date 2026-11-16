@@ -1,20 +1,39 @@
 ---
 title: "轮询与重试"
-description: "从 GET /endpoints 读取 recommended_interval_seconds。"
-sourceDigest: sha256:bc48199e41e31b7cdf274e9ba9d46f92297058c664f51c7036bd330dcb68dab6
+description: "为定期更新价格选择轮询间隔，并在重试失败请求时避免本可省下的重复扣费。"
+sourceDigest: "sha256:6a9838a6a5b9b0911af81d52a78408cdd8c908545a9e1da4fdca2090739b656d"
 ---
 
-应用需要定期更新时使用本指南。先完成[第一次请求](/docs/get-started/first-request)，再按需求选择用于一组饰品的[批量查询](/docs/guides/batch-prices)，或用于整个游戏的[导出](/docs/guides/export-prices)。
+你的应用需要定期更新价格时，使用本指南。
 
+开始之前，先完成[第一次请求](/docs/get-started/first-request)。然后为一组饰品选择[批量查询价格](/docs/guides/batch-prices)，或为整个游戏选择[导出价格](/docs/guides/export-prices)。
 
-## 合理轮询
+## 选择轮询间隔
 
-从 `GET /endpoints` 读取 `recommended_interval_seconds`。它是轮询建议，不是新鲜度保证，也不能替代请求限额。应用内部应复用查询结果，避免每次页面展示都发送相同请求。
+1. 从 [`GET /endpoints`](/docs/api/reference/platform/list-endpoints) 读取 `recommended_interval_seconds`。
+2. 轮询频率不要高于这个间隔。
+3. 在你的应用的用户之间复用结果。不要为每次浏览发送相同的请求。
 
-导出使用 `ETag` 与 `If-None-Match`。超过快照生成频率的轮询不会创造更新的数据。
+`recommended_interval_seconds` 是轮询建议。它不是新鲜度保证，也不能代替速率限制。
 
-## 处理失败
+对于导出，使用 `ETag` 和 `If-None-Match`。轮询得比快照生成更快，不会得到更新的数据。
 
-`429` 按 `Retry-After` 等待。临时网络错误或 `503` 使用有上限、带随机抖动的指数退避，并限制重试次数。参数、凭证或点数问题应先修复原因，不能盲目自动重试。
+## 重试失败的请求
 
-价格接口虽然只读数据，成功请求仍可能消耗点数。响应丢失时，无法确定服务端是否已完成并扣费，再次请求可能再次扣费。批量查询可以减少开销，但不能消除这种不确定性。记录可用的请求 ID，不要记录密钥。
+| 看到什么 | 怎么处理 |
+| --- | --- |
+| `429` | 按 `Retry-After` 给出的时长等待。 |
+| 暂时的传输错误或 `503` | 用有上限的指数退避重试，加入随机抖动，并限制最大尝试次数。 |
+| 参数无效、凭证无效或点数不足 | 先解决原因。不要自动重试。 |
+
+## 考虑丢失的响应
+
+<Callout type="warning">
+价格请求只读取数据，但成功的请求可能消耗点数。如果响应丢失，你可能无法知道服务器是否已完成请求并扣费。重试可能再次扣费。
+</Callout>
+
+批量请求能减少开销，但不能消除这种不确定性。有请求 ID 时把它记入日志，不要把密钥记入日志。
+
+## 下一步
+
+- [请求费用](/docs/billing/request-costs)，估算一个轮询计划的费用。

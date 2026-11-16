@@ -1,16 +1,37 @@
 ---
 title: "Manage your API key"
-description: "Open Settings after verifying a real email."
+description: "Find, copy, and regenerate the API key for your account, and keep it safe."
 ---
 
-## View and copy
+Each account has one active API key. You can view and copy it at any time, and replace it when it is exposed. You need a real, verified email address first.
 
-After verifying a real email, open the dashboard overview or Settings. An eligible account without an active key receives its first key automatically when either page opens. The overview lets you reveal and copy the key quickly, and the API key section in Settings lets you reveal and copy the current full key again; it is not a one-time display.
+## View and copy the key
 
-There is one active key per account. Treat it as a credential: deploy it to your own backend and avoid public client code or shared screenshots.
+1. Open the dashboard overview or Settings.
+2. Reveal the key.
+3. Copy it.
 
-## Regenerate
+An eligible account without an active key receives its first key automatically when either page opens. The API key section in Settings shows the current full key again whenever you need it. It is not a one-time display.
 
-Use the regenerate action to replace the active key. The old key is revoked and a new one is issued, with a five-minute generation cooldown. Update every client using the old key. Changes reach the API asynchronously, so do not assume instantaneous activation or revocation.
+Treat the key as a credential. Deploy it to your own backend, and keep it out of public client code and shared screenshots.
 
-Regeneration does not reset account credits, usage or rate limits. If a key is exposed, regenerate it and remove the exposed copy from logs and configuration. See [API authentication](/docs/api/authentication).
+## Regenerate the key
+
+<Callout type="warning">
+Regenerating revokes the old key. Every client that uses the old key stops working until you update it.
+</Callout>
+
+1. Open the API key section in Settings.
+2. Use the regenerate action.
+3. Update every client that uses the old key.
+
+Key generation has a five-minute cooldown. Changes reach the API asynchronously, so do not assume that activation or revocation is instant.
+
+Regeneration does not reset account credits, usage, or rate limits.
+
+## Respond to an exposed key
+
+1. Regenerate the key.
+2. Remove the exposed copy from logs and configuration.
+
+To send the key with a request, see [API authentication](/docs/api/authentication).

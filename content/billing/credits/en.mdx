@@ -1,16 +1,29 @@
 ---
 title: "Credits"
-description: "Credits are integer units for API usage."
+description: "Understand what credits are, where they come from, and how a subscription changes what you pay."
 ---
 
-## Credits and money are separate
+Credits are integer units that pay for API usage. They are separate from the money in your wallet.
 
-Credits are integer units for API usage. Wallet balance is money in USD used to buy products. Topping up the wallet does not by itself grant a credit pack: the product order must be fulfilled.
+## Credits and wallet money
 
-Credits can come from purchased products, valid redemption codes and unlocked daily check-in rewards. The API records consumption against the account, so replacing a key does not reset usage.
+Wallet balance is money in USD that you use to buy products. Topping up the wallet does not grant credits by itself. The product order must be fulfilled first.
 
-## Subscription effect
+Credits cannot be withdrawn from the wallet or transferred.
 
-While a subscription is active, non-premium price requests are credit-free. Rate limits still apply. When the window ends, requests return to credit billing if enough credits remain. A future queued subscription is not active early.
+## Where credits come from
 
-Use [request costs](/docs/billing/request-costs) to estimate consumption and [balance and usage](/docs/billing/balance-and-usage) to read account counters. Credits are not a wallet withdrawal or transfer mechanism.
+- Purchased products
+- Valid redemption codes
+- Unlocked daily check-in rewards
+
+The API records consumption against the account. Replacing an API key does not reset usage.
+
+## How a subscription changes billing
+
+- While a subscription is active, non-premium price requests cost no credits.
+- Rate limits still apply.
+- When the subscription window ends, requests return to credit billing if enough credits remain.
+- A queued future subscription does not become active early.
+
+Next, estimate consumption with [request costs](/docs/billing/request-costs), or read your counters in [balance and usage](/docs/billing/balance-and-usage).

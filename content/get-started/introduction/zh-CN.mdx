@@ -1,30 +1,31 @@
 ---
 title: "开始使用 cs.cheap"
-description: "从查询一件饰品开始，为你的应用接入多个市场的价格。"
-sourceDigest: sha256:35882b6f539c130127de2163fdeaae73894615173e2621e43b90447d9dc38556
+description: "了解 cs.cheap 提供什么，以及完成第一次价格请求和后续任务分别要读哪一页。"
+sourceDigest: "sha256:579881db589c18dc572c943a8805c685470dd7088c0c5722c2f924c3417839cb"
 ---
 
-cs.cheap 让你的应用通过一个 API 读取多个市场的饰品价格。先查询一件 CS2 饰品，再根据需要改用批量查询或全量导出。
+cs.cheap 让你的应用通过一个 API 读取多个市场的饰品价格。先查询一件 CS2 饰品。饰品数量增加后，再改用批量请求或导出。
 
-## 查到你的第一条价格
+## 获取第一个价格
 
-按照[发起第一次请求](/docs/get-started/first-request)登录账号、复制 API Key，再运行一条命令。同一页会告诉你如何判断请求成功，以及出错后怎么办。你需要一个安装了 curl 的终端，以及 credits 或有效订阅。
+1. 按[第一次请求](/docs/get-started/first-request)操作。你会登录、复制 API 密钥并运行一条命令。同一页说明如何判断响应成功，以及如何处理常见错误。
+2. 按[读懂价格结果](/docs/get-started/read-price-data)操作，找出市场、金额、币种和更新时间。
 
-接着[读懂查询结果](/docs/get-started/read-price-data)，找到市场、金额、币种和更新时间。详细概念可以等用到时再读。
+你需要一个带 curl 的终端，以及点数或有效订阅。详细概念可以等用到时再读。
 
-## 选择你接下来要做的事
+## 选择下一个任务
 
-| 我想…… | 阅读 |
+| 目标 | 阅读 |
 | --- | --- |
 | 查询一件饰品或筛选市场 | [查询单件饰品](/docs/guides/query-prices) |
 | 跟踪一组饰品 | [批量查询价格](/docs/guides/batch-prices) |
 | 下载整个游戏的价格 | [导出价格](/docs/guides/export-prices) |
 | 定期刷新数据 | [轮询与重试](/docs/guides/polling-and-retries) |
-| 了解一次请求花多少 credits | [请求费用](/docs/billing/request-costs) |
-| 排查价格缺失或过旧 | [数据缺失或过旧](/docs/support/missing-or-stale-data) |
+| 了解一次请求的费用 | [请求费用](/docs/billing/request-costs) |
+| 处理缺失或过旧的价格 | [数据缺失或陈旧](/docs/support/missing-or-stale-data) |
 
-## 用到时再查细节
+## 需要时查阅细节
 
-[API 参考](/docs/api/overview)提供参数和返回字段。附录解释[币种](/docs/concepts/currencies)、[新鲜度](/docs/concepts/freshness)、[市场手续费](/docs/concepts/marketplace-fees)和 [CSCP 估值](/docs/concepts/valuation)。
+[API 参考](/docs/api/overview)说明请求参数和响应字段。附录解释[币种](/docs/concepts/currencies)、[新鲜度](/docs/concepts/freshness)、[市场费率规则](/docs/concepts/marketplace-fees)和 [CSCP 估值](/docs/concepts/valuation)。
 
-价格是采集到的市场数据。用于购买决策前，请检查数据时间和可用状态。
+价格描述的是已观测到的市场数据。用它做购买决定之前，先检查数据的时间和可用性。

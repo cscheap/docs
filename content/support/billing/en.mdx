@@ -1,18 +1,44 @@
 ---
 title: "Billing troubleshooting"
-description: "Confirm that you are signed in to the account that made the purchase."
+description: "Find out why a purchase is not visible, why an order stays pending, or why an API request cost more than you expected."
 ---
 
-## Credits or subscription not visible
+Use this page when credits or a subscription are missing, when a payment does not complete an order, or when an API cost surprises you.
 
-Confirm that you are signed in to the account that made the purchase. Check the order is completed, not pending, and inspect the subscription's start and end dates. A queued future period is not active yet. Allow for synchronization before comparing the dashboard with `GET /me`.
+## Credits or subscription are not visible
 
-## Payment sent but order pending
+1. Confirm that you are signed in to the account that made the purchase.
+2. Check that the order is completed, not pending.
+3. Inspect the subscription's start and end dates. A queued future period is not active yet.
+4. Allow time for synchronization before you compare the dashboard with `GET /me`.
 
-Review the invoice, network, amount and payment status. A partial payment can leave the order pending. Continue payment through the existing order when appropriate; do not assume a browser return from the provider means final confirmation. Canceling an order does not automatically refund credited wallet funds.
+## Payment was sent but the order is pending
 
-## Unexpected API cost
+Review the invoice, network, amount, and payment status.
 
-Check whether the subscription was active at request time, whether the request returned `200`, the raw batch length and whether an export used `If-None-Match`. A `402` differs from `429` and should not be solved by immediate retries.
+| What you see | What to do |
+| --- | --- |
+| A partial payment left the order pending | Continue the payment through the existing order when that is appropriate. |
+| The browser returned from the payment provider | Check the order status. A return from the provider is not final confirmation. |
+| You canceled the order | Check your wallet. Canceling does not refund credited wallet funds automatically. |
 
-For help, provide an order reference or request ID, UTC time and redacted status. Never provide a wallet seed, private key or API credential.
+## An API request cost more than expected
+
+Check these facts about the request:
+
+- Whether the subscription was active at request time.
+- Whether the request returned `200`.
+- The raw length of the batch.
+- Whether an export used `If-None-Match`.
+
+A `402` is different from a `429`. Do not try to solve a `402` with immediate retries. For the billing rules, see [Request costs](/docs/billing/request-costs).
+
+## Ask for help
+
+Provide an order reference or request ID, the UTC time, and the redacted status.
+
+<Callout type="warning">
+Never provide a wallet seed, a private key, or an API credential.
+</Callout>
+
+To reach the team, see [Contact and issue reports](/docs/support/contact).

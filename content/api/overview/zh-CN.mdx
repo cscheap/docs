@@ -1,24 +1,34 @@
 ---
 title: "API 概览"
-description: "使用 https://api.cs.cheap，本参考中的路由没有版本前缀。"
-sourceDigest: "sha256:1b7b23759352c8f8c4e396f2faa2d6a02cf228aab729f9c388805ffff089288b"
+description: "了解基础地址和响应格式，并找到适合你任务的接口。"
+sourceDigest: "sha256:0301336be08f133a0b51d164ec3a27957daa52bb1241f2d0d97ae3bc27a116d6"
 ---
 
-## 基础地址与格式
+cs.cheap API 通过 HTTPS 提供饰品价格、市场费率和账号数据。本页列出所有接口共用的约定，并帮你找到合适的接口。
 
-使用 `https://api.cs.cheap`，本参考中的路由没有版本前缀。JSON 使用 UTF-8。多数成功响应包含 `data` 和 `meta`，[导出](/docs/api/reference/prices/export-prices)则返回文件。
+## 基础地址和格式
 
-## 选择操作
+- 基础地址是 `https://api.cs.cheap`。路由没有版本前缀。
+- 请求和响应都是 UTF-8 编码的 JSON。
+- 大多数成功响应包含 `data` 和 `meta`。[导出](/docs/api/reference/prices/export-prices)返回的是文件。详见[响应格式](/docs/api/responses)。
 
-| 任务 | 操作 |
+## 选择接口
+
+| 任务 | 接口 |
 | --- | --- |
-| 单个饰品 | `GET /prices` |
-| 最多 1000 个名称，或逐页读取全部饰品 | `POST /prices/batch` |
-| 游戏全量快照 | `GET /prices/export` |
-| 自己的点数与订阅 | `GET /me` |
-| 市场与费率目录 | `GET /websites` 及其读取路由 |
-| 币种目录 | `GET /currencies` 及其读取路由 |
-| 自己的费率工作区、计算链与算子 | `GET /fee-workspace` 及费率相关路由，见[自定义费率](/docs/guides/customize-fees) |
-| 元数据与健康度 | `GET /config`、`/endpoints`、`/health`、`/status` |
+| 查询一件饰品 | [`GET /prices`](/docs/api/reference/prices/get-price) |
+| 查询最多 1000 个名称，或分页读取全部饰品 | [`POST /prices/batch`](/docs/api/reference/prices/batch-prices) |
+| 下载整个游戏的快照 | [`GET /prices/export`](/docs/api/reference/prices/export-prices) |
+| 读取你的点数和订阅 | [`GET /me`](/docs/api/reference/account/get-account) |
+| 读取市场和费率目录 | [`GET /websites`](/docs/api/reference/markets/list-markets) 及其读取路由 |
+| 读取货币目录 | [`GET /currencies`](/docs/api/reference/currencies/list-currencies) 及其读取路由 |
+| 管理你的费率工作台、计算链和运算符 | [`GET /fee-workspace`](/docs/api/reference/fees/get-fee-workspace) 及费率路由。见[自定义费率](/docs/guides/customize-fees)。 |
+| 读取元数据和健康状态 | `GET /config`、`GET /endpoints`、`GET /health`、`GET /status` |
 
-价格、账号与费率路由需要用户 API 密钥，目录、元数据和状态读取公开可用。本参考只包含匿名或普通用户可调用的操作。服务自身的端点目录可能还列出其他角色使用的操作；列出不代表授予调用权限。
+## 访问权限
+
+价格、账号和费率接口需要 API 密钥。目录、元数据和状态读取是公开的。见[认证](/docs/api/authentication)。
+
+本参考只包含匿名或普通用户可以调用的接口。`GET /endpoints` 还可能列出面向其他角色的接口。出现在该列表中不代表你有权调用。
+
+接下来请阅读[认证](/docs/api/authentication)，或发送[第一次请求](/docs/get-started/first-request)。

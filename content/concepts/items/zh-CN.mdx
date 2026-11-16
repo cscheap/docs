@@ -1,15 +1,26 @@
 ---
 title: "饰品与名称"
-description: "使用 app_id 与 market_hash_name 的组合。"
-sourceDigest: "sha256:2196ffeca0979f26e1a30555e2721921f1450a86dc5bf52a2d33d0a48c16b6ab"
+description: "了解价格请求如何标识一件饰品，以及为什么有效的 Steam 名称不一定能查到价格。"
+sourceDigest: "sha256:91e9f46945b2edb375869ef43675372ce3645626252631d9ab28f8ec03829d25"
 ---
 
-## 识别饰品
+价格请求指定的是一件饰品的名称，不是某一条挂单。你用 `app_id` 与 `market_hash_name` 的组合来标识饰品。
 
-使用 `app_id` 与 `market_hash_name` 的组合。默认游戏为 `730`（Counter-Strike 2）。名称区分大小写，磨损、StatTrak 与纪念品等限定可能对应不同饰品。查询参数中的名称应进行 URL 编码，不要手工拼接。
+## 标识饰品
 
-价格查询描述某个名称的饰品在不同市场的报价，不代表具体挂单、磨损数值、贴纸位置或卖家。公开价格接口不接收市场挂单 ID。
+- 默认的 `app_id` 是 `730`（Counter-Strike 2）。
+- 名称必须完全一致，区分大小写。
+- 磨损、StatTrak 与纪念品等限定可能对应不同的饰品。
+- 查询参数中的名称要进行 URL 编码，不要手工拼接。
 
-## 名称覆盖
+例如，`AK-47 | Redline (Field-Tested)` 和 `StatTrak™ AK-47 | Redline (Field-Tested)` 是两件不同的饰品。
 
-采集与名称规范化是不同步骤。已知别名可以映射到标准名称；未知或排除的名称不会自动成为公开价格行。名称在 Steam 中有效，也不保证当前有覆盖数据。详见[名称规范化](/docs/concepts/normalization)与[数据缺失排查](/docs/support/missing-or-stale-data)。
+## 名称不能标识什么
+
+价格查询描述某个名称的饰品在各市场的报价。它不标识具体的挂单、磨损数值、贴纸位置或卖家。公开的价格接口不接收市场的挂单 ID。
+
+## 为什么某个名称可能没有价格
+
+采集与名称规范化是两个独立的阶段。已知别名可以把市场的写法映射到标准名称。未知或被排除的名称不会自动成为公开的价格行。因此，名称在 Steam 中有效并不保证当前有覆盖数据。
+
+规则见[名称规范化](/docs/concepts/normalization)，排查空结果见[数据缺失或陈旧](/docs/support/missing-or-stale-data)。

@@ -1,16 +1,40 @@
 ---
 title: "Authentication"
-description: "Send Authorization: Bearer YOUR_API_KEY on authenticated requests."
+description: "Send your API key with each request and keep it safe when you replace it."
 ---
 
-## Bearer API key
+Price, account, and fee operations require an API key. Public catalogue, metadata, and status reads work without one.
 
-Send `Authorization: Bearer YOUR_API_KEY` on authenticated requests. Obtain your key in [Settings](/docs/dashboard/api-keys) after verifying a real email. A website session cookie is not a substitute for the API key.
+Get your key in [Settings](/docs/dashboard/api-keys) after you verify a real email address.
 
-Keep credentials in server-side configuration. Do not put keys in URLs, screenshots, shared examples or public browser bundles. Catalogue routes marked public do not require a key.
+## Send the key
 
-## Key changes
+Send the key in the `Authorization` header as a bearer token:
 
-Regeneration replaces the existing active key and has a five-minute cooldown. Update clients after regeneration. Account and key changes propagate to the API asynchronously; a newly created key may not work immediately.
+```bash
+curl 'https://api.cs.cheap/me' \
+  --header "Authorization: Bearer $CSCHEAP_API_KEY"
+```
 
-Missing or invalid credentials produce `401`; valid credentials with insufficient permissions produce `403`. A credit shortage is `402`, a different problem. See [authentication troubleshooting](/docs/support/authentication).
+A `200` response confirms that the key works. A website session cookie does not replace the API key.
+
+## Keep the key safe
+
+- Store the key in server-side configuration.
+- Do not put the key in URLs, screenshots, shared examples, or public browser bundles.
+
+## Replace the key
+
+Regenerating a key replaces the active key. You can regenerate once every five minutes. Update your clients afterward.
+
+Account and key changes reach the API asynchronously. A new key may not work immediately.
+
+## Handle authentication failures
+
+| Status | What it means |
+| --- | --- |
+| `401` | The credentials are missing or invalid. |
+| `403` | The credentials are valid but lack permission for the operation. |
+| `402` | The account lacks credits. This is a billing problem, not an authentication problem. |
+
+For step-by-step checks, see [authentication troubleshooting](/docs/support/authentication). For every status, see [errors](/docs/api/errors).

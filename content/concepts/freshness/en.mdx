@@ -1,16 +1,31 @@
 ---
 title: "Freshness and timestamps"
-description: "changed_at records the last price or quantity change."
+description: "Learn which timestamp tells you how old a quote is, so that you can set your own maximum age for price data."
 ---
 
-## Which timestamp to use
+A quote carries several timestamps, and each one answers a different question. To judge the age of a quote, use `fresh_at`. All API timestamps use RFC 3339 in UTC.
 
-`changed_at` records the last price or quantity change. `observed_at` records an individual observation when available. `delisted_at` marks delisting. All API timestamps use RFC 3339 UTC.
+## What each timestamp means
 
-`fresh_at` combines the change time, individual observation and completed collection round. It can advance even if the amount stays unchanged. Use it for age checks rather than assuming an old `changed_at` means collection stopped.
+| Field | Meaning |
+| --- | --- |
+| `changed_at` | The last change of the price or quantity. |
+| `observed_at` | An individual observation, when one is available. |
+| `delisted_at` | The time the quote was delisted. |
+| `fresh_at` | The latest confirmation. It combines the change time, the individual observation, and the completed collection round. |
 
-## Your freshness policy
+`fresh_at` can advance even if the amount stays unchanged. An old `changed_at` therefore does not mean that collection stopped.
 
-Choose a maximum age appropriate to your application; collection intervals vary by source and failures can delay data. The API does not remove every old quote automatically. For CSCP, `fresh_at` is computation time and `valuation_date` is the valuation date; neither makes the underlying daily inputs live prices.
+## Set your own maximum age
 
-Exports add snapshot age: check `generated_at` as well as each quote's `fresh_at`. See [export prices](/docs/guides/export-prices).
+Choose a maximum age that suits your application, and compare it with `fresh_at`. Keep these limits in mind:
+
+- Collection intervals vary by source, and failures can delay data.
+- The API does not remove every old quote automatically.
+- For CSCP, `fresh_at` is the computation time and `valuation_date` is the valuation date. Neither makes the underlying daily inputs live prices.
+
+## Snapshot age in exports
+
+Exports add the age of the snapshot. Check `generated_at` as well as the `fresh_at` of each quote. See [export prices](/docs/guides/export-prices).
+
+If data looks old or is missing, read [missing or stale data](/docs/support/missing-or-stale-data).

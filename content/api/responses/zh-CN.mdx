@@ -1,12 +1,14 @@
 ---
 title: "响应格式"
-description: "下列示例仅展示信封结构，不代表某个接口的实际业务载荷："
-sourceDigest: "sha256:04b14c2bd28a469a87371e801f2898806a64875728c52686a25ab38f67979053"
+description: "了解各接口共用的 JSON 信封、请求 ID、数值类型和计费元数据。"
+sourceDigest: "sha256:03fbc14390d1deee7865602f40db7b88401435859e61e640b5f756eca83a563b"
 ---
 
-## JSON 信封
+大多数接口返回 JSON 信封：成功时包含 `data` 和 `meta`，失败时包含 `error` 和 `meta`。本页说明共用的部分。每个接口的业务载荷见对应的接口参考页。
 
-下列示例仅展示信封结构，不代表某个接口的实际业务载荷：
+## 信封
+
+下列结构只展示信封，不代表某个接口的实际载荷。
 
 ```json
 {"data": {}, "meta": {"request_id": "req_example"}}
@@ -16,12 +18,32 @@ sourceDigest: "sha256:04b14c2bd28a469a87371e801f2898806a64875728c52686a25ab38f67
 {"error": {"code": "validation_error", "message": "Invalid request."}, "meta": {"request_id": "req_example"}}
 ```
 
-程序判断使用 `error.code`，错误文字可能变化。服务端生成的 `X-Request-ID` 与 `meta.request_id` 一致，请保留用于排查。
+- 程序逻辑请根据 `error.code` 判断。错误消息的文字可能变化。
+- 响应头 `X-Request-ID` 与 `meta.request_id` 相同。请保留它用于排查问题。
 
-金额与汇率为十进制字符串，点数为整数。null 的含义由字段决定，不能统一转换为零。
+## 数值类型
 
-## 计费与例外
+| 数值 | 格式 |
+| --- | --- |
+| 金额和费率 | 十进制字符串 |
+| 点数 | 整数 |
+| 可选值 | `null` 的含义因字段而异。不要把所有 `null` 都转换成零。 |
 
-`meta.billable` 表示请求是否走点数计费。扣费响应可包含 `meta.credit.cost` 和 `remaining`；剩余值在并发使用时只是提示。`GET /me` 的账号总量位于 `data.credit`。分页响应还带有 `meta.page`：`limit`、`has_next` 与 `next_cursor`。
+## 计费和分页元数据
 
-导出响应体就是文件，计费读取 `X-Billable`、`X-Credit-Cost` 与 `X-Credit-Remaining`。`304` 没有响应体。健康检查等明确例外以各操作 schema 为准。
+| 字段 | 含义 |
+| --- | --- |
+| `meta.billable` | 该请求是否按点数计费。 |
+| `meta.credit.cost` | 扣除的点数。发生扣费的响应可能包含它。 |
+| `meta.credit.remaining` | 剩余点数，并发使用时为估算值。 |
+| `meta.page` | 响应返回分页列表时出现，包含 `limit`、`has_next` 和 `next_cursor`。 |
+
+[`GET /me`](/docs/api/reference/account/get-account) 则在 `data.credit` 中返回账号的点数总量。
+
+## 例外
+
+- 导出的响应体就是文档本身。计费信息请读取响应头 `X-Billable`、`X-Credit-Cost` 和 `X-Credit-Remaining`。
+- `304` 响应没有响应体。
+- 健康检查和其他已说明的例外遵循各自接口的结构。
+
+接下来请阅读[错误](/docs/api/errors)或[读懂价格结果](/docs/get-started/read-price-data)。

@@ -1,16 +1,31 @@
 ---
 title: "Authentication troubleshooting"
-description: "If dashboard sections send you back to Settings, check that your account has a real, verified email."
+description: "Fix dashboard access problems and API responses that fail with 401 or 403."
 ---
 
-## Website access
+Use this page when the dashboard keeps sending you back to Settings, or when an API request is rejected because of its credentials.
 
-If dashboard sections send you back to Settings, check that your account has a real, verified email. Steam linking alone does not satisfy this requirement. Check the address and spam folder before requesting another verification message.
+## Fix website access
 
-For a linked-provider conflict, sign in to the account that already owns the identity. The site does not automatically merge separate accounts. Password problems use the password reset flow; provider sign-in can depend on its availability.
+| What you see | What to do |
+| --- | --- |
+| Dashboard sections send you back to Settings | Check that your account has a real, verified email. Linking Steam alone does not satisfy this requirement. |
+| The verification message does not arrive | Check the address and your spam folder before you request another message. |
+| A provider identity cannot be linked | Sign in to the account that already owns the identity. The site does not merge separate accounts automatically. |
+| You cannot sign in with your password | Use the password reset flow. |
+| A provider sign-in fails | Try again later. Provider sign-in can depend on the provider's availability. |
 
-## API access
+## Fix API access
 
-For `401`, send the active key with the exact Bearer header, remove accidental whitespace and check whether it was recently regenerated. A new key can need synchronization time. Never send the actual key to public support.
+| What you see | What to do |
+| --- | --- |
+| `401` | Send the active key with the exact Bearer header, and remove accidental whitespace. Check whether the key was regenerated recently. A new key can need time to synchronize. |
+| `403` | Check the operation's allowed audience. A user key does not grant administrative or synchronization access. |
+| `402` | This is a billing issue. See [Billing troubleshooting](/docs/support/billing). |
+| `429` | This is a rate limit. See [Rate limits](/docs/api/rate-limits). |
 
-For `403`, check the operation's allowed audience; a user key does not grant administrative or synchronization access. `402` is a billing issue, and `429` is a rate limit. Record the status, error code, request ID and UTC time if the issue persists.
+<Callout type="warning">
+Never send your actual API key to public support channels.
+</Callout>
+
+If the issue persists, record the status, error code, request ID, and UTC time, then [contact support](/docs/support/contact). To check the header format, see [API authentication](/docs/api/authentication).

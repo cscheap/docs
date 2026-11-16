@@ -1,15 +1,32 @@
 ---
 title: "速率限制"
-description: "当前记录的 API 版本采用 60 秒固定窗口：单品价格 120 次、批量 20 次、导出 2 次。"
-sourceDigest: "sha256:28df2f26d1939180c2f17e140e6d966ca027018d17f2e9714a7ffd491a563b19"
+description: "了解请求如何被限速，以及收到 429 响应时该怎么做。"
+sourceDigest: "sha256:b05c680e68be628f64a071fbe7652794bc1c28f062fe4d4cb9b76bad6b1b0024"
 ---
 
-## 按用户与操作限速
+速率限制按用户和接口分别计算，使用 60 秒的固定窗口。同一用户的所有客户端共用一个限额。订阅期间限制仍然生效。
 
-当前记录的 API 版本采用 60 秒固定窗口：单品价格 120 次、批量 20 次、导出 2 次。同一用户的多个客户端共享限额，订阅期间仍适用。确定轮询行为前，读取 `GET /endpoints` 的当前声明。
+## 查看接口的限额
 
-## 达到上限后
+每个接口参考页都在**用量**部分列出该接口的限额。例如 [`GET /prices`](/docs/api/reference/prices/get-price)。
 
-`429 rate_limited` 返回 `Retry-After`、`RateLimit-Limit`、`RateLimit-Remaining`、`RateLimit-Reset`。重置与重试值是需要等待的秒数，不是 Unix 时间戳。应同时降低该账号下各任务的频率，立即重试只会增加请求尝试。
+这些数值描述的是已记录的 API 版本。[`GET /endpoints`](/docs/api/reference/platform/list-endpoints) 返回运行中服务的声明。选择轮询间隔前请先读取它。
 
-批量大小影响点数，独立于请求次数。订阅免除适用的点数费用，不免除限速。见[请求费用](/docs/billing/request-costs)与[轮询](/docs/guides/polling-and-retries)。
+## 达到限额时
+
+API 返回 `429` 和错误码 `rate_limited`，并带有以下响应头：
+
+| 响应头 | 含义 |
+| --- | --- |
+| `Retry-After` | 重试前需要等待的秒数，不是 Unix 时间戳。 |
+| `RateLimit-Limit` | 窗口的限额。 |
+| `RateLimit-Remaining` | 窗口内剩余的请求数。 |
+| `RateLimit-Reset` | 距离窗口重置的秒数，不是 Unix 时间戳。 |
+
+请降低使用该账号的所有进程的请求速度。立即重试只会消耗更多请求次数。
+
+## 限额和计费
+
+批量大小影响点数，与请求次数无关。订阅免除的是适用的点数费用，不是限速。
+
+接下来请阅读[请求费用](/docs/billing/request-costs)或[轮询与重试](/docs/guides/polling-and-retries)。

@@ -1,23 +1,33 @@
 ---
 title: "API overview"
-description: "Use https://api.cs.cheap."
+description: "Find the base URL, the response format, and the operation that fits your task."
 ---
 
-## Base URL and formats
+The cs.cheap API serves item prices, market fees, and account data over HTTPS. This page lists the conventions that apply to every operation and points you to the right one.
 
-Use `https://api.cs.cheap`. Routes in this reference have no version prefix. JSON is UTF-8. Most successful responses use `data` and `meta`; [export](/docs/api/reference/prices/export-prices) is a file response.
+## Base URL and format
+
+- The base URL is `https://api.cs.cheap`. Routes have no version prefix.
+- Requests and responses are UTF-8 JSON.
+- Most successful responses carry `data` and `meta`. [Export](/docs/api/reference/prices/export-prices) returns a file instead. See [response formats](/docs/api/responses).
 
 ## Choose an operation
 
 | Task | Operation |
 | --- | --- |
-| One item | `GET /prices` |
-| Up to 1000 names, or every item page by page | `POST /prices/batch` |
-| Whole app snapshot | `GET /prices/export` |
-| Your credits and subscription | `GET /me` |
-| Market and fee catalogue | `GET /websites` and its read routes |
-| Currency catalogue | `GET /currencies` and its read route |
-| Your fee workspace, calculation chains and operators | `GET /fee-workspace` and the fee routes; see [customize fees](/docs/guides/customize-fees) |
-| Metadata and health | `GET /config`, `/endpoints`, `/health`, `/status` |
+| Get one item | [`GET /prices`](/docs/api/reference/prices/get-price) |
+| Get up to 1000 names, or every item page by page | [`POST /prices/batch`](/docs/api/reference/prices/batch-prices) |
+| Download a snapshot of a whole app | [`GET /prices/export`](/docs/api/reference/prices/export-prices) |
+| Read your credits and subscription | [`GET /me`](/docs/api/reference/account/get-account) |
+| Read the market and fee catalogue | [`GET /websites`](/docs/api/reference/markets/list-markets) and its read routes |
+| Read the currency catalogue | [`GET /currencies`](/docs/api/reference/currencies/list-currencies) and its read route |
+| Manage your fee workspace, calculation chains, and operators | [`GET /fee-workspace`](/docs/api/reference/fees/get-fee-workspace) and the fee routes. See [customize fees](/docs/guides/customize-fees). |
+| Read metadata and health | `GET /config`, `GET /endpoints`, `GET /health`, `GET /status` |
 
-Price, account and fee routes require a user API key. Catalogue, metadata and status reads are public. This reference includes only operations usable anonymously or by ordinary users. The service's own endpoint catalogue can also describe operations intended for other roles; appearance there does not grant permission.
+## Access
+
+Price, account, and fee operations require an API key. Catalogue, metadata, and status reads are public. See [authentication](/docs/api/authentication).
+
+This reference includes only operations that you can call anonymously or as an ordinary user. `GET /endpoints` can also list operations intended for other roles. Appearing in that list does not grant permission.
+
+Next, read [authentication](/docs/api/authentication) or send [your first request](/docs/get-started/first-request).

@@ -1,27 +1,50 @@
 ---
-title: "用 API 自定义费率"
-description: "通过 API 维护自己的费率链：读取费率工作区、查找或搭建计算链、试算、绑定到市场用途，以及恢复官方费率。"
-sourceDigest: sha256:08dc7041fe4d03fcf869e6f651f7655855a68c370d8fb67086f03a0c37274cb1
+title: "通过 API 自定义费率"
+description: "通过 API 维护自己的费率链，从读取费率工作台到绑定计算链，再到恢复官方费率。"
+sourceDigest: "sha256:9a28c639f26fb0724035f6ebad5a852e2290cdfb70e256e073e118c2882726b2"
 ---
 
-开始前，请先完成[第一次请求](/docs/get-started/first-request)。下方命令使用在那里设置的 `CSCHEAP_API_KEY` 环境变量。反复调用前，请查看[请求费用](/docs/billing/request-costs)。
-
+使用费率操作维护自己的费率链：读取费率工作台、查找或搭建计算链、试算、绑定到市场用途，以及恢复官方费率。
 
 ## 开始之前
 
-保存自己的费用算子、货币、计算链与绑定需要有效订阅；没有有效订阅时，这些写入返回 `403 subscription_required`，读取、校验与试算不受影响。费率相关操作不消耗点数。你的记录默认私有，除非你选择共享。自己的链只改变费率工作区和试算，绝不改变价格报价，见[市场手续费](/docs/concepts/marketplace-fees)。
+- 先完成[第一次请求](/docs/get-started/first-request)。下面的命令使用在那里设置的 `CSCHEAP_API_KEY` 环境变量。
+- 保存自己的费用算子、货币、计算链和绑定需要有效订阅。没有有效订阅时，这些写入返回 `403 subscription_required`。读取、校验和试算不受影响。
+- 费率操作不消耗点数。
+- 你的记录是私有的，除非你共享它们。
+- 自己的链会改变费率工作台和试算结果。它们不会改变价格报价。见[市场费率规则](/docs/concepts/marketplace-fees)。
 
-## 读取费率工作区
+<Callout type="warning">
+命令中的 ID 和序列号只是示例。把 `42` 替换成你能访问的计算链，并在绑定或重置槽位之前读取工作台当前的序列号。绑定请求会修改你已保存的设置。
+</Callout>
 
-调用[获取费率工作区](/docs/api/reference/fees/get-fee-workspace)。它返回你的本位币、是否可以保存（`personal_writable`）、可用的货币，以及每个市场的三个槽位：`deposit`、`sale` 与 `withdraw`。每个槽位包含官方绑定、你的绑定、当前生效的是哪一个（`applied`），以及修改该槽位时需要回传的 `official_sequence` 与 `personal_sequence`。
+## 读取费率工作台
+
+调用[获取费率工作台](/docs/api/reference/fees/get-fee-workspace)。响应包含：
+
+- 你的本位币。
+- 你是否可以保存（`personal_writable`）。
+- 你可以使用的货币。
+- 每个市场及其三个槽位：`deposit`、`sale` 和 `withdraw`。
+
+每个槽位包含官方绑定、你的绑定，以及当前生效的是哪一个（`applied`）。它还包含 `official_sequence` 和 `personal_sequence`，修改槽位时需要把它们传回。
 
 ## 查找或搭建计算链
 
-[搜索计算链](/docs/api/reference/calculation-chains/search-chains)列出官方、共享和你自己的链，使用最多的排在前面，每条都附带可读的 `formula`。想以其中某条为起点时，[复制它（fork）](/docs/api/reference/calculation-chains/fork-chain)：副本归你所有，从版本 1 开始，引用相同的算子。
+从已有的计算链开始：
 
-从零搭建时，先[创建费用算子](/docs/api/reference/fee-operators/create-fee-operator)，需要换币的地方再创建换汇算子，然后按顺序填入步骤[创建计算链](/docs/api/reference/calculation-chains/create-chain)。可以先[校验](/docs/api/reference/calculation-chains/validate-chain)内联链，查看结构问题，再用一个金额[试算](/docs/api/reference/calculation-chains/preview-chain)：
+1. [搜索计算链](/docs/api/reference/calculation-chains/search-chains)。结果列出官方的、共享的和你自己的计算链，使用最多的排在前面。每条链都有可读的 `formula`。
+2. [复制这条计算链](/docs/api/reference/calculation-chains/fork-chain)。副本归你所有，从版本 1 开始，并引用相同的算子。
 
-下方 ID 和序列号都是示例。请把 `42` 替换为你可访问的链 ID，绑定或恢复槽位前先读取工作区当前序列号。这些请求会修改已保存的设置。
+从头搭建计算链：
+
+1. [创建费用算子](/docs/api/reference/fee-operators/create-fee-operator)。需要换币种的地方，还要创建换算算子。
+2. [校验](/docs/api/reference/calculation-chains/validate-chain)内联的计算链，查看结构问题。
+3. 按顺序给出步骤，[创建计算链](/docs/api/reference/calculation-chains/create-chain)。
+
+## 试算一个金额
+
+用计算链[试算](/docs/api/reference/calculation-chains/preview-chain)一个金额：
 
 ```bash
 curl 'https://api.cs.cheap/calculation-chains/preview' \
@@ -30,11 +53,11 @@ curl 'https://api.cs.cheap/calculation-chains/preview' \
   --data '{"calculation_chain_id": 42, "start_amount": "100", "start_currency": "USD"}'
 ```
 
-某一步无法计算时仍返回 `200`：`final` 为 `null`，出错的明细条目带有 `error`。
+某个步骤无法计算时，仍然返回 `200`。这时 `final` 为 `null`，失败的明细条目带有 `error`。
 
-## 绑定到市场用途
+## 把计算链绑定到市场用途
 
-为某个市场和用途[设置绑定](/docs/api/reference/bindings/set-binding)。把工作区中该槽位的 `personal_sequence` 作为 `expected_sequence` 发送（从未写过的槽位为 `0`）；如果槽位在此之后已被修改，请求返回 `409 conflict`，不会做任何更改。未提供 `calculation_chain_revision` 时绑定链的当前版本。
+为一个市场和一种用途[设置绑定](/docs/api/reference/bindings/set-binding)：
 
 ```bash
 curl --request PUT 'https://api.cs.cheap/website-calculation-chain-bindings/BUFF/sale' \
@@ -43,9 +66,15 @@ curl --request PUT 'https://api.cs.cheap/website-calculation-chain-bindings/BUFF
   --data '{"calculation_chain_id": 42, "expected_sequence": 0}'
 ```
 
-也可以在创建或更新链时用 `apply_to` 同时绑定槽位：要么列出的槽位全部绑定成功，要么什么都不保存。
+- 把工作台中这个槽位的 `personal_sequence` 作为 `expected_sequence` 发送。从未写入过的槽位使用 `0`。
+- 如果槽位在你读取之后发生了变化，请求返回 `409 conflict`，不做任何修改。
+- 不提供 `calculation_chain_revision` 时，绑定计算链的当前版本。
 
-要重新使用官方费率，带上你读到的两个序号[移除你的绑定](/docs/api/reference/bindings/reset-binding)，以确保恢复的是你看到的那个官方绑定：
+创建或更新计算链时，也可以用 `apply_to` 绑定槽位。列出的槽位要么全部绑定，要么什么都不保存。
+
+## 恢复官方费率
+
+要重新跟随官方费率，[移除你的绑定](/docs/api/reference/bindings/reset-binding)。发送你读到的两个序列号，确保恢复的是你看到的那个官方绑定：
 
 ```bash
 curl --request DELETE --get 'https://api.cs.cheap/website-calculation-chain-bindings/BUFF/sale' \
@@ -54,14 +83,20 @@ curl --request DELETE --get 'https://api.cs.cheap/website-calculation-chain-bind
   --data-urlencode 'expected_official_sequence=3'
 ```
 
-## 之后修改链
+## 以后修改计算链
 
-带上你最后读到的 `sequence` 作为 `expected_sequence` [更新计算链](/docs/api/reference/calculation-chains/update-chain)。新的名称、步骤列表或换算设置会保存为新版本；已绑定的槽位保持原来的版本，直到你绑定新版本，例如使用 `apply_to`。[列出版本](/docs/api/reference/calculation-chains/list-chain-revisions)可以查看历史。当不再有任何地方使用某条链时，可以[废弃它](/docs/api/reference/calculation-chains/deprecate-chain)；废弃不可撤销。
+1. [更新计算链](/docs/api/reference/calculation-chains/update-chain)。把你上次读到的 `sequence` 作为 `expected_sequence` 发送。
+2. 绑定新的版本，例如使用 `apply_to`。新的名称、步骤列表或换算设置会保存为新的版本。已绑定的槽位保持原来的版本，直到你绑定新的版本。
+3. [列出版本](/docs/api/reference/calculation-chains/list-chain-revisions)，查看历史。
+
+不再有任何地方使用一条计算链时，你可以[废弃它](/docs/api/reference/calculation-chains/deprecate-chain)。废弃不可撤销。
 
 ## 处理错误
 
-- `400` 且带 `error.details.missing`：某一步引用了你无法使用的对象，每个条目给出 `kind`、`id` 与 `reason`。
-- `409 conflict`：槽位或链在你读取后已被修改，或链仍被绑定；重新读取后再重试。
-- `422` 且带 `error.details.issues`：链的步骤衔接不上，例如某一步期望的币种与当前金额的币种不同。
+| 看到什么 | 怎么处理 |
+| --- | --- |
+| `400`，带有 `error.details.missing` | 某个步骤引用了你无法使用的对象。每个条目给出 `kind`、`id` 和 `reason`。修正引用。 |
+| `409 conflict` | 槽位或计算链在你读取之后发生了变化，或者计算链仍被绑定。重新读取后再重试。 |
+| `422`，带有 `error.details.issues` | 计算链的步骤没有衔接上。例如，某个步骤期望的币种与金额当前的币种不同。修正步骤。 |
 
-通用规则见[错误处理](/docs/api/errors)。
+通用规则见 [API 错误](/docs/api/errors)。

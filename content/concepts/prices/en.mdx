@@ -1,16 +1,43 @@
 ---
 title: "Price semantics"
-description: "An ask is a sell-listing quote; a bid is a buy-order quote."
+description: "Learn what the side, amount, and quantity fields of a quote mean, and how to treat missing and delisted prices."
 ---
 
-## Amount, side and quantity
+A quote tells you what one side of one market offers for an item. Read the side, the amount, and the quantity together before you compare quotes.
 
-An `ask` is a sell-listing quote; a `bid` is a buy-order quote. The marketplace price, `market_price_amount`, is in the market's currency. Each quote also carries what buying (`buy_amount`), selling (`sale_amount`) and selling then withdrawing (`payout_amount`) at that price come to after the marketplace's official fees, converted into the response currency. Amounts are decimal strings to preserve precision.
+## Side
 
-`quantity=null` means unknown; `quantity=0` means no available quantity in that row. `is_quantity_minimum=true` marks a lower bound. `is_all_items_same_price=false` means the quote does not describe the price of every unit; `null` means unknown.
+| `side` | Meaning |
+| --- | --- |
+| `ask` | A sell-listing quote. |
+| `bid` | A buy-order quote. |
+| `mid` | The [CSCP valuation](/docs/concepts/valuation), an estimate with no quantity. |
+
+## Amounts
+
+The market price, `market_price_amount`, is in the currency of the market. Each quote also carries three fee-adjusted amounts, converted into the response currency:
+
+- `buy_amount` is what buying at that price comes to.
+- `sale_amount` is what selling at that price comes to.
+- `payout_amount` is what selling and then withdrawing comes to.
+
+These amounts apply the official fees of the market. Amounts are decimal strings to preserve precision. See [cost calculation](/docs/concepts/cost-calculation).
+
+## Quantity
+
+| Field and value | Meaning |
+| --- | --- |
+| `quantity=null` | The quantity is unknown. |
+| `quantity=0` | No quantity is available in that row. |
+| `is_quantity_minimum=true` | The quantity is a lower bound. |
+| `is_all_items_same_price=false` | The quote does not describe the price of every unit. |
+| `is_all_items_same_price=null` | It is unknown whether every unit has that price. |
 
 ## Missing and delisted prices
 
-A source can report no amount, yielding `market_price_amount=null`. Delisting retains the last known amount but sets `quantity=0` and `delisted_at`. Do not turn either state into a zero-priced opportunity.
+| State | What you see |
+| --- | --- |
+| The source reports no amount | `market_price_amount=null` |
+| The quote is delisted | The last known amount is kept, `quantity=0`, and `delisted_at` is set. |
 
-An item may also have a [CSCP estimate](/docs/concepts/valuation) with `side=mid` and no quantity. Apply your own freshness and availability checks before acting on data.
+Do not turn either state into a zero-priced opportunity. Apply your own freshness and availability checks before you act on data, as described in [freshness and timestamps](/docs/concepts/freshness).

@@ -1,16 +1,27 @@
 ---
 title: "Versions and compatibility"
-description: "The documented routes use no URL version prefix."
+description: "Understand how this documentation relates to the running API and how to build a client that tolerates change."
 ---
 
-## The current contract
+The documented routes have no URL version prefix. This documentation describes a recorded API revision, which can differ from the running service during a rollout.
 
-The documented routes use no URL version prefix. This documentation is tied to recorded source commits and a documentation release. Neither the application's package version nor a captured Git SHA is a promise that a particular deployment is running that revision.
+## What this documentation describes
 
-The checked-in API reference is generated from the recorded API revision. Live `/openapi.json` and `GET /endpoints` describe the running service and can differ during rollout. Investigate differences before changing a production integration.
+- The documentation is tied to recorded source commits and a documentation release.
+- The API reference is rendered from the recorded API revision.
+- Neither the package version of the application nor a recorded Git SHA promises that a particular deployment runs that revision.
+- The live `/openapi.json` and `GET /endpoints` describe the running service. Investigate any difference before you change a production integration.
 
-## Client behavior
+## Build a tolerant client
 
-Parse the fields you use, tolerate additional response fields and handle documented nulls. Preserve decimal strings and branch on error codes rather than messages. Review changed field meanings as well as changed names.
+- Parse only the fields that you use, and tolerate additional response fields.
+- Handle the documented `null` values.
+- Keep decimal strings as strings.
+- Branch on error codes, not on messages.
+- Review changed field meanings as well as changed names.
 
-No fixed support lifetime, deprecation window or backward-compatibility guarantee is established here. Test your integration when adopting a new documentation or API revision.
+## Compatibility commitments
+
+This documentation establishes no fixed support lifetime, deprecation window, or backward-compatibility guarantee. Test your integration when you adopt a new documentation or API revision.
+
+For the shared conventions, see [response formats](/docs/api/responses) and [errors](/docs/api/errors).

@@ -1,13 +1,13 @@
 ---
 title: "Read your price result"
-description: "Find the price, currency and update time before comparing quotes."
+description: "Find the amount, currency, and update time in a quote, and decide whether the quote is usable before you compare prices."
 ---
 
-After [your first request](/docs/get-started/first-request), read the entries in `data.markets`. Each entry describes one market and side.
+In this tutorial, you read the entries in `data.markets` that [your first request](/docs/get-started/first-request) returned. Each entry describes one market and one side.
 
 ## 1. Find the amount and currency
 
-This is an illustrative excerpt of one quote, not a complete response or a current market price:
+This excerpt shows some fields of one quote. It is an illustration, not a complete response or a current market price.
 
 ```json
 {
@@ -22,21 +22,31 @@ This is an illustrative excerpt of one quote, not a complete response or a curre
 }
 ```
 
-Read it as: BUFF reports a sell-listing quote of 100 CNY. `ask` means a sell listing; `bid` means a buy order. `market_code` is the marketplace, while `provider_code` tells you where the data came from.
+Read it as follows: BUFF reports a sell-listing quote of 100 CNY.
 
-Always keep `market_price_amount` with `market_currency_code`. An amount is a decimal string; `null` means unavailable, not zero.
+| Field | Meaning |
+| --- | --- |
+| `side` | `ask` means a sell listing. `bid` means a buy order. |
+| `market_code` | The marketplace the quote is for. |
+| `provider_code` | Where the data came from. |
+| `market_price_amount` | The amount as a decimal string. `null` means unavailable, not zero. |
+| `market_currency_code` | The currency of `market_price_amount`. |
+
+Always keep `market_price_amount` together with `market_currency_code`.
 
 ## 2. Check whether the quote is usable
 
-- Check `fresh_at` against the maximum age your application accepts. An old `changed_at` alone does not mean the data is stale.
-- If `delisted_at` is set, the last price can still be present but the offer is no longer listed.
-- `quantity=null` means unknown. `is_quantity_minimum=true` means at least that many units. Only `is_all_items_same_price=true` confirms all reported units share the price.
+- Compare `fresh_at` with the maximum age your application accepts. An old `changed_at` alone does not mean the data is stale.
+- If `delisted_at` is set, the offer is no longer listed. The last price can still be present.
+- `quantity=null` means the quantity is unknown.
+- `is_quantity_minimum=true` means at least that many units are available.
+- Only `is_all_items_same_price=true` confirms that all reported units share the price.
 
-The example's quantity of 5 does not by itself mean you can buy five units for 100 CNY each.
+The quantity of 5 in the example does not by itself mean that you can buy five units for 100 CNY each.
 
 ## 3. Compare the right amounts
 
-`market_price_amount` stays in the marketplace currency, even when you request `currency=USD`. The converted amounts use the response's `currency`:
+`market_price_amount` stays in the marketplace currency, even when you request `currency=USD`. The converted amounts use the `currency` of the response.
 
 | Field | Meaning |
 | --- | --- |
@@ -44,10 +54,15 @@ The example's quantity of 5 does not by itself mean you can buy five units for 1
 | `sale_amount` | Sale proceeds in the marketplace balance after official sale fees |
 | `payout_amount` | Proceeds after official sale and withdrawal fees |
 
-These amounts can be `null` when unavailable. Your personal fee settings do not change them. For a first integration, display the original price, its currency and `fresh_at`; add fee comparisons when needed.
+These amounts can be `null` when they are unavailable. Your personal fee settings do not change them.
 
-A `CSCP` row with `side=mid` is a daily estimate, not a listing. The first-request example selects `ask`, so it leaves estimates out.
+For a first integration, display the original price, its currency, and `fresh_at`. Add fee comparisons when you need them.
 
-## Next step
+A `CSCP` row with `side=mid` is a daily estimate, not a listing. The first request selects `ask`, so it leaves estimates out.
 
-[Filter a price query](/docs/guides/query-prices) or [query a batch](/docs/guides/batch-prices). For the details behind these checks, use the appendix: [prices](/docs/concepts/prices), [freshness](/docs/concepts/freshness), [cost calculation](/docs/concepts/cost-calculation) and [valuation](/docs/concepts/valuation).
+## Next steps
+
+- [Query one item](/docs/guides/query-prices) to filter a price query.
+- [Batch price queries](/docs/guides/batch-prices) to query several items.
+
+For the details behind these checks, read the appendix: [prices](/docs/concepts/prices), [freshness](/docs/concepts/freshness), [cost calculation](/docs/concepts/cost-calculation), and [valuation](/docs/concepts/valuation).

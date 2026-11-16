@@ -1,12 +1,13 @@
 ---
 title: "Query one item"
-description: "Call GET /prices with market_hash_name."
+description: "Get the quotes of one item, narrow them by market, side, and currency, and tell an empty result from a missing item."
 ---
 
-Before you start, complete [your first request](/docs/get-started/first-request). The commands below use the `CSCHEAP_API_KEY` environment variable set there. Check [request costs](/docs/billing/request-costs) before running repeated requests.
+Use `GET /prices` when you need the quotes of one item and want to narrow them by market, side, or currency.
 
+Before you begin, complete [Your first request](/docs/get-started/first-request). The command below uses the `CSCHEAP_API_KEY` environment variable set there. Check [Request costs](/docs/billing/request-costs) before you run repeated requests.
 
-## Try a filtered request
+## Send a filtered request
 
 ```bash
 curl --get 'https://api.cs.cheap/prices' \
@@ -18,16 +19,32 @@ curl --get 'https://api.cs.cheap/prices' \
   --data-urlencode 'currency=USD'
 ```
 
-This selects sell-listing quotes from BUFF and UUYP. Check `data.markets`: each returned row should match those filters. `currency=USD` converts fee-adjusted amounts; the original market price keeps its own currency.
+This command selects sell-listing quotes from BUFF and UUYP. To verify the result, check `data.markets`. Each returned row matches those filters.
 
 ## Choose filters
 
-Call `GET /prices` with `market_hash_name`. Set `app_id` when querying a game other than the default `730`. Optional `markets` is a comma-separated list of uppercase codes such as `BUFF,UUYP`. Optional `side` is `ask`, `bid`, `mid` or `all`; the default is `all`. Optional `currency` sets the currency of the converted amounts (`buy_amount`, `sale_amount`, `payout_amount`) and of the `CSCP` valuation: any official currency code, defaulting to your account's base currency, else USD. Marketplace prices themselves stay in each marketplace's currency.
+`market_hash_name` is required. URL-encode the item name, and send your API key in the `Authorization` header. The other parameters are optional.
 
-Use URL encoding for the item name. Authenticate with your API key in the Authorization header. See the [first request](/docs/get-started/first-request) for a runnable example and the [reference](/docs/api/reference/prices/get-price) for all constraints.
+| Parameter | Use |
+| --- | --- |
+| `app_id` | Set it to query a game other than the default `730`. |
+| `markets` | A comma-separated list of uppercase market codes, such as `BUFF,UUYP`. |
+| `side` | `ask`, `bid`, `mid`, or `all`. The default is `all`. |
+| `currency` | The currency of the converted amounts (`buy_amount`, `sale_amount`, `payout_amount`) and of the `CSCP` valuation. |
+
+`currency` accepts any official currency code. It defaults to the base currency of your account, and to USD when no base currency is set. Marketplace prices stay in the currency of each marketplace.
+
+For all constraints, see the [Get prices for one item](/docs/api/reference/prices/get-price) reference.
 
 ## Interpret empty results
 
-`404` means the item has no price rows for the requested app. If the item exists but your filters exclude all its rows, the result is `200` with an empty `markets` list. That successful filtered request follows the normal billing rule. Remove filters to distinguish the two cases.
+| What you see | What it means |
+| --- | --- |
+| `404` | The item has no price rows for the requested `app_id`. |
+| `200` with an empty `markets` array | The item exists, but your filters exclude all its rows. |
 
-For several items, use [batch queries](/docs/guides/batch-prices).
+A `200` with an empty `markets` array is a successful request and follows the normal billing rule. Remove the filters to tell the two cases apart.
+
+## Next steps
+
+- [Batch price queries](/docs/guides/batch-prices) to query several items.

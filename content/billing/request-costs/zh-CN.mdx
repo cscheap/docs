@@ -1,23 +1,34 @@
 ---
 title: "请求费用"
-description: "批量长度包含重复与未知名称。"
-sourceDigest: "sha256:10ecb14414ca999ab270084a41b427f7b0f9917f63a5f65bab585fb8c12adf2c"
+description: "在反复发送请求之前，估算每个接口消耗多少点数。"
+sourceDigest: "sha256:9e49eae90a55642da304876a6ca4df8a2da6f117c5c5bc47dd781cb7a0ce1976"
 ---
 
-## 当前记录的价目规则
+没有有效订阅时，价格接口消耗点数。有效订阅免除非 premium 接口的点数费用，当前的价格接口都是非 premium 接口。
 
-| 操作 | 无有效订阅时的点数 |
+## 各接口的费用
+
+| 接口 | 无有效订阅时的点数 |
 | --- | --- |
-| `GET /prices` | 每次成功请求 1 点 |
-| `POST /prices/batch` | 每开始一组 100 个提交名称 1 点；逐页读取时按每页 `limit` 计 |
-| `GET /prices/export` | 每次 `200` 响应 10 点 |
-| 费率工作区、计算链、算子、绑定与个人货币操作 | 0 |
-| `GET /me` 与公开目录、状态读取 | 0 |
+| [`GET /prices`](/docs/api/reference/prices/get-price) | 每次成功请求 1 点 |
+| [`POST /prices/batch`](/docs/api/reference/prices/batch-prices) | 提交的名称每 100 个计 1 点，不足 100 个按 100 个计。分页时按页面 `limit` 计算 |
+| [`GET /prices/export`](/docs/api/reference/prices/export-prices) | 每个 `200` 响应 10 点 |
+| 费率工作台、计算链、运算符、绑定和个人货币接口 | 0 |
+| `GET /me` 以及公开的目录和状态读取 | 0 |
 
-批量长度包含重复与未知名称。成功的空结果仍算成功请求。失败请求不扣点数。条件导出的 `304` 不扣费，但计入限速。
+## 哪些情况扣费
 
-## 核对当前声明
+| 情况 | 是否扣费 |
+| --- | --- |
+| 批量请求中的重复名称和未知名称 | 是。它们计入批量长度。 |
+| 请求成功但结果为空 | 是 |
+| 请求失败 | 否 |
+| 条件导出返回 `304` | 否，但计入速率限制。 |
 
-上述值描述已记录的 API 版本。`GET /endpoints` 返回运行服务的 `credit_cost`、`premium`、`unit_pricing` 与 `rate_limit`。有效订阅免除非 premium 点数费用，当前价格操作均为非 premium。
+## 核对运行中的服务
 
-并发时 `meta.credit.remaining` 只是提示，不是交易账本。如果需要更严格的客户端开销控制，应限制请求并发。
+这些数值描述的是已记录的 API 版本。[`GET /endpoints`](/docs/api/reference/platform/list-endpoints) 返回运行中服务的 `credit_cost`、`premium`、`unit_pricing` 和 `rate_limit`。
+
+`meta.credit.remaining` 是并发使用时的估算值，不是交易账本。如果需要更严格地控制本地支出，请限制客户端的并发数。
+
+接下来可以在[余额和用量](/docs/billing/balance-and-usage)中读取账号计数，或查看[速率限制](/docs/api/rate-limits)。

@@ -1,14 +1,31 @@
 ---
 title: "Rate limits"
-description: "The recorded API revision applies 60-second fixed windows: single-item prices allow 120 requests, batches 20, exports 2."
+description: "Learn how requests are throttled and what to do when you receive a 429 response."
 ---
 
-## Limits are per user and operation
+Rate limits apply per user and per operation, in fixed 60-second windows. All clients of the same user share a limit. Limits still apply during a subscription.
 
-The recorded API revision applies 60-second fixed windows: single-item prices allow 120 requests, batches 20, exports 2. Limits are shared by the user's clients and still apply during a subscription. Read the current declarations in `GET /endpoints` before choosing polling behavior.
+## Find the limit of an operation
 
-## When the limit is reached
+Each API reference page shows the limit of its operation under **Usage**. For example, see [`GET /prices`](/docs/api/reference/prices/get-price).
 
-A `429 rate_limited` response provides `Retry-After`, `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`. Reset and retry values are seconds to wait, not Unix timestamps. Slow down all workers using that account; retrying immediately consumes more request attempts.
+Those values describe the recorded API revision. [`GET /endpoints`](/docs/api/reference/platform/list-endpoints) returns the declarations of the running service. Read them before you choose a polling interval.
 
-Batch size affects credits independently of request count. A subscription removes applicable credit charges, not throttling. See [request costs](/docs/billing/request-costs) and [polling](/docs/guides/polling-and-retries).
+## When you reach the limit
+
+The API returns `429` with the code `rate_limited` and these headers:
+
+| Header | Meaning |
+| --- | --- |
+| `Retry-After` | Seconds to wait before you retry. It is not a Unix timestamp. |
+| `RateLimit-Limit` | The limit of the window. |
+| `RateLimit-Remaining` | Requests left in the window. |
+| `RateLimit-Reset` | Seconds until the window resets. It is not a Unix timestamp. |
+
+Slow down every worker that uses the account. Retrying immediately uses up more request attempts.
+
+## Limits and billing
+
+Batch size affects credits independently of the request count. A subscription removes the applicable credit charges, not the throttling.
+
+Next, see [request costs](/docs/billing/request-costs) or [polling and retries](/docs/guides/polling-and-retries).

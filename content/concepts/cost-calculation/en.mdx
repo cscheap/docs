@@ -1,18 +1,41 @@
 ---
 title: "Cost calculation"
-description: "The processing pipeline distinguishes the cash cost of buying, sale proceeds in a marketplace balance, and cash received after withdrawal."
+description: "Learn which amount a quote gives you for buying, selling, and withdrawing, and why an amount can be unavailable."
 ---
 
-## Three different amounts
+A market price is not what you pay or what you receive. Every `/prices` quote therefore carries three fee-adjusted amounts: one for buying, one for selling, and one for selling and then withdrawing.
 
-The processing pipeline distinguishes the cash cost of buying, sale proceeds in a marketplace balance, and cash received after withdrawal. Buying applies the deposit chain; sale applies the sale chain; payout applies sale followed by withdrawal. Fee processing works in CNY internally; the API converts the results into the response currency with the official reference rates.
+## Three amounts
 
-Calculations use decimal arithmetic with eight-place rounding at each step. Missing required rates, undefined slots or incompatible steps can make a result unavailable. An unavailable result must not be interpreted as a zero fee or a profitable trade.
+| Field | Meaning | Fee chains applied |
+| --- | --- | --- |
+| `buy_amount` | Cash cost of buying | Deposit chain |
+| `sale_amount` | Sale proceeds in the market balance | Sale chain |
+| `payout_amount` | Cash received after withdrawal | Sale chain, then withdrawal chain |
 
-## What the API exposes
+The amounts use the market's official fee chains. Your own fee chains do not change them. To run an amount through a chain of your own, use a preview as described in [customize fees](/docs/guides/customize-fees).
 
-Every `/prices` quote carries the three amounts as `buy_amount`, `sale_amount` and `payout_amount`, computed with the marketplace's official fee chains and converted into the response currency: the `currency` you request, else your account's base currency, else USD. `null` means the amount is not available, for example because the fee is unknown, the purpose is not offered or the amount is not yet computed for the current price. CSCP valuation uses fee-adjusted evidence, as described in [valuation](/docs/concepts/valuation). There is no profit-screening endpoint.
+## How the amounts are calculated
 
-Your own fee chains do not change these amounts. To run an amount through a chain of your own, use a preview as described in [customize fees](/docs/guides/customize-fees).
+- Fee processing works in CNY internally. The API converts the results into the response currency with the official reference rates.
+- The response currency is the `currency` you request. Without it, the API uses your account's base currency, and USD if you have not set one.
+- Calculations use decimal arithmetic and round to eight places at each step.
 
-If you calculate comparisons yourself, state your assumptions about fees, currency conversion, available quantity and quote age. A price difference alone is not realized profit.
+## Unavailable amounts
+
+`null` means the amount is not available. Typical causes:
+
+- The fee is unknown, or a required rate is missing.
+- The purpose is not offered, or its slot is undefined.
+- A step of the chain is incompatible.
+- The amount is not yet computed for the current price.
+
+Do not read an unavailable amount as a zero fee or as a profitable trade.
+
+## Limits
+
+There is no profit-screening endpoint. The CSCP valuation uses fee-adjusted evidence, as described in [CSCP valuation](/docs/concepts/valuation).
+
+If you calculate comparisons yourself, state your assumptions about fees, currency conversion, available quantity, and quote age. A price difference alone is not realized profit.
+
+To see how fee chains are defined, read [market fees](/docs/concepts/marketplace-fees).

@@ -1,17 +1,41 @@
 ---
 title: "认证"
-description: "需要认证的请求携带 Authorization: Bearer YOUR_API_KEY。"
-sourceDigest: "sha256:855fc237987bc69a1a4c39e3998498af152893e3d228e70a093994c7a1baf11a"
+description: "在每次请求中发送 API 密钥，并在更换密钥时保证它的安全。"
+sourceDigest: "sha256:e46d35bdd945a2d4d2158ecaee4b5e508a277f6ccac04375a1b324aa99337929"
 ---
 
-## Bearer API 密钥
+价格、账号和费率接口需要 API 密钥。公开的目录、元数据和状态读取不需要密钥。
 
-需要认证的请求携带 `Authorization: Bearer YOUR_API_KEY`。验证真实邮箱后，在[设置](/docs/dashboard/api-keys)获取密钥。网站会话 Cookie 不能替代 API 密钥。
+验证真实邮箱后，在[设置](/docs/dashboard/api-keys)中获取密钥。
 
-把凭证放在服务器配置中，不要写入 URL、截图、共享示例或公开的浏览器代码。标为公开的目录接口无需密钥。
+## 发送密钥
 
-## 密钥变更
+在 `Authorization` 请求头中以 Bearer 令牌的形式发送密钥：
 
-重新生成会替换当前有效密钥，并有五分钟冷却时间。生成后更新客户端配置。账号和密钥变更异步传播到 API，因此新密钥不一定立即可用。
+```bash
+curl 'https://api.cs.cheap/me' \
+  --header "Authorization: Bearer $CSCHEAP_API_KEY"
+```
 
-缺失或无效凭证返回 `401`；凭证有效但权限不足返回 `403`。点数不足是 `402`，属于不同问题。详见[认证排查](/docs/support/authentication)。
+返回 `200` 说明密钥有效。网站的会话 Cookie 不能代替 API 密钥。
+
+## 保护密钥
+
+- 把密钥保存在服务端配置中。
+- 不要把密钥放进 URL、截图、公开示例或公开的浏览器代码。
+
+## 更换密钥
+
+重新生成会替换当前有效的密钥。每五分钟只能重新生成一次。完成后请更新你的客户端。
+
+账号和密钥的变更会异步同步到 API。新密钥可能不会立即生效。
+
+## 处理认证失败
+
+| 状态 | 含义 |
+| --- | --- |
+| `401` | 凭证缺失或无效。 |
+| `403` | 凭证有效，但无权执行该操作。 |
+| `402` | 账号点数不足。这是计费问题，不是认证问题。 |
+
+逐步排查见[认证问题排查](/docs/support/authentication)。全部状态见[错误](/docs/api/errors)。

@@ -1,16 +1,40 @@
 ---
 title: "Missing or stale data"
-description: "Verify app_id, exact name, wear and other qualifiers."
+description: "Work out why an item has no price, an empty result, or a quote that looks out of date."
 ---
+
+Use this page when a price is missing, a result is empty, or a quote looks old. Start with the request, then read the quote itself.
 
 ## Check the request
 
-Verify `app_id`, exact name, wear and other qualifiers. Remove `markets` and `side` filters temporarily. A single lookup returns `404` only if no price rows exist; filtered-empty and batch-unknown results can be successful empty arrays.
+1. Verify `app_id`, the exact name, the wear, and other qualifiers.
+2. Remove the `markets` and `side` filters temporarily.
+3. Send the request again and compare the result with the table.
+
+| What you see | What it means |
+| --- | --- |
+| `404` from a single lookup | No price rows exist for the item. |
+| `200` with an empty list after filtering | The item exists, but the filters exclude every row. |
+| An empty entry for a name in a batch | The name is unknown. The request still succeeds. |
+| No result for `side=mid` | Not every item has a CSCP valuation. |
 
 ## Check the quote
 
-Inspect `fresh_at`, `delisted_at`, quantity and currency together. An unchanged amount can still be recently confirmed. A retained delisted price is not an available offer. `null` quantity is unknown, not proof of no stock.
+Inspect `fresh_at`, `delisted_at`, the quantity, and the currency together.
 
-Marketplace coverage, upstream failures and name classification can all affect availability. Not every item has a CSCP valuation; `side=mid` can therefore be empty. Exports can lag direct queries because they are snapshots.
+| What you see | What it means |
+| --- | --- |
+| The amount did not change | The quote can still be recently confirmed. Read `fresh_at`. |
+| `delisted_at` is set and a price remains | The retained price is not an available offer. |
+| The quantity is `null` | The quantity is unknown. It is not proof of no stock. |
+| An export differs from a direct query | Exports are snapshots, so they can lag direct queries. |
 
-Check [service status](/docs/support/service-status). To report a discrepancy, include the app, canonical name, market, side, timestamps and a redacted response. A market catalogue entry alone is not evidence that every item must have a price.
+## Check coverage and status
+
+Marketplace coverage, upstream failures, and name classification can all affect availability. A market catalog entry alone is not evidence that every item must have a price.
+
+Check [Service status](/docs/support/service-status) before you report a problem.
+
+## Report a discrepancy
+
+Include the app, the canonical name, the market, the side, the timestamps, and a redacted response. See [Contact and issue reports](/docs/support/contact).

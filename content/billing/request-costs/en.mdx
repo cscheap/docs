@@ -1,22 +1,33 @@
 ---
 title: "Request costs"
-description: "Batch length includes duplicate and unknown names."
+description: "Estimate how many credits each operation consumes before you run repeated requests."
 ---
 
-## Recorded price rules
+Without an active subscription, price operations consume credits. An active subscription waives the credit charges of non-premium operations, and the current price operations are non-premium.
+
+## Cost per operation
 
 | Operation | Credits without an active subscription |
 | --- | --- |
-| `GET /prices` | 1 per successful request |
-| `POST /prices/batch` | 1 per started block of 100 submitted names, or of the page `limit` when paging |
-| `GET /prices/export` | 10 per `200` response |
-| Fee workspace, calculation chain, operator, binding and personal currency operations | 0 |
-| `GET /me` and public catalogue/status reads | 0 |
+| [`GET /prices`](/docs/api/reference/prices/get-price) | 1 per successful request |
+| [`POST /prices/batch`](/docs/api/reference/prices/batch-prices) | 1 per started block of 100 submitted names, or of the page `limit` when paging |
+| [`GET /prices/export`](/docs/api/reference/prices/export-prices) | 10 per `200` response |
+| Fee workspace, calculation chain, operator, binding, and personal currency operations | 0 |
+| `GET /me` and public catalogue and status reads | 0 |
 
-Batch length includes duplicate and unknown names. A successful empty result is still a successful request. Failed requests do not charge credits. Conditional export `304` responses are unbilled, but count toward rate limiting.
+## What is charged
 
-## Check current declarations
+| Case | Charged |
+| --- | --- |
+| Duplicate and unknown names in a batch | Yes. They count toward the batch length. |
+| A successful request with an empty result | Yes |
+| A failed request | No |
+| A conditional export that returns `304` | No, but it counts toward the rate limit. |
 
-These values describe the recorded API revision. `GET /endpoints` exposes `credit_cost`, `premium`, `unit_pricing` and `rate_limit` for the running service. Active subscriptions waive non-premium credit charges; current price operations are non-premium.
+## Check the running service
 
-`meta.credit.remaining` is a hint under concurrent use, not a transaction ledger. Limit client concurrency if you need tighter local spending control.
+These values describe the recorded API revision. [`GET /endpoints`](/docs/api/reference/platform/list-endpoints) returns `credit_cost`, `premium`, `unit_pricing`, and `rate_limit` for the running service.
+
+`meta.credit.remaining` is an estimate under concurrent use, not a transaction ledger. Limit client concurrency if you need tighter control of local spending.
+
+Next, read your counters in [balance and usage](/docs/billing/balance-and-usage), or see [rate limits](/docs/api/rate-limits).

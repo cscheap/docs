@@ -1,11 +1,13 @@
 ---
 title: "Response formats"
-description: "The following shapes illustrate the envelope, not a particular endpoint's payload:"
+description: "Read the JSON envelope, request IDs, value types, and billing metadata that responses share."
 ---
 
-## JSON envelopes
+Most operations return a JSON envelope: `data` and `meta` on success, `error` and `meta` on failure. This page describes the shared parts. The payload of each operation is in its API reference page.
 
-The following shapes illustrate the envelope, not a particular endpoint's payload:
+## Envelope
+
+The shapes below show the envelope only, not the payload of a particular operation.
 
 ```json
 {"data": {}, "meta": {"request_id": "req_example"}}
@@ -15,12 +17,32 @@ The following shapes illustrate the envelope, not a particular endpoint's payloa
 {"error": {"code": "validation_error", "message": "Invalid request."}, "meta": {"request_id": "req_example"}}
 ```
 
-Use `error.code` for program logic; messages can change. The server-generated `X-Request-ID` matches `meta.request_id`. Keep it for troubleshooting.
+- Use `error.code` for program logic. Messages can change.
+- The `X-Request-ID` response header matches `meta.request_id`. Keep it for troubleshooting.
 
-Money and rates are decimal strings; credits are integers. Optional null values have field-specific meanings and must not all be converted to zero.
+## Value types
 
-## Billing and exceptions
+| Value | Format |
+| --- | --- |
+| Money and rates | Decimal strings |
+| Credits | Integers |
+| Optional values | `null` has a field-specific meaning. Do not convert every `null` to zero. |
 
-`meta.billable` states whether the request uses credit billing. A charged response can include `meta.credit.cost` and `remaining`; the remaining amount is a concurrent-use estimate. `GET /me` instead returns account totals in `data.credit`. A response that lists a page also carries `meta.page`: `limit`, `has_next` and `next_cursor`.
+## Billing and paging metadata
 
-The export body is the document itself; use `X-Billable`, `X-Credit-Cost` and `X-Credit-Remaining`. A `304` has no body. Health and other explicitly documented exceptions follow their operation schema.
+| Field | Meaning |
+| --- | --- |
+| `meta.billable` | Whether the request uses credit billing. |
+| `meta.credit.cost` | Credits charged. A charged response can include it. |
+| `meta.credit.remaining` | Remaining credits, estimated under concurrent use. |
+| `meta.page` | Present when the response lists a page. Contains `limit`, `has_next`, and `next_cursor`. |
+
+[`GET /me`](/docs/api/reference/account/get-account) returns account totals in `data.credit` instead.
+
+## Exceptions
+
+- The export body is the document itself. Read billing from the `X-Billable`, `X-Credit-Cost`, and `X-Credit-Remaining` headers.
+- A `304` response has no body.
+- Health and other documented exceptions follow their operation schema.
+
+Next, see [errors](/docs/api/errors) or [read price data](/docs/get-started/read-price-data).

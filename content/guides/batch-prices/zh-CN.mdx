@@ -1,15 +1,16 @@
 ---
 title: "批量查询价格"
-description: "market_hash_names 接受 1–1000 个名称。"
-sourceDigest: sha256:fa325075bfc0f7e4c6cb576a69545c23ee5767fe1d752ed7dc546b7b543fb76b
+description: "在一次请求中查询最多 1000 件饰品，把结果与输入对应起来，并分页读取一个游戏的全部有价饰品。"
+sourceDigest: "sha256:89c6d57b787048b7390e0ad44de5b9217f70f828b1a3299a68d064fe3046dbb9"
 ---
 
-开始前，请先完成[第一次请求](/docs/get-started/first-request)。下方命令使用在那里设置的 `CSCHEAP_API_KEY` 环境变量。反复调用前，请查看[请求费用](/docs/billing/request-costs)。
+需要跟踪一组饰品，或需要分页读取一个游戏的全部有价饰品时，使用 `POST /prices/batch`。
 
+开始之前，先完成[第一次请求](/docs/get-started/first-request)。下面的命令使用在那里设置的 `CSCHEAP_API_KEY` 环境变量。反复请求之前，先查看[请求费用](/docs/billing/request-costs)。
 
-## 发送批量请求
+## 提交一批名称
 
-`market_hash_names` 接受 1–1000 个名称。一次请求使用同一个 `app_id`、方向筛选与可选的 `currency`，`currency` 的用法与单品查询相同。与单品查询的 CSV 参数不同，批量请求的 `markets` 是市场代码 JSON 数组。请求体中的未知字段会以 `422` 拒绝。
+在 `market_hash_names` 中发送 1 到 1000 个名称。
 
 ```bash
 curl 'https://api.cs.cheap/prices/batch' \
@@ -18,14 +19,35 @@ curl 'https://api.cs.cheap/prices/batch' \
   --data '{"app_id":"730","market_hash_names":["AK-47 | Redline (Field-Tested)"],"side":"all"}'
 ```
 
-## 对应输入与输出
+- 一批请求只有一个 `app_id`、一个 `side` 选择和一个可选的 `currency`。`currency` 的用法与单件查询相同。
+- `markets` 是市场代码的 JSON 数组。在单件查询中，它是用逗号分隔的参数。
+- 请求体中的未知字段会被拒绝，返回 `422`。
 
-`data.items` 保留请求顺序。未知名称返回 `markets` 为空的条目，不会导致整批失败。重复名称仍在输出中重复，并计入费用。
+完整约束见[批量或全量获取饰品价格](/docs/api/reference/prices/batch-prices)参考。
 
-没有有效订阅时，每开始一组 100 个名称消耗 1 点：100 个为 1 点，101 个为 2 点。如果无需重复条目，应在发送前去重。更大的集合分批提交，并遵守[速率限制](/docs/api/rate-limits)。
+## 把结果与输入对应起来
 
-## 逐页读取全部饰品
+- `data.items` 保持请求中的顺序。
+- 未知名称返回一个 `markets` 数组为空的条目。它不会让整批请求失败。
+- 重复的名称在输出中仍然重复，并计入费用。
 
-省略 `market_hash_names` 即可逐页读取 `app_id` 下全部有报价的饰品。`limit` 设定每页条数（默认 100，最多 1000）。把 `meta.page.next_cursor` 原样作为 `cursor` 传回以获取下一页，`next_cursor` 为 `null` 时结束。饰品顺序与导出一致，每轮遍历中每个饰品至多出现一次；价格在请求每一页时读取，遍历期间新增的饰品可能要到下一轮才出现。
+## 估算费用
 
-每一页按 `limit` 个名称的批量请求计费，最后一页不足也一样。需要一次取得全部数据时，[导出](/docs/guides/export-prices)更便宜。
+没有有效订阅时，每 100 个提交的名称消耗 1 点，不足 100 个按 100 个计。100 个名称消耗 1 点，101 个名称消耗 2 点。
+
+如果不需要重复条目，先在你的应用中去重再发送。把更大的集合拆成多批，并遵守[速率限制](/docs/api/rate-limits)。
+
+## 分页读取全部饰品
+
+1. 省略 `market_hash_names`。这时请求覆盖 `app_id` 下全部有价格的饰品。
+2. 用 `limit` 设置每页大小。默认值是 100，最大值是 1000。
+3. 把 `meta.page.next_cursor` 原样作为 `cursor` 传回，获取下一页。
+4. `next_cursor` 为 `null` 时停止。
+
+饰品的顺序与导出相同，每件饰品在一轮中最多出现一次。价格在请求每一页时读取，所以分页期间新增的饰品可能要到下一轮才出现。
+
+每一页按 `limit` 个名称的批量请求计费，即使最后一页的饰品更少。
+
+## 下一步
+
+- [导出价格](/docs/guides/export-prices)，一次获取全部数据，费用低于分页读取。

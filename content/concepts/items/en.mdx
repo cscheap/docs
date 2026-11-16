@@ -1,14 +1,25 @@
 ---
 title: "Items and names"
-description: "Use the pair app_id and market_hash_name."
+description: "Learn how an item is identified in price requests and why a valid Steam name does not always return prices."
 ---
+
+A price request names an item. It does not point to a single listing. You identify the item with the pair `app_id` and `market_hash_name`.
 
 ## Identify an item
 
-Use the pair `app_id` and `market_hash_name`. The default app is `730` (Counter-Strike 2). Names are exact and case-sensitive; wear, StatTrak and Souvenir qualifiers can identify different items. URL-encode names in query strings instead of concatenating them manually.
+- The default `app_id` is `730` (Counter-Strike 2).
+- Names are exact and case-sensitive.
+- Wear, StatTrak, and Souvenir qualifiers can identify different items.
+- URL-encode names in query strings instead of concatenating them manually.
 
-A price query describes a named item across marketplaces. It does not identify a particular listing, float value, sticker placement or seller. Marketplace listing identifiers are not parameters of the public price routes.
+For example, `AK-47 | Redline (Field-Tested)` and `StatTrak™ AK-47 | Redline (Field-Tested)` are two different items.
 
-## Name availability
+## What a name does not identify
 
-Collection and normalization are separate stages. Known aliases can map a marketplace spelling to a canonical name; unknown or excluded names do not become public price rows automatically. A valid Steam name does not guarantee current coverage. See [normalization](/docs/concepts/normalization) and [missing data](/docs/support/missing-or-stale-data).
+A price query describes a named item across markets. It does not identify a particular listing, float value, sticker placement, or seller. Market listing identifiers are not parameters of the public price endpoints.
+
+## Why a name can have no prices
+
+Collection and normalization are separate stages. Known aliases can map a market's spelling to a canonical name. Unknown or excluded names do not become public price rows automatically. A valid Steam name therefore does not guarantee current coverage.
+
+Read [name normalization](/docs/concepts/normalization) for the rules, and [missing or stale data](/docs/support/missing-or-stale-data) to troubleshoot an empty result.
