@@ -37,6 +37,14 @@
     },
     "unit_pricing": null
   },
+  "GET /market-hash-names": {
+    "authentication": "public",
+    "credit_cost": 0,
+    "premium": false,
+    "recommended_interval_seconds": 300,
+    "rate_limit": null,
+    "unit_pricing": null
+  },
   "GET /websites": {
     "authentication": "public",
     "credit_cost": 0,

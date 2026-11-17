@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "cs.cheap public user API",
-    "version": "75610b54a1d525dcff3ff2161aa19fbdcdb8e63b"
+    "version": "2d42231a78c27654ec9eb3cd6a0cd0b305cb9261"
   },
   "servers": [
     {
@@ -16,7 +16,7 @@
           "Price"
         ],
         "summary": "获取单个饰品的价格",
-        "description": "按 Steam market hash name 返回单个饰品在各市场的当前报价。\n\n- 每个市场的每个方向最多一条报价，先按 `market_code`、再按 `side` 排序。当多个来源报告同一市场时，仍在售的报价优先于已下架的报价，其次直接取自该市场的数据优先于聚合平台的数据，再次以最近确认的报价（`fresh_at`）为准。\n- 只有当某市场的所有来源都已下架该饰品时，才返回该市场的下架报价（`delisted_at` 有值、`quantity` 为 `0`，保留最后已知的价格）。\n- 市场数据足够的饰品还会多一条 `side` 为 `mid` 的 `CSCP` 报价：cs.cheap 估值，即各市场在售挂单与求购订单的加权共识，每天更新一次，以响应的 `currency` 给出。其 `valuation` 对象给出置信度（`credibility`、`uncertainty`）和两侧共识价；其他报价的 `valuation` 均为 `null`。它是估值，不是可成交的报价。\n- 可用 `markets`（逗号分隔的市场代码；`CSCP` 选取估值）和 `side`（`ask`、`bid`、`mid` 或 `all`）缩小结果范围。\n- `market_hash_name` 必须完全匹配，包括大小写。\n- 市场价格（`market_price_amount`）为十进制字符串，使用各市场自身的货币（`market_currency_code`），从不换算。\n- `buy_amount`、`sale_amount` 和 `payout_amount` 分别给出按该价格买入、卖出、卖出并提现在扣除市场费用后的金额，统一使用一种货币：`currency` 参数，否则为你账户的本位币，否则为 `USD`。响应中的 `currency` 标明所用货币；`CSCP` 报价同样使用该货币。\n- `currency` 接受任何官方货币代码（见 `GET /currencies`）。其他代码——包括不受支持的本位币——返回 `422 unsupported_currency`，从不计费。\n- `404` 表示该饰品在此 `app_id` 下没有任何报价。如果饰品的报价全部被 `markets` 或 `side` 过滤掉，则返回 `200`，`markets` 列表为空。\n\n> [!note]\n> 此端点按请求计费。失败的请求（包括 `404`）从不扣费；`meta.credit` 会报告本次费用和你的预估剩余余额。\n",
+        "description": "按 Steam market hash name 返回单个饰品在各市场的当前报价。\n\n- 每个来源一条报价：多个来源（`provider_code`）报告同一市场的同一方向时，各自返回一条。报价先按 `market_code`、再按 `side` 排序；同一市场同一方向内，仍在售的报价排在已下架的之前，其次直接取自该市场的数据排在聚合平台的数据之前，再次最近确认的报价（`fresh_at`）在前。每个市场每个方向只需要一条时，取第一条即可。\n- 每条报价反映其来源自身的状态：已下架的报价 `delisted_at` 有值、`quantity` 为 `0`，保留最后已知的价格。\n- 市场数据足够的饰品还会多一条 `side` 为 `mid` 的 `CSCP` 报价：cs.cheap 估值，即各市场在售挂单与求购订单的加权共识，每天更新一次，以响应的 `currency` 给出。其 `valuation` 对象给出置信度（`credibility`、`uncertainty`）和两侧共识价；其他报价的 `valuation` 均为 `null`。它是估值，不是可成交的报价。\n- 可用 `markets`（逗号分隔的市场代码；`CSCP` 选取估值）和 `side`（`ask`、`bid`、`mid` 或 `all`）缩小结果范围。\n- `market_hash_name` 必须完全匹配，包括大小写。\n- 市场价格（`market_price_amount`）为十进制字符串，使用各市场自身的货币（`market_currency_code`），从不换算。\n- `buy_amount`、`sale_amount` 和 `payout_amount` 分别给出按该价格买入、卖出、卖出并提现在扣除市场费用后的金额，统一使用一种货币：`currency` 参数，否则为你账户的本位币，否则为 `USD`。响应中的 `currency` 标明所用货币；`CSCP` 报价同样使用该货币。\n- `currency` 接受任何官方货币代码（见 `GET /currencies`）。其他代码——包括不受支持的本位币——返回 `422 unsupported_currency`，从不计费。\n- `404` 表示该饰品在此 `app_id` 下没有任何报价。如果饰品的报价全部被 `markets` 或 `side` 过滤掉，则返回 `200`，`markets` 列表为空。\n\n> [!note]\n> 此端点按请求计费。失败的请求（包括 `404`）从不扣费；`meta.credit` 会报告本次费用和你的预估剩余余额。\n",
         "operationId": "get_item_prices_prices_get",
         "parameters": [
           {
@@ -198,7 +198,7 @@
           "Price"
         ],
         "summary": "批量或全量获取饰品价格",
-        "description": "一次调用返回一组饰品的当前报价，或按页返回全部有报价的饰品。每个饰品的报价遵循与 `GET /prices` 相同的规则：每个市场的每个方向最多一条，仍在售的报价优先于已下架的报价，其次直接取自市场的数据优先于聚合平台的数据，再次取最新的报价；饰品有估值时另附其 `CSCP` 估值（`side` 为 `mid`）。\n\n**传入 `market_hash_names`** 时，只返回你指定的饰品：\n\n- `items` 中每个请求的名称对应一条记录，顺序与请求一致。\n- 未知名称不算错误：它们会以空的 `markets` 列表返回。此端点从不返回 `404`。\n- 重复的名称会被保留，每次出现都有各自的记录。\n\n**不传 `market_hash_names`** 时，按页列出 `app_id` 下所有有匹配报价的饰品：\n\n1. 省略 `market_hash_names`；`limit` 设置每页条数（默认 100，最多 1000）。\n2. 把 `meta.page.next_cursor` 原样作为 `cursor` 传回，即可获取下一页。\n3. `next_cursor` 为 `null` 时，你已拿到全部饰品。\n\n饰品的顺序与 `GET /prices/export` 相同，每轮翻页中每个饰品至多出现一次。价格在请求每一页时读取，因此翻页期间新增的饰品可能要到下一轮才出现。\n\n两种方式通用：\n\n- `markets` 和 `side` 以同样的方式过滤每个饰品，`currency` 按与 `GET /prices` 相同的方式换算每个饰品。\n- 请求体中的未知字段会以 `422` 拒绝。\n\n> [!note]\n> 每 100 个饰品为一块计费，不足一块按一块计：计数基于完整的 `market_hash_names` 列表（包括重复项），或分页时的 `limit`（最后一页不足 `limit` 也按 `limit` 计）。如需一次获取全部数据，`GET /prices/export` 更便宜。费用会在查询前检查（余额不足时返回 `402`），且仅在请求成功时扣费。\n",
+        "description": "一次调用返回一组饰品的当前报价，或按页返回全部有报价的饰品。每个饰品的报价遵循与 `GET /prices` 相同的规则：每个来源一条，同一市场同一方向内仍在售的报价排在已下架的之前，其次直接取自市场的数据排在聚合平台的数据之前，再次最新的在前；饰品有估值时另附其 `CSCP` 估值（`side` 为 `mid`）。\n\n**传入 `market_hash_names`** 时，只返回你指定的饰品：\n\n- `items` 中每个请求的名称对应一条记录，顺序与请求一致。\n- 未知名称不算错误：它们会以空的 `markets` 列表返回。此端点从不返回 `404`。\n- 重复的名称会被保留，每次出现都有各自的记录。\n\n**不传 `market_hash_names`** 时，按页列出 `app_id` 下所有有匹配报价的饰品：\n\n1. 省略 `market_hash_names`；`limit` 设置每页条数（默认 100，最多 1000）。\n2. 把 `meta.page.next_cursor` 原样作为 `cursor` 传回，即可获取下一页。\n3. `next_cursor` 为 `null` 时，你已拿到全部饰品。\n\n饰品的顺序与 `GET /prices/export` 相同，每轮翻页中每个饰品至多出现一次。价格在请求每一页时读取，因此翻页期间新增的饰品可能要到下一轮才出现。\n\n两种方式通用：\n\n- `markets` 和 `side` 以同样的方式过滤每个饰品，`currency` 按与 `GET /prices` 相同的方式换算每个饰品。\n- 请求体中的未知字段会以 `422` 拒绝。\n\n> [!note]\n> 每 100 个饰品为一块计费，不足一块按一块计：计数基于完整的 `market_hash_names` 列表（包括重复项），或分页时的 `limit`（最后一页不足 `limit` 也按 `limit` 计）。如需一次获取全部数据，`GET /prices/export` 更便宜。费用会在查询前检查（余额不足时返回 `402`），且仅在请求成功时扣费。\n",
         "operationId": "batch_item_prices_prices_batch_post",
         "requestBody": {
           "content": {
@@ -494,6 +494,97 @@
             "bearerAuth": []
           }
         ]
+      }
+    },
+    "/market-hash-names": {
+      "get": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "列出全部 market hash name",
+        "description": "以一个文件下载某款游戏的全部 market hash name：只有名称，没有价格。可保存在你这边，用于查找饰品或在本地做自动补全。\n\n- 响应体就是名单文档本身（`app_id`、`names`），经 gzip 压缩（`Content-Encoding: gzip`），而不是通常的信封。浏览器和大多数 HTTP 客户端会自动解压；否则请自行 gunzip。\n- `names` 中每个名称都与 Steam 上的写法完全一致，包括空格与大小写（仅大小写不同的名称是不同的饰品），按 Unicode 码点排序。\n- 服务器每五分钟重建一次名单，只有名称增减时才会变化；`Last-Modified` 表示当前版本的发布时间。\n- 保存文件，并把收到的 `ETag` 作为 `If-None-Match` 发回：名单未变时返回 `304 Not Modified`，没有响应体。\n- `404 resource_not_found` 表示该 `app_id` 没有已发布的名单。\n",
+        "operationId": "market_hash_names_market_hash_names_get",
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
+              "description": "游戏的 Steam 应用 ID。默认为 `730`（Counter-Strike 2）。",
+              "default": "730",
+              "title": "App Id"
+            },
+            "description": "游戏的 Steam 应用 ID。默认为 `730`（Counter-Strike 2）。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketHashNamesOut"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "该版本名单的指纹：请在 `If-None-Match` 中发回。",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Last-Modified": {
+                "description": "该版本的发布时间，HTTP 日期格式。",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Encoding": {
+                "description": "恒为 `gzip`：名单以压缩形式存储。",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "`If-None-Match` 所指的快照仍是最新；不计费"
+          },
+          "404": {
+            "description": "请求的资源不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "参数或请求体无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "服务暂时不可用；请稍后重试",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/websites": {
@@ -6104,7 +6195,7 @@
             },
             "type": "array",
             "title": "Markets",
-            "description": "该饰品的报价，每个市场的每个方向最多一条，先按市场代码、再按方向排序。饰品未知或所有报价都被过滤条件排除时为空；分页列出时从不为空。"
+            "description": "该饰品的报价，每个来源一条，先按市场代码、再按方向排序；同一市场同一方向内，首选的报价排在第一条。饰品未知或所有报价都被过滤条件排除时为空；分页列出时从不为空。"
           }
         },
         "type": "object",
@@ -9403,7 +9494,7 @@
             },
             "type": "array",
             "title": "Markets",
-            "description": "该饰品的报价，每个市场的每个方向最多一条，先按市场代码、再按方向排序。`markets` 或 `side` 过滤条件排除了所有报价时为空。"
+            "description": "该饰品的报价，每个来源一条，先按市场代码、再按方向排序；同一市场同一方向内，首选的报价排在第一条。`markets` 或 `side` 过滤条件排除了所有报价时为空。"
           }
         },
         "type": "object",
@@ -9415,6 +9506,30 @@
         ],
         "title": "ItemPricesOut",
         "description": "单个饰品及其全部市场报价。"
+      },
+      "MarketHashNamesOut": {
+        "properties": {
+          "app_id": {
+            "type": "string",
+            "title": "App Id",
+            "description": "游戏的 Steam 应用 ID。"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Names",
+            "description": "该游戏的全部 market hash name，与 Steam 上的写法完全一致（包括空格与大小写），按 Unicode 码点排序。"
+          }
+        },
+        "type": "object",
+        "required": [
+          "app_id",
+          "names"
+        ],
+        "title": "MarketHashNamesOut",
+        "description": "某款游戏的全部 market hash name。"
       },
       "MarketQuoteOut": {
         "properties": {

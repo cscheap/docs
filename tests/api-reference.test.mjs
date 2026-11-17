@@ -55,7 +55,8 @@ test('TC-14 a new unit starts as draft with the API baseline date; --check repor
   const run = generate(dir); assert.equal(run.status, 0, run.stderr);
   const item = JSON.parse(await readFile(join(unit, 'item.json'), 'utf8'));
   assert.equal(item.stage, 'draft');
-  assert.deepEqual(item.workflow, [{ stage: 'draft', by: 'claude-code', at: '2026-10-26T00:00:00Z', note: 'generated from api baseline 75610b54a1d5' }]);
+  const baseline = JSON.parse(await readFile(join(REPO, 'baselines/api.json'), 'utf8'));
+  assert.deepEqual(item.workflow, [{ stage: 'draft', by: 'claude-code', at: `${baseline.capturedOn}T00:00:00Z`, note: `generated from api baseline ${baseline.commit.slice(0, 12)}` }]);
   assert.equal(generate(dir).status, 0);
   assert.deepEqual(JSON.parse(await readFile(join(unit, 'item.json'), 'utf8')), item, 'deterministic on rerun');
 });

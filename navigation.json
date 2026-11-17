@@ -73,6 +73,7 @@
         "api/reference/prices/batch-prices",
         "api/reference/prices/export-prices",
         "api/reference/prices/get-price",
+        "api/reference/items/list-market-hash-names",
         "api/reference/account/get-account",
         "api/reference/currencies/get-currency",
         "api/reference/currencies/list-currencies",

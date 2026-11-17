@@ -2,7 +2,8 @@
 // openapi/. The compiler calls this for `generated: true` units, so no reference prose lives in Git.
 export const operations = [
   ['get', '/prices', 'prices/get-price'], ['post', '/prices/batch', 'prices/batch-prices'],
-  ['get', '/prices/export', 'prices/export-prices'], ['get', '/websites', 'markets/list-markets'],
+  ['get', '/prices/export', 'prices/export-prices'], ['get', '/market-hash-names', 'items/list-market-hash-names'],
+  ['get', '/websites', 'markets/list-markets'],
   ['get', '/websites/{code}', 'markets/get-market'], ['get', '/websites/{code}/fee-schedule', 'markets/get-fees'],
   ['get', '/currencies', 'currencies/list-currencies'], ['get', '/currencies/{currency_id}', 'currencies/get-currency'],
   ['get', '/me', 'account/get-account'], ['get', '/config', 'platform/get-config'],

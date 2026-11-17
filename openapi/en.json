@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "cs.cheap public user API",
-    "version": "75610b54a1d525dcff3ff2161aa19fbdcdb8e63b"
+    "version": "2d42231a78c27654ec9eb3cd6a0cd0b305cb9261"
   },
   "servers": [
     {
@@ -16,7 +16,7 @@
           "Price"
         ],
         "summary": "Get prices for one item",
-        "description": "Returns the current quotes for one item across marketplaces, identified by its Steam market hash name.\n\n- The result has at most one quote per market and side, sorted by `market_code` and then `side`. When several sources report the same market, a quote that is still listed takes precedence over a delisted one, then data taken directly from that marketplace over aggregators, then the most recently confirmed quote (`fresh_at`) wins.\n- A market is reported as delisted (`delisted_at` set, `quantity` `0`, last known price kept) only when every source for it has delisted the item.\n- Items with enough market data also get one `CSCP` quote with `side` `mid`: the cs.cheap valuation, a weighted consensus of the marketplaces' sell listings and buy orders, refreshed once a day and given in the response `currency`. Its `valuation` object carries the confidence (`credibility`, `uncertainty`) and the two consensus prices; on every other quote `valuation` is `null`. It is an estimate, not a tradable offer.\n- Narrow the result with `markets` (comma-separated market codes; `CSCP` selects the valuation) and `side` (`ask`, `bid`, `mid` or `all`).\n- `market_hash_name` must match exactly, including case.\n- Marketplace prices (`market_price_amount`) are decimal strings in each marketplace's own currency (`market_currency_code`) and are never converted.\n- `buy_amount`, `sale_amount` and `payout_amount` say what buying, selling, and selling then withdrawing at that price come to after the marketplace's fees, all in one currency: the `currency` parameter, else your account's base currency, else `USD`. The response's `currency` names it; the `CSCP` quote uses it too.\n- `currency` accepts any official currency code (see `GET /currencies`). Any other code — including a base currency that is not supported — is `422 unsupported_currency`, never billed.\n- `404` means the item has no quotes at all for this `app_id`. An item whose quotes are all excluded by `markets` or `side` returns `200` with an empty `markets` list.\n\n> [!note]\n> This endpoint is billed per request. Failed requests, including `404`, are never charged; `meta.credit` reports the cost and your estimated remaining balance.\n",
+        "description": "Returns the current quotes for one item across marketplaces, identified by its Steam market hash name.\n\n- The result has one quote per source: when several sources (`provider_code`) report the same market and side, each one has its own quote. Quotes are sorted by `market_code` and then `side`; within a market and side, quotes that are still listed come before delisted ones, then data taken directly from that marketplace before aggregators, then the most recently confirmed quote (`fresh_at`) first. If you need one quote per market and side, take the first.\n- Each quote shows its own source's state: a delisted quote has `delisted_at` set, `quantity` `0` and its last known price kept.\n- Items with enough market data also get one `CSCP` quote with `side` `mid`: the cs.cheap valuation, a weighted consensus of the marketplaces' sell listings and buy orders, refreshed once a day and given in the response `currency`. Its `valuation` object carries the confidence (`credibility`, `uncertainty`) and the two consensus prices; on every other quote `valuation` is `null`. It is an estimate, not a tradable offer.\n- Narrow the result with `markets` (comma-separated market codes; `CSCP` selects the valuation) and `side` (`ask`, `bid`, `mid` or `all`).\n- `market_hash_name` must match exactly, including case.\n- Marketplace prices (`market_price_amount`) are decimal strings in each marketplace's own currency (`market_currency_code`) and are never converted.\n- `buy_amount`, `sale_amount` and `payout_amount` say what buying, selling, and selling then withdrawing at that price come to after the marketplace's fees, all in one currency: the `currency` parameter, else your account's base currency, else `USD`. The response's `currency` names it; the `CSCP` quote uses it too.\n- `currency` accepts any official currency code (see `GET /currencies`). Any other code — including a base currency that is not supported — is `422 unsupported_currency`, never billed.\n- `404` means the item has no quotes at all for this `app_id`. An item whose quotes are all excluded by `markets` or `side` returns `200` with an empty `markets` list.\n\n> [!note]\n> This endpoint is billed per request. Failed requests, including `404`, are never charged; `meta.credit` reports the cost and your estimated remaining balance.\n",
         "operationId": "get_item_prices_prices_get",
         "parameters": [
           {
@@ -198,7 +198,7 @@
           "Price"
         ],
         "summary": "Get prices for many or all items",
-        "description": "Returns the current quotes for a list of items in one call, or for every priced item page by page. Each item's quotes follow the same rules as `GET /prices`: at most one per market and side, listed quotes preferred over delisted ones, then marketplace-sourced data over aggregators, then the freshest, plus the item's `CSCP` valuation (`side` `mid`) when it has one.\n\n**With `market_hash_names`** you get exactly the items you name:\n\n- `items` has one entry per requested name, in request order.\n- Unknown names are not an error: they come back with an empty `markets` list. This endpoint never returns `404`.\n- Duplicate names are kept, and each occurrence gets its own entry.\n\n**Without `market_hash_names`** you page through every item of `app_id` that has a matching quote:\n\n1. Omit `market_hash_names`; `limit` sets the page size (default 100, at most 1000).\n2. Pass `meta.page.next_cursor` back unchanged as `cursor` to get the next page.\n3. When `next_cursor` is `null`, you have every item.\n\nItems come in the same order as `GET /prices/export`, each at most once per pass. Prices are read as each page is requested, so an item added while you page may only show up on your next pass.\n\nIn both modes:\n\n- `markets` and `side` filter every item the same way, and `currency` converts every item as on `GET /prices`.\n- Unknown fields in the request body are rejected with `422`.\n\n> [!note]\n> Billed per started block of 100 items: the full `market_hash_names` list including duplicates, or the `limit` of a page, even when the last page holds fewer items. To fetch everything at once, `GET /prices/export` is cheaper. The cost is checked before the lookup (`402` if your balance is too low) and charged only when the request succeeds.\n",
+        "description": "Returns the current quotes for a list of items in one call, or for every priced item page by page. Each item's quotes follow the same rules as `GET /prices`: one per source, and within a market and side listed quotes before delisted ones, then marketplace-sourced data before aggregators, then the freshest, plus the item's `CSCP` valuation (`side` `mid`) when it has one.\n\n**With `market_hash_names`** you get exactly the items you name:\n\n- `items` has one entry per requested name, in request order.\n- Unknown names are not an error: they come back with an empty `markets` list. This endpoint never returns `404`.\n- Duplicate names are kept, and each occurrence gets its own entry.\n\n**Without `market_hash_names`** you page through every item of `app_id` that has a matching quote:\n\n1. Omit `market_hash_names`; `limit` sets the page size (default 100, at most 1000).\n2. Pass `meta.page.next_cursor` back unchanged as `cursor` to get the next page.\n3. When `next_cursor` is `null`, you have every item.\n\nItems come in the same order as `GET /prices/export`, each at most once per pass. Prices are read as each page is requested, so an item added while you page may only show up on your next pass.\n\nIn both modes:\n\n- `markets` and `side` filter every item the same way, and `currency` converts every item as on `GET /prices`.\n- Unknown fields in the request body are rejected with `422`.\n\n> [!note]\n> Billed per started block of 100 items: the full `market_hash_names` list including duplicates, or the `limit` of a page, even when the last page holds fewer items. To fetch everything at once, `GET /prices/export` is cheaper. The cost is checked before the lookup (`402` if your balance is too low) and charged only when the request succeeds.\n",
         "operationId": "batch_item_prices_prices_batch_post",
         "requestBody": {
           "content": {
@@ -494,6 +494,97 @@
             "bearerAuth": []
           }
         ]
+      }
+    },
+    "/market-hash-names": {
+      "get": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "List all market hash names",
+        "description": "Downloads every market hash name of one game as one file: names only, no prices. Keep it on your side to look items up or to autocomplete them locally.\n\n- The body is the list document itself (`app_id`, `names`), gzip-compressed (`Content-Encoding: gzip`), not the usual envelope. Browsers and most HTTP clients decompress it automatically; otherwise gunzip it yourself.\n- `names` holds each name exactly as Steam spells it, spacing and letter case included (names that differ only in case are different items), sorted by Unicode code point.\n- The list is rebuilt on the server every five minutes and only changes when names are added or removed; `Last-Modified` says when the current version was published.\n- Keep the file and send its `ETag` back as `If-None-Match`: while the list is unchanged the answer is `304 Not Modified` with no body.\n- `404 resource_not_found` means no list is published for this `app_id`.\n",
+        "operationId": "market_hash_names_market_hash_names_get",
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
+              "description": "Steam app ID of the game. Defaults to `730` (Counter-Strike 2).",
+              "default": "730",
+              "title": "App Id"
+            },
+            "description": "Steam app ID of the game. Defaults to `730` (Counter-Strike 2)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketHashNamesOut"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Fingerprint of this version of the list: send it back in `If-None-Match`.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Last-Modified": {
+                "description": "When this version was published, as an HTTP date.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Encoding": {
+                "description": "Always `gzip`: the list is stored compressed.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The snapshot named by `If-None-Match` is still current; not billed"
+          },
+          "404": {
+            "description": "The requested resource does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A parameter or the request body is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The service is temporarily unavailable; retry later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/websites": {
@@ -6104,7 +6195,7 @@
             },
             "type": "array",
             "title": "Markets",
-            "description": "The item's quotes, at most one per market and side, sorted by market code and then side. Empty when the item is unknown or the filters exclude every quote; never empty in list mode."
+            "description": "The item's quotes, one per source, sorted by market code and then side; within a market and side the preferred quote comes first. Empty when the item is unknown or the filters exclude every quote; never empty in list mode."
           }
         },
         "type": "object",
@@ -9403,7 +9494,7 @@
             },
             "type": "array",
             "title": "Markets",
-            "description": "The item's quotes, at most one per market and side, sorted by market code and then side. Empty when the `markets` or `side` filters exclude every quote."
+            "description": "The item's quotes, one per source, sorted by market code and then side; within a market and side the preferred quote comes first. Empty when the `markets` or `side` filters exclude every quote."
           }
         },
         "type": "object",
@@ -9415,6 +9506,30 @@
         ],
         "title": "ItemPricesOut",
         "description": "One item and all of its market quotes."
+      },
+      "MarketHashNamesOut": {
+        "properties": {
+          "app_id": {
+            "type": "string",
+            "title": "App Id",
+            "description": "Steam app ID of the game."
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Names",
+            "description": "Every market hash name of the game, exactly as Steam spells it (spacing and letter case included), sorted by Unicode code point."
+          }
+        },
+        "type": "object",
+        "required": [
+          "app_id",
+          "names"
+        ],
+        "title": "MarketHashNamesOut",
+        "description": "Every market hash name of one game."
       },
       "MarketQuoteOut": {
         "properties": {

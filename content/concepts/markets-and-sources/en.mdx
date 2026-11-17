@@ -1,6 +1,6 @@
 ---
 title: "Markets and sources"
-description: "Learn how a quote names its market and its data source, and how the API picks one quote when several sources report a market."
+description: "Learn how a quote names its market and its data source, and how the API orders quotes when several sources report a market."
 ---
 
 Every quote carries two codes. `market_code` identifies the market being quoted, and `provider_code` identifies where the quote was collected.
@@ -14,15 +14,15 @@ Every quote carries two codes. `market_code` identifies the market being quoted,
 
 Several providers can report the same market. `CSCP` is a synthetic valuation code, not a trading venue.
 
-## Which quote the API returns
+## How the API orders quotes
 
-The API returns at most one row per market and side. When several quotes compete, it applies these rules in order:
+The API returns one quote per source. When several providers report the same market and side, each provider has its own quote. Within a market and side, the quotes are ordered by these rules:
 
-1. A listed quote outranks a delisted quote.
-2. First-party data outranks aggregators.
-3. The fresher quote wins.
+1. A listed quote comes before a delisted quote.
+2. First-party data comes before aggregators.
+3. The fresher quote comes first.
 
-The selected quote is therefore not always the newest quote across all providers.
+If you need one quote per market and side, take the first one. It is not always the newest quote across all providers.
 
 ## Check coverage
 

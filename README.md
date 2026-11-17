@@ -4,7 +4,7 @@ cs.cheap 的对外文档权威仓库。正文按**内容单元**存放：`conten
 
 内容流程：**Git 单元 → CI 编译（一次编译、按频道投影）→ Workers KV（JSON 对象）+ R2（二进制资源）→ frontend 按频道读取**。仓库只有一个发布分支 `master`；单元的 `stage` 决定它进入哪个频道（`reviewed` 进 preview，`published` 进 preview 与 production）。正文、译文、导航变化不需要构建 frontend；新组件或不兼容契约变化需要先部署前端。
 
-当前正文为 **93 个单元 × 3 种语言 = 279 页**，其中 55 个 API 参考单元没有正文文件，页面在构建时从固定 API 版本的 OpenAPI 渲染。Fumadocs 工具链生成标题 ID、目录和搜索结构，Shiki 在编译时生成双主题代码高亮；前端不执行 MDX，也不在请求中深校验正文。
+当前正文为 **94 个单元 × 3 种语言 = 282 页**，其中 56 个 API 参考单元没有正文文件，页面在构建时从固定 API 版本的 OpenAPI 渲染。Fumadocs 工具链生成标题 ID、目录和搜索结构，Shiki 在编译时生成双主题代码高亮；前端不执行 MDX，也不在请求中深校验正文。
 
 ## 本地命令
 
