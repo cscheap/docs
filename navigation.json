@@ -7,6 +7,7 @@
         "zh-CN": "开始使用",
         "ru": "Начало работы"
       },
+      "icon": "circle-play",
       "pages": [
         "docs.page:get-started.introduction",
         "docs.page:get-started.first-request",
@@ -19,6 +20,7 @@
         "zh-CN": "常用操作",
         "ru": "Основные задачи"
       },
+      "icon": "list-checks",
       "pages": [
         "docs.page:guides.query-prices",
         "docs.page:guides.batch-prices",
@@ -32,6 +34,7 @@
         "zh-CN": "账号与费用",
         "ru": "Аккаунт и оплата"
       },
+      "icon": "wallet",
       "pages": [
         "docs.page:dashboard.account",
         "docs.page:dashboard.api-keys",
@@ -49,6 +52,7 @@
         "zh-CN": "问题排查",
         "ru": "Решение проблем"
       },
+      "icon": "life-buoy",
       "pages": [
         "docs.page:support.authentication",
         "docs.page:support.missing-or-stale-data",
@@ -63,6 +67,7 @@
         "zh-CN": "API 参考",
         "ru": "Справочник API"
       },
+      "icon": "code-xml",
       "pages": [
         "docs.page:api.overview",
         "docs.page:api.authentication",
@@ -78,6 +83,7 @@
         "zh-CN": "进阶：自定义费率",
         "ru": "Дополнительно: комиссии"
       },
+      "icon": "badge-percent",
       "pages": [
         "docs.page:dashboard.market-fees",
         "docs.page:guides.customize-fees"
@@ -89,6 +95,7 @@
         "zh-CN": "附录：概念与原理",
         "ru": "Приложение: понятия"
       },
+      "icon": "book-open-text",
       "pages": [
         "docs.page:concepts.items",
         "docs.page:concepts.markets-and-sources",
