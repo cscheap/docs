@@ -9,9 +9,9 @@ Without an active subscription, price operations consume credits. An active subs
 
 | Operation | Credits without an active subscription |
 | --- | --- |
-| [`GET /prices`](/docs/api/reference/prices/get-price) | 1 per successful request |
-| [`POST /prices/batch`](/docs/api/reference/prices/batch-prices) | 1 per started block of 100 submitted names, or of the page `limit` when paging |
-| [`GET /prices/export`](/docs/api/reference/prices/export-prices) | 10 per `200` response |
+| [`GET /prices`](ref:api.operation:get_item_prices_prices_get) | 1 per successful request |
+| [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) | 1 per started block of 100 submitted names, or of the page `limit` when paging |
+| [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) | 10 per `200` response |
 | Fee workspace, calculation chain, operator, binding, and personal currency operations | 0 |
 | `GET /me` and public catalogue and status reads | 0 |
 
@@ -26,8 +26,8 @@ Without an active subscription, price operations consume credits. An active subs
 
 ## Check the running service
 
-These values describe the recorded API revision. [`GET /endpoints`](/docs/api/reference/platform/list-endpoints) returns `credit_cost`, `premium`, `unit_pricing`, and `rate_limit` for the running service.
+These values describe the recorded API revision. [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) returns `credit_cost`, `premium`, `unit_pricing`, and `rate_limit` for the running service.
 
 `meta.credit.remaining` is an estimate under concurrent use, not a transaction ledger. Limit client concurrency if you need tighter control of local spending.
 
-Next, read your counters in [balance and usage](/docs/billing/balance-and-usage), or see [rate limits](/docs/api/rate-limits).
+Next, read your counters in [balance and usage](ref:docs.page:billing.balance-and-usage), or see [rate limits](ref:docs.page:api.rate-limits).

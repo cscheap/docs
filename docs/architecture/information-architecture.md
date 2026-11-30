@@ -4,7 +4,7 @@
 
 全部正文由当前一个 AI 在 docs 仓库编写。下表“正文来源”表示需要查阅和核对的领域事实来源，不表示正文放在业务仓库，也不要求另一个项目 AI 参与；“复核”同样由当前 AI 跨仓完成。
 
-当前共 94 个单元 × 3 语种 = 282 页（其中 56 个 API 参考单元的正文由 OpenAPI 渲染），全部 `stage: published`。下表保留批次说明：**扩展**有实际内容时增加，**暂缓**当前不进入发布集合。实际排序以 navigation.json 为准。
+本仓当前共 38 个单元 × 3 语种 = 114 页，全部 `stage: published`。接口参考页（56 个接口）不在本仓，由主站直接读 cscheap-api 的接口描述渲染（[ADR 0008](../decisions/0008-cloudflare-pipeline-migration.md)）；本仓用 `ref:api.operation:<operationId>` 链接到它们，侧栏的「API 参考」与「进阶：自定义费率」分组里只有手写页。下表保留批次说明：**扩展**有实际内容时增加，**暂缓**当前不进入发布集合。实际排序以 navigation.json 为准。
 
 ## 读者入口（2026-11-06 调整）
 
@@ -77,7 +77,7 @@ refinery 维护费用应用和数据筛选说明；官方费率定义由 API 维
 | `api/errors` | 错误分类与客户端处理原则 | api | 首批 |
 | `api/rate-limits` | 限速规则、响应信息与重试 | api | 首批 |
 | `api/versioning` | 兼容性、弃用与迁移约定 | api | 首批，记录现状，不虚构兼容性承诺 |
-| `api/reference/...` | 下列接口参考，从客户 schema 生成 | api 生成 | 首批 |
+| `api/reference/...` | 下列接口参考；2026-11-30 起不在本仓，由主站按客户 schema 渲染 | api | 首批 |
 
 目标参考分组如下。方法与路径是 2026-10-09 代码基线的核对清单（费率部分为 2026-10-26 基线 `75610b5`），不替代后续版本的 schema：费率部分只收用户可用的操作，管理员专用的 officialize、`scope=official` 提权与 `/sync` 接口不公开，接口说明在「Administrators」小节处截断，`scope` 查询参数由生成器去掉：
 
@@ -139,9 +139,9 @@ refinery 维护费用应用和数据筛选说明；官方费率定义由 API 维
 | `my-currencies/update-my-currency` | `PUT /me/currencies/{code}` |
 | `my-currencies/delete-my-currency` | `DELETE /me/currencies/{code}` |
 
-API 导出器维护 operation 到文档路径的显式映射，避免函数名、tag 或自动生成的 operationId 变化导致链接变化。`GET /endpoints` 的真实返回范围按 API 行为说明；不能因为文档筛选了接口，就声称该端点也自动采用相同筛选。
+旧的 API 导出器曾维护 operation 到文档路径的显式映射；迁移时把它导出为 `notes/api-reference-map.json`（旧网址 → operationId、方法与路径），供主站保留旧网址。现在手写页按 operationId 链接接口，而 operationId 由 cscheap-api 的框架按函数名和路径自动生成，函数改名或路径变化会让链接失效，改接口时要同步检查本仓的链接。`GET /endpoints` 的真实返回范围按 API 行为说明；不能因为文档筛选了接口，就声称该端点也自动采用相同筛选。
 
-内部同步、管理员操作、部署和存储细节不列入客户文档。筛选规则见[内容契约](content-contract.md)。
+内部同步、管理员操作、部署和存储细节不列入客户文档。
 
 ## 计费
 

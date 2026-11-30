@@ -1,101 +1,89 @@
 # cs.cheap docs
 
-cs.cheap 的对外文档权威仓库。正文按**内容单元**存放：`content/<section>/<page>/` 下一个 `item.json`（元数据与流程状态）加 `en.mdx`、`zh-CN.mdx`、`ru.mdx`；英文为主稿，中文与俄文为译文。四个业务项目的固定 Git SHA 记录在 `baselines/`。
+cs.cheap 对外文档（`/{locale}/docs/...`）的权威内容仓，私有仓，单分支 `master`。正文按**内容单元**存放：
+`content/<栏目>/<页>/` 下一个 `item.json`（元数据与流程状态）加 `en.mdx`、`zh-CN.mdx`、`ru.mdx`；英文为主稿，中文与俄文为译文。
 
-内容流程：**Git 单元 → CI 编译（一次编译、按频道投影）→ Workers KV（JSON 对象）+ R2（二进制资源）→ frontend 按频道读取**。仓库只有一个发布分支 `master`；单元的 `stage` 决定它进入哪个频道（`reviewed` 进 preview，`published` 进 preview 与 production）。正文、译文、导航变化不需要构建 frontend；新组件或不兼容契约变化需要先部署前端。
+校验、编译与发布到 Cloudflare D1 / R2 由公开的管线仓 [cscheap-cloudflare-pipeline](https://github.com/senjianlu/cscheap-cloudflare-pipeline)
+完成（钉 **v0.2.0**），页面由主站渲染。接口参考页不在本仓，由主站直接读 cscheap-api 的接口描述渲染。
+AI 代理的工作约束见 [AGENTS.md](AGENTS.md)。
 
-当前正文为 **94 个单元 × 3 种语言 = 282 页**，其中 56 个 API 参考单元没有正文文件，页面在构建时从固定 API 版本的 OpenAPI 渲染。Fumadocs 工具链生成标题 ID、目录和搜索结构，Shiki 在编译时生成双主题代码高亮；前端不执行 MDX，也不在请求中深校验正文。
+内容流程：**Git 单元 → 推送 `master` → CI（文风检查、`validate --strict`、逐频道构建）→ D1 库 `cscheap-docs` + R2 桶 `cscheap-docs` → 主站按频道读取**。
+单元的 `stage` 决定它进哪个频道：`reviewed` 进 `preview`，`published` 进 `preview` 与 `production`。
+
+## 目录
+
+```
+site.json                      管线配置（source docs；语言、频道、参与者；docs.page → /{locale}/docs/{slug}）
+content/<栏目>/<页>/           docs.page 单元：item.json、en.mdx、zh-CN.mdx、ru.mdx
+navigation.json                侧栏分组（三语标题）与页面顺序
+redirects.json                 重定向（介绍页的三条 308）
+notes/unit-sources.json        每个单元依赖的内部项目（管线不读取，不发布）
+notes/api-reference-map.json   旧接口参考页网址 → operationId（管线不读取，不发布）
+baselines/                     四个业务项目的固定提交记录
+templates/docs.page/           新建单元的脚手架（不发布）
+scripts/style.mjs              文风检查（写作规范里可机器判断的部分）
+scripts/sync-digest.mjs        核对完译文后更新 sourceDigest
+scripts/migrate-to-pipeline.mjs  一次性迁移脚本（已执行，留作复核）
+tests/                         文风检查的测试
+docs/                          维护设计：架构、写作规范、决策记录、研究资料
+.github/workflows/             publish.yml（推送 master 时发布）、validate.yml（PR 上只校验）
+```
+
+## 配置要点（`site.json`）
+
+| 项 | 取值 |
+|---|---|
+| `source` | `docs` |
+| 语言 | `en`（默认，主稿）、`zh-CN`、`ru` |
+| 频道 | `preview` 收 `reviewed` 与 `published`；`production` 只收 `published` |
+| 参与者 | `author`、`editor`、`claude`、`codex`、`gemini`、`copilot`、`cursor`（与 cscheap-content 一致） |
+| 类型与路径 | 只启用 `docs.page` → `/{locale}/docs/{slug}`，slug 可多段（如 `api/authentication`） |
+| `assetHosts` | 空（不允许引用外部资源） |
+
+## 现状（2026-11-30）
+
+**已从旧体系迁入 38 个手写单元**（`scripts/migrate-to-pipeline.mjs`，源提交 `7040c14`，[ADR 0008](docs/decisions/0008-cloudflare-pipeline-migration.md)）：
+
+- 全部 `stage: published`，114 份正文（38 × 3 语言），76 份译文都不过期。`id` 沿用旧 `docId`，`slug` 与网址不变。
+- 站内链接 315 条改成 `ref:docs.page:<id>`；指向接口参考页的 111 条改成 `ref:api.operation:<operationId>`（22 个接口，全部映射成功）。
+- 56 个 API 参考单元、`openapi/`、旧契约、旧编译与发布脚本、旧 CI 已删除。
+- 导航 7 组：「API 参考」去掉参考页后剩 6 页，「进阶：自定义费率」剩 2 页，其余不变。
+- 重定向 3 条：`/{locale}/docs/get-started/introduction` 308 → `/{locale}/docs`（介绍页的根地址由主站特殊处理）。
+- 每页依赖的内部项目记在 `notes/unit-sources.json`，不发布。
+
+**本地验证**（管线 v0.2.0）：`validate --strict` 0 错误 0 警告；两个频道都能构建，各 38 个条目、114 个正文对象（约 1.2 MB）、
+420 条引用边、3 行导航、3 条重定向、0 个资源。与迁移前的旧编译产物逐页比较，114 页的标题 id、代码块、正文结构与站内链接一致。
+`production` 版本包曾发布到测试库与测试桶做端到端验证（读回核对通过，测试数据已清理）。
+
+**正式库 `cscheap-docs` 与正式桶 `cscheap-docs` 尚未写入过**，首次发布由 CI 完成；需要仓库 Secrets
+`CLOUDFLARE_API_TOKEN`（D1 编辑权限，桶的读写权限）与 `CLOUDFLARE_ACCOUNT_ID`。
+
+**主站尚未切换**：主站 `/docs` 仍读旧 KV 里的最后一版内容。主站读取端改读 D1、并自行渲染接口参考页之前，
+本仓推送后的改动不会显示在线上。
 
 ## 本地命令
 
-Node 22（`engines` 限定 22.x），依赖由 package-lock.json 锁定。
+见 [AGENTS.md 第 6 节](AGENTS.md#6-本地运行管线与检查)：在仓根检出管线 v0.2.0 到 `.pipeline/` 并构建，`npm ci`，然后 `npm run check`。
 
-```bash
-npm ci
-npm run check                 # typecheck + api:check + 两频道编译 + 合同测试
-npm run docs:build            # 干净的已提交 checkout：以 HEAD 为 docsCommit 生成可发布的 dist/
-npm run api:generate          # 从 openapi/ 投影重新生成 API 参考单元；api:check 只比对不写
-npm run test:kv -- --prefix test/<run-id>/                              # 真实 KV 适配器验收
-DOCS_ALLOW_LOCAL_PUBLISH=1 npm run test:publish-local -- --prefix test/<run-id>/   # 真实 KV/R2 激活验收
-```
-
-`npm run check` 里的构建用全零 docsCommit，发布器拒绝该产物。`dist/` 每次构建先清空，内容为 `preview/manifest.json`、`production/manifest.json`、`objects/<sha256>.json`、`assets/<sha256>/<file>` 与 `build.json`。两个真机验收脚本只写 `test/<run-id>/` 前缀并在结束时删除，需要本地 `.env` 提供两项凭证（见 `.env.example`）。
-
-## 内容单元
-
-```text
-content/<section>/<page>/
-  item.json     # 所有语种共享的元数据与流程状态
-  en.mdx        # 主稿；frontmatter 只有 title、description
-  zh-CN.mdx     # 译文；frontmatter 另带 sourceDigest
-  ru.mdx
-```
-
-`item.json`（strict，未知键即构建失败）：
-
-| 字段 | 规则 |
-| --- | --- |
-| `schemaVersion` | 固定 `3` |
-| `docId` | 全仓唯一（包括未进任何频道的单元）；`[a-z0-9]` 段以 `.` 或 `-` 分隔 |
-| `slug` | 必须等于目录相对 `content/` 的路径 |
-| `kind` | `tutorial` / `how-to` / `reference` / `explanation` |
-| `stage` | `draft` / `reviewed` / `published` / `held` / `retired` |
-| `deprecated` | 可选布尔，默认 false |
-| `sources` | 非空、无重复：`spider` / `refinery` / `api` / `frontend` |
-| `generated` | 可选；`true` 表示正文由编译器从 `openapi/` 渲染，单元目录下只有 `item.json` |
-| `workflow` | 非空数组，只追加。每项 `{ stage, by, at, note? }`：`by` ∈ `human` / `claude-code` / `grok` / `chatgpt` / `claude`；`at` 为 RFC 3339 UTC、以 `Z` 结尾；`note` ≤ 500 字。`at` 单调不减，末项 `stage` 必须等于顶层 `stage` |
-
-`stage` 与频道：
-
-| stage | preview | production |
-| --- | --- | --- |
-| draft、held、retired | 否 | 否 |
-| reviewed | 是 | 否 |
-| published | 是 | 是 |
-
-不在频道内的单元仍被解析、校验并参与 docId 唯一性。`retired` 不自动生成重定向，需要跳转时在 `redirects.json` 显式写。`navigation.json` 必须按 slug 列出每一个单元（含未进频道的）；不在频道内的条目在该频道被跳过，引用不存在的 slug 则构建失败。
-
-语种文件 frontmatter 只有 `title`（≤200）与 `description`（≤400）；译文另带 `sourceDigest: sha256:<en.mdx 整个文件（含 frontmatter）的 sha256>`，英文不得带。摘要不等于当前 `en.mdx` 的译文视为过期：该语种页不进频道，`translations` 无该项，访问时 307 到英文页；构建只记录警告，不失败。
-
-正文规则：
-
-- 站内链接写 `/docs/<slug>`（不带语种）；编译器按频道解析为 `/{locale}/docs/<slug>`，目标译文缺失或过期时改写为英文路径；锚点必须存在于目标页目录。
-- **链接目标必须与源页在同一频道**：`published` 页链接到 `reviewed` / `draft` / `held` / `retired` 单元会使 production 构建失败（错误列出 `源页 → 目标 slug`）；要么一起发布，要么去掉链接。
-- 资源只能用仓级 `assets/` 中的文件，以 `/assets/<file>` 引用；没有单元级资源目录，单元目录里出现 `item.json` 与三个语种文件以外的任何文件都失败。
-- 只允许 `<Callout type="info">` / `<Callout type="warning">`（可选 `title`）一种组件；不允许 ESM、表达式、原始 HTML、H1、脚注、任务列表、数学公式。
-- 上限：`item.json` 64 KiB，编译后单页对象 256 KiB。
-
-新单元从 `templates/unit/` 复制。`item.json` 的键序、两空格缩进与末尾换行由 `scripts/unit.mjs` 固定，生成器与检查脚本都用它；手写时保持同样格式。
-
-## 代理写入契约
-
-Grok / ChatGPT / Claude 等代理直接向 `master` 写单元，两种方式等价：
-
-1. GitHub contents API：`GET /repos/cscheap/docs/contents/<path>` 取当前 `sha` → `PUT` 同路径并带上该 `sha`（新文件不带）→ 返回 409 时重新 `GET` 再 `PUT`。一次流程推进至少同时写 `item.json`（追加 `workflow` 条目并改 `stage`）与相应 `.mdx`。
-2. `git push` 到 `master`。
-
-每次推送到 `master`：CI 先 `npm run check`，再构建两频道并激活。校验失败（见上文规则）则两个频道都不发布，推送者修正后再推；PR 只校验、不发布；没有人工审批闸。
-
-## 发布环境
-
-一个 KV 命名空间 `cscheap-content`（id `9157dfb0aad643ff8451ef992eb9c64a`）与一个 R2 桶 `cscheap-content`，预览与生产是其中的两个频道，docs 使用键前缀 `docs/`。CI 只读两项仓库 Secrets：`CSCHEAP_DOCS_CF_ACCOUNT_ID`、`CSCHEAP_DOCS_CF_API_TOKEN`。回滚在 Actions 的 Run workflow 中选频道与 releaseId。细节见[发布与回滚](docs/architecture/publishing.md)与[发布操作](docs/architecture/release-operations.md)。
-
-前端读取端按 `scripts/reader-model.mjs` 移植，是独立任务；读取端上线前线上文档停在最后一版 v2 内容。
+| 命令 | 作用 |
+|---|---|
+| `npm run style:check` | 文风检查 |
+| `npm test` | 文风检查的测试 |
+| `npm run validate` | `.pipeline/dist/cli.js validate . --strict` |
+| `npm run check` | 以上三项 |
 
 ## 阅读入口
 
 | 文档 | 用途 |
 | --- | --- |
+| [AGENTS.md](AGENTS.md) | 单元、链接、摘要的写法与硬约束 |
 | [架构总览](docs/architecture/README.md) | 边界与内容链路 |
-| [仓库目录](docs/architecture/repository-layout.md) | 源码、生成产物和维护资料 |
-| [用户文档目录](docs/architecture/information-architecture.md) | 栏目和页面归属 |
-| [内容契约 v3](docs/architecture/content-contract.md) | 单元、item.json、正文树、多语言、链接与资源 |
+| [仓库目录](docs/architecture/repository-layout.md) | 各目录放什么、哪些发布 |
 | [编辑流程](docs/architecture/editing.md) | stage 流转、workflow 日志、代理写入 |
-| [发布与回滚](docs/architecture/publishing.md) | 键布局、频道、激活算法、一致性模型与读取协议 |
-| [发布操作](docs/architecture/release-operations.md) | 命令、Secrets、Actions、回滚、本地验收 |
+| [用户文档目录](docs/architecture/information-architecture.md) | 栏目和页面归属 |
 | [写作规范](docs/architecture/writing-guide.md) | 页面类型、结构、标点、术语、示例与翻译 |
 | [贡献指南](CONTRIBUTING.md) | 事实来源与编写规范 |
-| [内容契约 v3 决策](docs/decisions/0006-content-contract-v3.md) | 为什么按页拆分、KV 交付、stage 分频道 |
-| [接口参考渲染与书写规范决策](docs/decisions/0007-openapi-rendered-reference-and-writing-rules.md) | 为什么接口正文只来自 OpenAPI，书写规范如何强制 |
+| [迁到公共内容管线](docs/decisions/0008-cloudflare-pipeline-migration.md) | 为什么迁、迁了什么、能力变化 |
 
-对外导航按“开始使用 → 常用操作 → 账号与费用 → 问题排查 → API 参考 → 进阶：自定义费率 → 附录：概念与原理”组织。目录路径保持不变，`concepts/` 对应附录；项目名称只用于维护责任与来源追踪。
+对外导航按“开始使用 → 常用操作 → 账号与费用 → 问题排查 → API 参考 → 进阶：自定义费率 → 附录：概念与原理”组织。
+目录路径保持不变，`concepts/` 对应附录；项目名称只用于维护责任与来源追踪。

@@ -1,7 +1,7 @@
 ---
 title: "服务状态"
 description: "检查 cs.cheap 是否运行正常，并决定故障期间你的应用如何处理。"
-sourceDigest: "sha256:a545c72a2e73f6fa54c84f39e220472da60abae272f9df6763a80241ad0dfc12"
+sourceDigest: "0281909cd89808ad9fa90b001c200328f4ad3b78ec53045578edd6e5cca24fa6"
 ---
 
 你可以在网站上或通过 API 检查服务状态。两种方式都不需要用户密钥。
@@ -11,8 +11,8 @@ sourceDigest: "sha256:a545c72a2e73f6fa54c84f39e220472da60abae272f9df6763a80241ad
 | 在哪里看 | 得到什么 |
 | --- | --- |
 | 网站的状态页 | 在浏览器中查看汇总状态 |
-| [`GET /status`](/docs/api/reference/platform/get-status) | 汇总状态数据 |
-| [`GET /health`](/docs/api/reference/platform/get-health) | 更轻量的健康检查 |
+| [`GET /status`](ref:api.operation:status_status_get) | 汇总状态数据 |
+| [`GET /health`](ref:api.operation:health_health_get) | 更轻量的健康检查 |
 
 ## 正确理解状态
 
@@ -28,4 +28,4 @@ sourceDigest: "sha256:a545c72a2e73f6fa54c84f39e220472da60abae272f9df6763a80241ad
 3. 被限速时降低轮询频率。
 4. 问题持续时记录请求 ID。
 
-重试间隔见[轮询与重试](/docs/guides/polling-and-retries)。价格看起来不对时，见[数据缺失或陈旧](/docs/support/missing-or-stale-data)。
+重试间隔见[轮询与重试](ref:docs.page:guides.polling-and-retries)。价格看起来不对时，见[数据缺失或陈旧](ref:docs.page:support.missing-or-stale-data)。

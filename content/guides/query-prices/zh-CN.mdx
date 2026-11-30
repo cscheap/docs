@@ -1,12 +1,12 @@
 ---
 title: "查询单件饰品"
 description: "获取一件饰品的报价，按市场、方向和币种筛选，并区分空结果和饰品不存在。"
-sourceDigest: "sha256:b54e516415555999b3dd73c5128362b714a03b38b1c7174567cf24a0d5abf298"
+sourceDigest: "5da1eb72c92f89288894b7f9120a497e282b97dc27f693651ecba17dff3e18b5"
 ---
 
 需要一件饰品的报价，并想按市场、方向或币种筛选时，使用 `GET /prices`。
 
-开始之前，先完成[第一次请求](/docs/get-started/first-request)。下面的命令使用在那里设置的 `CSCHEAP_API_KEY` 环境变量。反复请求之前，先查看[请求费用](/docs/billing/request-costs)。
+开始之前，先完成[第一次请求](ref:docs.page:get-started.first-request)。下面的命令使用在那里设置的 `CSCHEAP_API_KEY` 环境变量。反复请求之前，先查看[请求费用](ref:docs.page:billing.request-costs)。
 
 ## 发送带筛选条件的请求
 
@@ -35,7 +35,7 @@ curl --get 'https://api.cs.cheap/prices' \
 
 `currency` 接受任意官方货币代码。它默认使用账号的本位币，没有设置本位币时使用 USD。市场价格保持各市场自己的币种。
 
-完整约束见[获取单个饰品的价格](/docs/api/reference/prices/get-price)参考。
+完整约束见[获取单个饰品的价格](ref:api.operation:get_item_prices_prices_get)参考。
 
 ## 理解空结果
 
@@ -48,4 +48,4 @@ curl --get 'https://api.cs.cheap/prices' \
 
 ## 下一步
 
-- [批量查询价格](/docs/guides/batch-prices)，查询多件饰品。
+- [批量查询价格](ref:docs.page:guides.batch-prices)，查询多件饰品。

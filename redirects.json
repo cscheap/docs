@@ -1,1 +1,23 @@
-[]
+{
+  "schemaVersion": 1,
+  "redirects": [
+    {
+      "from": "/en/docs/get-started/introduction",
+      "to": "/en/docs",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/get-started/introduction",
+      "to": "/zh-CN/docs",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/get-started/introduction",
+      "to": "/ru/docs",
+      "status": 308,
+      "locale": "ru"
+    }
+  ]
+}

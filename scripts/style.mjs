@@ -1,9 +1,17 @@
-// Writing-rule checks for hand-written units (docs/architecture/writing-guide.md, sections 2 and 4).
-// Only rules a machine can decide without judgement live here; generated units are skipped.
+// Writing-rule checks for every unit under content/ (docs/architecture/writing-guide.md, sections 2 and 4).
+// Only rules a machine can decide without judgement live here. Structure, links and translation digests
+// are checked by the pipeline's `validate`, not here.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { splitFrontmatter, LOCALE_FILES } from './unit.mjs';
+
+const LOCALE_FILES = Object.freeze({ en: 'en.mdx', 'zh-CN': 'zh-CN.mdx', ru: 'ru.mdx' });
+
+function splitFrontmatter(text) {
+  const match = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!match) throw new Error('Missing frontmatter');
+  return { yaml: match[1], body: match[2] };
+}
 
 const LIMITS = { en: { title: 60, description: 160 }, 'zh-CN': { title: 20, description: 80 }, ru: { title: 60, description: 160 } };
 const HAN = '\\p{Script=Han}';
@@ -90,8 +98,10 @@ async function units(root) {
 export async function lintRepository(root = 'content') {
   const problems = [];
   for (const dir of await units(root)) {
-    if (JSON.parse(await readFile(join(dir, 'item.json'), 'utf8')).generated) continue;
+    const files = new Set(await readdir(dir));
+    // A missing translation is allowed by the contract (that locale is simply not published).
     for (const [locale, name] of Object.entries(LOCALE_FILES)) {
+      if (!files.has(name)) continue;
       const path = join(dir, name);
       for (const problem of lint(locale, await readFile(path, 'utf8'))) problems.push({ path, ...problem });
     }

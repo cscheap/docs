@@ -5,11 +5,11 @@ description: "Choose a polling interval for regular price updates and retry fail
 
 Use this guide when your application needs regular price updates.
 
-Before you begin, complete [Your first request](/docs/get-started/first-request). Then choose [Batch price queries](/docs/guides/batch-prices) for a list of items, or [Export prices](/docs/guides/export-prices) for a whole game.
+Before you begin, complete [Your first request](ref:docs.page:get-started.first-request). Then choose [Batch price queries](ref:docs.page:guides.batch-prices) for a list of items, or [Export prices](ref:docs.page:guides.export-prices) for a whole game.
 
 ## Choose a polling interval
 
-1. Read `recommended_interval_seconds` from [`GET /endpoints`](/docs/api/reference/platform/list-endpoints).
+1. Read `recommended_interval_seconds` from [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get).
 2. Poll no faster than that interval.
 3. Reuse results among the users of your application. Do not send an identical request for each view.
 
@@ -35,4 +35,4 @@ Batch requests reduce overhead, but they do not remove this uncertainty. Log req
 
 ## Next steps
 
-- [Request costs](/docs/billing/request-costs) to estimate what a polling schedule costs.
+- [Request costs](ref:docs.page:billing.request-costs) to estimate what a polling schedule costs.

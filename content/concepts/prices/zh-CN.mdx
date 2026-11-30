@@ -1,7 +1,7 @@
 ---
 title: "价格含义"
 description: "了解报价中方向、金额和数量字段的含义，以及如何对待缺失的价格和已下架的价格。"
-sourceDigest: "sha256:5472117f4d6d68f1fe322d29d9b84137caa8cc6e938b4432fc8d5973f057dbb3"
+sourceDigest: "da582652ea21b6cbe402c371231bb4f2d4140d27d57d42fe1c2f2f82763c9527"
 ---
 
 一条报价说明某个市场的某个方向为一件饰品提供了什么。比较报价之前，请把方向、金额和数量放在一起看。
@@ -12,7 +12,7 @@ sourceDigest: "sha256:5472117f4d6d68f1fe322d29d9b84137caa8cc6e938b4432fc8d5973f0
 | --- | --- |
 | `ask` | 在售报价。 |
 | `bid` | 求购报价。 |
-| `mid` | [CSCP 估值](/docs/concepts/valuation)，是一个没有数量的估计值。 |
+| `mid` | [CSCP 估值](ref:docs.page:concepts.valuation)，是一个没有数量的估计值。 |
 
 ## 金额
 
@@ -22,7 +22,7 @@ sourceDigest: "sha256:5472117f4d6d68f1fe322d29d9b84137caa8cc6e938b4432fc8d5973f0
 - `sale_amount` 是按该价格出售的金额。
 - `payout_amount` 是出售后再提现的金额。
 
-这些金额应用该市场的官方费率。金额采用十进制字符串，以保留精度。见[成本计算](/docs/concepts/cost-calculation)。
+这些金额应用该市场的官方费率。金额采用十进制字符串，以保留精度。见[成本计算](ref:docs.page:concepts.cost-calculation)。
 
 ## 数量
 
@@ -41,4 +41,4 @@ sourceDigest: "sha256:5472117f4d6d68f1fe322d29d9b84137caa8cc6e938b4432fc8d5973f0
 | 来源没有提供金额 | `market_price_amount=null` |
 | 报价已下架 | 保留最后已知的金额，`quantity=0`，并且 `delisted_at` 有值。 |
 
-这两种状态都不能当成零元买入的机会。使用数据之前，请按[新鲜度与时间戳](/docs/concepts/freshness)中的说明自行检查新鲜度和可用性。
+这两种状态都不能当成零元买入的机会。使用数据之前，请按[新鲜度与时间戳](ref:docs.page:concepts.freshness)中的说明自行检查新鲜度和可用性。

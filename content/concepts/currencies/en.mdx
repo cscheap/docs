@@ -15,7 +15,7 @@ A response can contain amounts in several currencies. Market prices keep the cur
 
 The response currency is the `currency` you request. Without it, the API uses your account's base currency, and USD if you have not set one. Changing the base currency in the dashboard changes the default currency of the converted amounts. It does not change market prices.
 
-Use [list currencies](/docs/api/reference/currencies/list-currencies) to inspect the official currency catalogue and its rate fields.
+Use [list currencies](ref:api.operation:list_public_currencies_currencies_get) to inspect the official currency catalogue and its rate fields.
 
 ## Calculate with decimals
 
@@ -33,4 +33,4 @@ When you convert a quote yourself:
 
 Exchange rates and market fees can change independently.
 
-For the meaning of the converted amounts, read [cost calculation](/docs/concepts/cost-calculation).
+For the meaning of the converted amounts, read [cost calculation](ref:docs.page:concepts.cost-calculation).

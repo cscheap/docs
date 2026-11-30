@@ -10,8 +10,8 @@ You can check the service on the website or through the API. Neither check requi
 | Where to look | What you get |
 | --- | --- |
 | The site's status page | The aggregate status in a browser |
-| [GET /status](/docs/api/reference/platform/get-status) | The aggregate status data |
-| [GET /health](/docs/api/reference/platform/get-health) | A lighter health check |
+| [GET /status](ref:api.operation:status_status_get) | The aggregate status data |
+| [GET /health](ref:api.operation:health_health_get) | A lighter health check |
 
 ## Read the status correctly
 
@@ -27,4 +27,4 @@ You can check the service on the website or through the API. Neither check requi
 3. Reduce polling while you are rate limited.
 4. Record request IDs for problems that persist.
 
-For retry timing, see [Polling and retries](/docs/guides/polling-and-retries). For a price that looks wrong, see [Missing or stale data](/docs/support/missing-or-stale-data).
+For retry timing, see [Polling and retries](ref:docs.page:guides.polling-and-retries). For a price that looks wrong, see [Missing or stale data](ref:docs.page:support.missing-or-stale-data).

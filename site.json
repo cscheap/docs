@@ -1,0 +1,33 @@
+{
+  "source": "docs",
+  "locales": [
+    "en",
+    "zh-CN",
+    "ru"
+  ],
+  "defaultLocale": "en",
+  "channels": {
+    "preview": [
+      "reviewed",
+      "published"
+    ],
+    "production": [
+      "published"
+    ]
+  },
+  "actors": [
+    "author",
+    "editor",
+    "claude",
+    "codex",
+    "gemini",
+    "copilot",
+    "cursor"
+  ],
+  "types": {
+    "docs.page": {
+      "urlPattern": "/{locale}/docs/{slug}"
+    }
+  },
+  "assetHosts": []
+}

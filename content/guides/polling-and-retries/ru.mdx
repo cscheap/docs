@@ -1,16 +1,16 @@
 ---
 title: "Опрос и повторные запросы"
 description: "Выберите интервал опроса для регулярного обновления цен и повторяйте неудачные запросы без лишних списаний."
-sourceDigest: "sha256:6a9838a6a5b9b0911af81d52a78408cdd8c908545a9e1da4fdca2090739b656d"
+sourceDigest: "5f9f931fa7fe5c859751770f422dfde6f3d9a0c264cbfb4aed7a2635f3e95055"
 ---
 
 Используйте это руководство, когда вашему приложению нужно регулярно обновлять цены.
 
-Перед началом выполните [первый запрос](/docs/get-started/first-request). Затем выберите [пакетный запрос цен](/docs/guides/batch-prices) для списка предметов или [выгрузку цен](/docs/guides/export-prices) для всей игры.
+Перед началом выполните [первый запрос](ref:docs.page:get-started.first-request). Затем выберите [пакетный запрос цен](ref:docs.page:guides.batch-prices) для списка предметов или [выгрузку цен](ref:docs.page:guides.export-prices) для всей игры.
 
 ## Выберите интервал опроса
 
-1. Прочитайте `recommended_interval_seconds` из [`GET /endpoints`](/docs/api/reference/platform/list-endpoints).
+1. Прочитайте `recommended_interval_seconds` из [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get).
 2. Не опрашивайте чаще этого интервала.
 3. Используйте результаты повторно для всех пользователей вашего приложения. Не отправляйте одинаковый запрос при каждом просмотре.
 
@@ -36,4 +36,4 @@ sourceDigest: "sha256:6a9838a6a5b9b0911af81d52a78408cdd8c908545a9e1da4fdca209073
 
 ## Следующие шаги
 
-- [Стоимость запросов](/docs/billing/request-costs), чтобы оценить, сколько стоит расписание опроса.
+- [Стоимость запросов](ref:docs.page:billing.request-costs), чтобы оценить, сколько стоит расписание опроса.

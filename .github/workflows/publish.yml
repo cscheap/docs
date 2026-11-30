@@ -1,0 +1,41 @@
+# 推送到 master 时：先跑本仓自己的检查（文风检查与测试），通过后调用管线的可复用工作流：
+# 校验（--strict）→ 迁移 → 逐频道构建并发布 preview、production 到 D1 库 cscheap-docs 与 R2 桶 cscheap-docs。
+# 写法见管线仓 docs/architecture/usage.md「可复用工作流」。升级管线时 uses 的 @ 与 pipeline-ref 必须一起改，
+# 并同步 validate.yml 的 ref 与 AGENTS.md「本地运行管线」里的 --branch。
+name: 发布文档
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: 文风检查
+        run: npm run style:check
+      - name: 测试
+        run: npm test
+
+  publish:
+    needs: checks
+    uses: senjianlu/cscheap-cloudflare-pipeline/.github/workflows/publish.yml@v0.2.0
+    with:
+      pipeline-ref: v0.2.0
+      channels: preview production
+      # 直接写库名，由管线查出库标识；固定用库名，不要和库标识混用（并发组按原值区分）
+      database: cscheap-docs
+      bucket: cscheap-docs
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

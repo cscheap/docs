@@ -1,14 +1,14 @@
 ---
 title: "市场费率规则"
 description: "了解官方费率表、计算链和你自己的费率链如何定义，以及它们各自改变哪些结果。"
-sourceDigest: "sha256:9ae8fed3d27e081c97edb5ef360c4844e3a2bf5dc6c54f1749e50221b5a94b8b"
+sourceDigest: "dc5487966e8398de6352dd68b6eaa2a429769147662aa72fb8358325fdafb0d3"
 ---
 
 市场在你买入、出售或提现时收取费用。cs.cheap 把每项费用描述为一条计算链。官方计算链决定每条价格报价中的金额。你自己的链只改变费率工作台和试算中看到的结果。
 
 ## 官方费率表
 
-使用[获取费率](/docs/api/reference/markets/get-fees)读取某个市场已发布的费率表。读取它不需要 API 密钥。
+使用[获取费率](ref:api.operation:get_website_fee_schedule_websites__code__fee_schedule_get)读取某个市场已发布的费率表。读取它不需要 API 密钥。
 
 费率表为每种用途提供一个槽位：`deposit`（买入）、`sale`（出售）和 `withdraw`（提现）。每个已发布的槽位都带有完整展开的官方计算链。
 
@@ -17,7 +17,7 @@ sourceDigest: "sha256:9ae8fed3d27e081c97edb5ef360c4844e3a2bf5dc6c54f1749e50221b5
 | 绑定到链 `0` | 明确表示没有费用。 |
 | `null` | 费率未知，或该用途不受支持。它绝不表示免费。 |
 
-cs.cheap 用这些官方计算链计算每条价格报价中扣除费用后的金额（`buy_amount`、`sale_amount`、`payout_amount`）以及 CSCP 估值。见[成本计算](/docs/concepts/cost-calculation)。
+cs.cheap 用这些官方计算链计算每条价格报价中扣除费用后的金额（`buy_amount`、`sale_amount`、`payout_amount`）以及 CSCP 估值。见[成本计算](ref:docs.page:concepts.cost-calculation)。
 
 ## 计算链
 
@@ -41,7 +41,7 @@ cs.cheap 用这些官方计算链计算每条价格报价中扣除费用后的�
 
 ## 你自己的费率链
 
-你可以保留自己的费用算子、货币和计算链，并为自己把一条链绑定到某个市场用途。可以在控制台使用[市场费率](/docs/dashboard/market-fees)，也可以按[自定义费率](/docs/guides/customize-fees)通过 API 操作。
+你可以保留自己的费用算子、货币和计算链，并为自己把一条链绑定到某个市场用途。可以在控制台使用[市场费率](ref:docs.page:dashboard.market-fees)，也可以按[自定义费率](ref:docs.page:guides.customize-fees)通过 API 操作。
 
 - 保存需要有效订阅。读取不需要。
 - 你的记录默认私有，除非你共享它们。

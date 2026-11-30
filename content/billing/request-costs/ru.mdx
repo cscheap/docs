@@ -1,7 +1,7 @@
 ---
 title: "Стоимость запросов"
 description: "Оцените, сколько кредитов расходует каждая операция, прежде чем отправлять запросы регулярно."
-sourceDigest: "sha256:9e49eae90a55642da304876a6ca4df8a2da6f117c5c5bc47dd781cb7a0ce1976"
+sourceDigest: "67350deb3607674132aa474c52d97ddaae01919b1a6c5ce3338bff80a48556f7"
 ---
 
 Без активной подписки операции с ценами расходуют кредиты. Активная подписка отменяет списание кредитов для операций без признака premium, и все текущие операции с ценами относятся к таким.
@@ -10,9 +10,9 @@ sourceDigest: "sha256:9e49eae90a55642da304876a6ca4df8a2da6f117c5c5bc47dd781cb7a0
 
 | Операция | Кредиты без активной подписки |
 | --- | --- |
-| [`GET /prices`](/docs/api/reference/prices/get-price) | 1 за успешный запрос |
-| [`POST /prices/batch`](/docs/api/reference/prices/batch-prices) | 1 за каждый начатый блок из 100 переданных имён или из `limit` страницы при постраничном чтении |
-| [`GET /prices/export`](/docs/api/reference/prices/export-prices) | 10 за ответ `200` |
+| [`GET /prices`](ref:api.operation:get_item_prices_prices_get) | 1 за успешный запрос |
+| [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) | 1 за каждый начатый блок из 100 переданных имён или из `limit` страницы при постраничном чтении |
+| [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) | 10 за ответ `200` |
 | Операции рабочей области комиссий, цепочек расчёта, операторов, привязок и личных валют | 0 |
 | `GET /me` и открытое чтение каталогов и состояния | 0 |
 
@@ -27,8 +27,8 @@ sourceDigest: "sha256:9e49eae90a55642da304876a6ca4df8a2da6f117c5c5bc47dd781cb7a0
 
 ## Сверьтесь с работающим сервисом
 
-Эти значения описывают зафиксированную версию API. [`GET /endpoints`](/docs/api/reference/platform/list-endpoints) возвращает `credit_cost`, `premium`, `unit_pricing` и `rate_limit` работающего сервиса.
+Эти значения описывают зафиксированную версию API. [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) возвращает `credit_cost`, `premium`, `unit_pricing` и `rate_limit` работающего сервиса.
 
 `meta.credit.remaining` — это оценка при параллельных запросах, а не журнал операций. Ограничьте параллельность клиента, если нужен более строгий контроль расходов.
 
-Дальше прочитайте счётчики на странице [баланс и использование](/docs/billing/balance-and-usage) или изучите [ограничение частоты](/docs/api/rate-limits).
+Дальше прочитайте счётчики на странице [баланс и использование](ref:docs.page:billing.balance-and-usage) или изучите [ограничение частоты](ref:docs.page:api.rate-limits).

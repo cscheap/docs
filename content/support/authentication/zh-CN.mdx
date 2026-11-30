@@ -1,7 +1,7 @@
 ---
 title: "认证问题排查"
 description: "解决控制台无法访问的问题，以及 API 返回 401 或 403 的问题。"
-sourceDigest: "sha256:f3a684092ba76ee1647b9e15c7edf83446d90ab75090a52c49534f1116672e1c"
+sourceDigest: "5e37b97f44ca5a466be610c2b0807a23da00fed47570878b92586ba879c3aea2"
 ---
 
 控制台总是跳回设置，或者 API 请求因凭证被拒绝时，使用本页排查。
@@ -22,11 +22,11 @@ sourceDigest: "sha256:f3a684092ba76ee1647b9e15c7edf83446d90ab75090a52c49534f1116
 | --- | --- |
 | `401` | 用准确的 Bearer 请求头发送当前有效的密钥，并去掉意外的空白字符。检查密钥是否刚重新生成过。新密钥可能需要同步时间。 |
 | `403` | 检查该操作允许的调用方。用户密钥不具有管理或同步权限。 |
-| `402` | 这是计费问题。见[计费问题排查](/docs/support/billing)。 |
-| `429` | 这是速率限制。见[速率限制](/docs/api/rate-limits)。 |
+| `402` | 这是计费问题。见[计费问题排查](ref:docs.page:support.billing)。 |
+| `429` | 这是速率限制。见[速率限制](ref:docs.page:api.rate-limits)。 |
 
 <Callout type="warning">
 不要把真实的 API 密钥发到公开的支持渠道。
 </Callout>
 
-问题持续时，记录状态码、错误码、请求 ID 和 UTC 时间，然后[联系支持](/docs/support/contact)。请求头的格式见 [API 认证](/docs/api/authentication)。
+问题持续时，记录状态码、错误码、请求 ID 和 UTC 时间，然后[联系支持](ref:docs.page:support.contact)。请求头的格式见 [API 认证](ref:docs.page:api.authentication)。

@@ -1,7 +1,7 @@
 ---
 title: "饰品与名称"
 description: "了解价格请求如何标识一件饰品，以及为什么有效的 Steam 名称不一定能查到价格。"
-sourceDigest: "sha256:91e9f46945b2edb375869ef43675372ce3645626252631d9ab28f8ec03829d25"
+sourceDigest: "f1a414ab8c7066446d5d68483bf1fbc0cf8fdd4d57cc6a25d787330e8fa98c3f"
 ---
 
 价格请求指定的是一件饰品的名称，不是某一条挂单。你用 `app_id` 与 `market_hash_name` 的组合来标识饰品。
@@ -23,4 +23,4 @@ sourceDigest: "sha256:91e9f46945b2edb375869ef43675372ce3645626252631d9ab28f8ec03
 
 采集与名称规范化是两个独立的阶段。已知别名可以把市场的写法映射到标准名称。未知或被排除的名称不会自动成为公开的价格行。因此，名称在 Steam 中有效并不保证当前有覆盖数据。
 
-规则见[名称规范化](/docs/concepts/normalization)，排查空结果见[数据缺失或陈旧](/docs/support/missing-or-stale-data)。
+规则见[名称规范化](ref:docs.page:concepts.normalization)，排查空结果见[数据缺失或陈旧](ref:docs.page:support.missing-or-stale-data)。

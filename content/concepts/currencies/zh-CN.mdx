@@ -1,7 +1,7 @@
 ---
 title: "币种与精度"
 description: "了解响应中每个金额使用哪种币种，以及如何在计算时不丢失精度。"
-sourceDigest: "sha256:c538822c0e5ef4ec672fe9ff180b787cb27220e6e5fa21413d4ea7dc734a2ab1"
+sourceDigest: "f92e3c79412fb6c0ad68d56ccd7b1f74d3286553256ac7b2432e76f907ad46b4"
 ---
 
 同一个响应可能包含多种币种的金额。市场原价保持各自市场的币种，换算金额在同一响应中使用同一种币种。保存金额时请始终连同币种一起保存。
@@ -16,7 +16,7 @@ sourceDigest: "sha256:c538822c0e5ef4ec672fe9ff180b787cb27220e6e5fa21413d4ea7dc73
 
 响应币种是你请求的 `currency`。没有指定时使用账号的本位币，未设置本位币时使用 USD。在控制台修改本位币会改变换算金额的默认币种，不会改变市场原价。
 
-通过[币种列表](/docs/api/reference/currencies/list-currencies)查看官方币种目录及汇率字段。
+通过[币种列表](ref:api.operation:list_public_currencies_currencies_get)查看官方币种目录及汇率字段。
 
 ## 用十进制计算
 
@@ -34,4 +34,4 @@ sourceDigest: "sha256:c538822c0e5ef4ec672fe9ff180b787cb27220e6e5fa21413d4ea7dc73
 
 汇率与市场手续费可能各自变化。
 
-换算金额的含义见[成本计算](/docs/concepts/cost-calculation)。
+换算金额的含义见[成本计算](ref:docs.page:concepts.cost-calculation)。

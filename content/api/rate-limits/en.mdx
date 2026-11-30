@@ -7,9 +7,9 @@ Rate limits apply per user and per operation, in fixed 60-second windows. All cl
 
 ## Find the limit of an operation
 
-Each API reference page shows the limit of its operation under **Usage**. For example, see [`GET /prices`](/docs/api/reference/prices/get-price).
+Each API reference page shows the limit of its operation under **Usage**. For example, see [`GET /prices`](ref:api.operation:get_item_prices_prices_get).
 
-Those values describe the recorded API revision. [`GET /endpoints`](/docs/api/reference/platform/list-endpoints) returns the declarations of the running service. Read them before you choose a polling interval.
+Those values describe the recorded API revision. [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) returns the declarations of the running service. Read them before you choose a polling interval.
 
 ## When you reach the limit
 
@@ -28,4 +28,4 @@ Slow down every worker that uses the account. Retrying immediately uses up more 
 
 Batch size affects credits independently of the request count. A subscription removes the applicable credit charges, not the throttling.
 
-Next, see [request costs](/docs/billing/request-costs) or [polling and retries](/docs/guides/polling-and-retries).
+Next, see [request costs](ref:docs.page:billing.request-costs) or [polling and retries](ref:docs.page:guides.polling-and-retries).

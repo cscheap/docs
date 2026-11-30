@@ -5,7 +5,7 @@ description: "Download the price snapshot of a whole game as one file and skip t
 
 Use `GET /prices/export` when you need the prices of a whole game. It returns a prebuilt JSON document compressed with gzip.
 
-Before you begin, complete [Your first request](/docs/get-started/first-request). The command below uses the `CSCHEAP_API_KEY` environment variable set there. Check [Request costs](/docs/billing/request-costs) before you run repeated requests.
+Before you begin, complete [Your first request](ref:docs.page:get-started.first-request). The command below uses the `CSCHEAP_API_KEY` environment variable set there. Check [Request costs](ref:docs.page:billing.request-costs) before you run repeated requests.
 
 ## Download the snapshot
 
@@ -32,7 +32,7 @@ The document has no `data` envelope. Billing metadata is in the response headers
 
 `currency` defaults to the base currency of your account, and to USD when no base currency is set. Each currency is a separate file with its own `ETag`.
 
-For all constraints, see the [Export all item prices](/docs/api/reference/prices/export-prices) reference.
+For all constraints, see the [Export all item prices](ref:api.operation:export_prices_prices_export_get) reference.
 
 ## Avoid downloading unchanged data
 
@@ -53,4 +53,4 @@ The `Range` header is ignored.
 
 ## Next steps
 
-- [Polling and retries](/docs/guides/polling-and-retries) to refresh the export regularly.
+- [Polling and retries](ref:docs.page:guides.polling-and-retries) to refresh the export regularly.

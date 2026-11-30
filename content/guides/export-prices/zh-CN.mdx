@@ -1,12 +1,12 @@
 ---
 title: "导出价格"
 description: "把整个游戏的价格快照下载为一个文件，并在快照没有变化时跳过下载。"
-sourceDigest: "sha256:6343acbdaa6a44102e0cd6ad0d3efe7da49d0e64cd54349aa5911e50b9b58566"
+sourceDigest: "9aebea08501622391c1e041593444db37880beaa7a5a3ec148da23cd06d1515d"
 ---
 
 需要整个游戏的价格时，使用 `GET /prices/export`。它返回预先生成并用 gzip 压缩的 JSON 文档。
 
-开始之前，先完成[第一次请求](/docs/get-started/first-request)。下面的命令使用在那里设置的 `CSCHEAP_API_KEY` 环境变量。反复请求之前，先查看[请求费用](/docs/billing/request-costs)。
+开始之前，先完成[第一次请求](ref:docs.page:get-started.first-request)。下面的命令使用在那里设置的 `CSCHEAP_API_KEY` 环境变量。反复请求之前，先查看[请求费用](ref:docs.page:billing.request-costs)。
 
 ## 下载快照
 
@@ -33,7 +33,7 @@ curl --compressed --get 'https://api.cs.cheap/prices/export' \
 
 `currency` 默认使用账号的本位币，没有设置本位币时使用 USD。每种币种是一个独立的文件，有自己的 `ETag`。
 
-完整约束见[导出全部饰品价格](/docs/api/reference/prices/export-prices)参考。
+完整约束见[导出全部饰品价格](ref:api.operation:export_prices_prices_export_get)参考。
 
 ## 避免下载未变化的数据
 
@@ -54,4 +54,4 @@ curl --compressed --get 'https://api.cs.cheap/prices/export' \
 
 ## 下一步
 
-- [轮询与重试](/docs/guides/polling-and-retries)，定期刷新导出。
+- [轮询与重试](ref:docs.page:guides.polling-and-retries)，定期刷新导出。

@@ -1,18 +1,18 @@
 ---
 title: "Свои тарифы через API"
 description: "Ведите свои цепочки комиссий через API: от чтения рабочего пространства тарифов до привязки цепочки и возврата официального тарифа."
-sourceDigest: "sha256:9a28c639f26fb0724035f6ebad5a852e2290cdfb70e256e073e118c2882726b2"
+sourceDigest: "1b0b57c5bb7bfb9b3a94798c7f49286a7374114c8948c45596d3a10b645759c7"
 ---
 
 Используйте операции с тарифами, чтобы вести свои цепочки комиссий: прочитать рабочее пространство тарифов, найти или собрать цепочку, выполнить предварительный расчёт, привязать её к назначению площадки и вернуть официальный тариф.
 
 ## Перед началом
 
-- Выполните [первый запрос](/docs/get-started/first-request). Команды ниже используют заданную там переменную окружения `CSCHEAP_API_KEY`.
+- Выполните [первый запрос](ref:docs.page:get-started.first-request). Команды ниже используют заданную там переменную окружения `CSCHEAP_API_KEY`.
 - Чтобы сохранять свои операторы комиссий, валюты, цепочки и привязки, нужна действующая подписка. Без неё такие запросы на запись возвращают `403 subscription_required`. Чтение, проверка и предварительный расчёт остаются доступными.
 - Операции с тарифами не расходуют кредиты.
 - Ваши записи приватны, пока вы ими не поделитесь.
-- Свои цепочки меняют рабочее пространство тарифов и предварительные расчёты. Они никогда не меняют котировки цен. См. [комиссии площадок](/docs/concepts/marketplace-fees).
+- Свои цепочки меняют рабочее пространство тарифов и предварительные расчёты. Они никогда не меняют котировки цен. См. [комиссии площадок](ref:docs.page:concepts.marketplace-fees).
 
 <Callout type="warning">
 ID и номера последовательностей в командах приведены для примера. Замените `42` доступной вам цепочкой и прочитайте текущие номера в рабочем пространстве перед привязкой или сбросом слота. Запросы привязки меняют ваши сохранённые настройки.
@@ -20,7 +20,7 @@ ID и номера последовательностей в командах п
 
 ## Прочитайте рабочее пространство тарифов
 
-Вызовите [получение рабочего пространства тарифов](/docs/api/reference/fees/get-fee-workspace). Ответ содержит:
+Вызовите [получение рабочего пространства тарифов](ref:api.operation:get_fee_workspace_fee_workspace_get). Ответ содержит:
 
 - Вашу базовую валюту.
 - Признак того, можете ли вы сохранять (`personal_writable`).
@@ -33,18 +33,18 @@ ID и номера последовательностей в командах п
 
 Чтобы начать с существующей цепочки:
 
-1. Выполните [поиск цепочек](/docs/api/reference/calculation-chains/search-chains). Результат содержит официальные, общие и ваши цепочки, самые используемые идут первыми. У каждой цепочки есть читаемая `formula`.
-2. [Скопируйте цепочку](/docs/api/reference/calculation-chains/fork-chain). Копия принадлежит вам, начинается с версии 1 и ссылается на те же операторы.
+1. Выполните [поиск цепочек](ref:api.operation:search_calculation_chains_calculation_chains_search_get). Результат содержит официальные, общие и ваши цепочки, самые используемые идут первыми. У каждой цепочки есть читаемая `formula`.
+2. [Скопируйте цепочку](ref:api.operation:fork_calculation_chain_calculation_chains__calculation_chain_id__fork_post). Копия принадлежит вам, начинается с версии 1 и ссылается на те же операторы.
 
 Чтобы собрать цепочку с нуля:
 
-1. [Создайте операторы комиссий](/docs/api/reference/fee-operators/create-fee-operator). Там, где меняется валюта, создайте также операторы конвертации.
-2. [Проверьте](/docs/api/reference/calculation-chains/validate-chain) встроенную цепочку на структурные ошибки.
-3. [Создайте цепочку](/docs/api/reference/calculation-chains/create-chain) с шагами по порядку.
+1. [Создайте операторы комиссий](ref:api.operation:create_fee_operator_fee_operators_post). Там, где меняется валюта, создайте также операторы конвертации.
+2. [Проверьте](ref:api.operation:validate_calculation_chains_validate_post) встроенную цепочку на структурные ошибки.
+3. [Создайте цепочку](ref:api.operation:create_calculation_chain_calculation_chains_post) с шагами по порядку.
 
 ## Выполните предварительный расчёт суммы
 
-Выполните [предварительный расчёт](/docs/api/reference/calculation-chains/preview-chain) суммы через цепочку:
+Выполните [предварительный расчёт](ref:api.operation:preview_calculation_chains_preview_post) суммы через цепочку:
 
 ```bash
 curl 'https://api.cs.cheap/calculation-chains/preview' \
@@ -57,7 +57,7 @@ curl 'https://api.cs.cheap/calculation-chains/preview' \
 
 ## Привяжите цепочку к назначению площадки
 
-[Задайте привязку](/docs/api/reference/bindings/set-binding) для одной площадки и одного назначения:
+[Задайте привязку](ref:api.operation:put_website_calculation_chain_binding_website_calculation_chain_bindings__website_code___purpose__put) для одной площадки и одного назначения:
 
 ```bash
 curl --request PUT 'https://api.cs.cheap/website-calculation-chain-bindings/BUFF/sale' \
@@ -74,7 +74,7 @@ curl --request PUT 'https://api.cs.cheap/website-calculation-chain-bindings/BUFF
 
 ## Верните официальный тариф
 
-Чтобы снова следовать официальному тарифу, [удалите свою привязку](/docs/api/reference/bindings/reset-binding). Передайте оба прочитанных номера, чтобы вернуть именно ту официальную привязку, которую вы видели:
+Чтобы снова следовать официальному тарифу, [удалите свою привязку](ref:api.operation:delete_website_calculation_chain_binding_website_calculation_chain_bindings__website_code___purpose__delete). Передайте оба прочитанных номера, чтобы вернуть именно ту официальную привязку, которую вы видели:
 
 ```bash
 curl --request DELETE --get 'https://api.cs.cheap/website-calculation-chain-bindings/BUFF/sale' \
@@ -85,11 +85,11 @@ curl --request DELETE --get 'https://api.cs.cheap/website-calculation-chain-bind
 
 ## Измените цепочку позже
 
-1. [Обновите цепочку](/docs/api/reference/calculation-chains/update-chain). Передайте последний прочитанный `sequence` как `expected_sequence`.
+1. [Обновите цепочку](ref:api.operation:update_calculation_chain_calculation_chains__calculation_chain_id__put). Передайте последний прочитанный `sequence` как `expected_sequence`.
 2. Привяжите новую версию, например через `apply_to`. Новое имя, список шагов или настройка конвертации сохраняются как новая версия. Привязанные слоты сохраняют прежнюю версию, пока вы не привяжете новую.
-3. Откройте [список версий](/docs/api/reference/calculation-chains/list-chain-revisions), чтобы увидеть историю.
+3. Откройте [список версий](ref:api.operation:list_calculation_chain_revisions_calculation_chains__calculation_chain_id__revisions_get), чтобы увидеть историю.
 
-Когда цепочка больше нигде не используется, её можно [вывести из использования](/docs/api/reference/calculation-chains/deprecate-chain). Это необратимо.
+Когда цепочка больше нигде не используется, её можно [вывести из использования](ref:api.operation:deprecate_calculation_chain_calculation_chains__calculation_chain_id__deprecate_post). Это необратимо.
 
 ## Обработайте ошибки
 
@@ -99,4 +99,4 @@ curl --request DELETE --get 'https://api.cs.cheap/website-calculation-chain-bind
 | `409 conflict` | Слот или цепочка изменились после чтения, или цепочка ещё привязана. Прочитайте данные заново и повторите запрос. |
 | `422` с `error.details.issues` | Шаги цепочки не согласуются. Например, шаг ожидает другую валюту, чем валюта суммы. Исправьте шаги. |
 
-Общие правила описаны на странице [ошибок API](/docs/api/errors).
+Общие правила описаны на странице [ошибок API](ref:docs.page:api.errors).

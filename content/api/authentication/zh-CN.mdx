@@ -1,12 +1,12 @@
 ---
 title: "认证"
 description: "在每次请求中发送 API 密钥，并在更换密钥时保证它的安全。"
-sourceDigest: "sha256:e46d35bdd945a2d4d2158ecaee4b5e508a277f6ccac04375a1b324aa99337929"
+sourceDigest: "70474d72e4ea4449a42a665ae66190a8982015ee66b8b61952dda2dcf3409fec"
 ---
 
 价格、账号和费率接口需要 API 密钥。公开的目录、元数据和状态读取不需要密钥。
 
-验证真实邮箱后，在[设置](/docs/dashboard/api-keys)中获取密钥。
+验证真实邮箱后，在[设置](ref:docs.page:dashboard.api-keys)中获取密钥。
 
 ## 发送密钥
 
@@ -38,4 +38,4 @@ curl 'https://api.cs.cheap/me' \
 | `403` | 凭证有效，但无权执行该操作。 |
 | `402` | 账号点数不足。这是计费问题，不是认证问题。 |
 
-逐步排查见[认证问题排查](/docs/support/authentication)。全部状态见[错误](/docs/api/errors)。
+逐步排查见[认证问题排查](ref:docs.page:support.authentication)。全部状态见[错误](ref:docs.page:api.errors)。

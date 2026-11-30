@@ -1,7 +1,7 @@
 ---
 title: "新鲜度与时间戳"
 description: "了解哪个时间戳表示报价的年龄，以便为价格数据设定自己的最大年龄。"
-sourceDigest: "sha256:74bf5fdaee1e2b49786556d3269e73434a64aea10b679edbda6d3436a86fa454"
+sourceDigest: "714bf2c5e719228912b1a7424dcb644b72327aadaae4f3f5eb89ba0261b11a89"
 ---
 
 一条报价带有多个时间戳，每个回答不同的问题。判断报价的年龄请使用 `fresh_at`。API 的所有时间戳都采用 RFC 3339 格式的 UTC 时间。
@@ -27,6 +27,6 @@ sourceDigest: "sha256:74bf5fdaee1e2b49786556d3269e73434a64aea10b679edbda6d3436a8
 
 ## 导出中的快照年龄
 
-导出还多一层快照本身的年龄。除每条报价的 `fresh_at` 外，还要检查 `generated_at`。见[导出价格](/docs/guides/export-prices)。
+导出还多一层快照本身的年龄。除每条报价的 `fresh_at` 外，还要检查 `generated_at`。见[导出价格](ref:docs.page:guides.export-prices)。
 
-数据看起来过旧或缺失时，请阅读[数据缺失或陈旧](/docs/support/missing-or-stale-data)。
+数据看起来过旧或缺失时，请阅读[数据缺失或陈旧](ref:docs.page:support.missing-or-stale-data)。

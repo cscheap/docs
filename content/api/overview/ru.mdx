@@ -1,7 +1,7 @@
 ---
 title: "Обзор API"
 description: "Узнайте базовый адрес, формат ответов и операцию, которая подходит для вашей задачи."
-sourceDigest: "sha256:0301336be08f133a0b51d164ec3a27957daa52bb1241f2d0d97ae3bc27a116d6"
+sourceDigest: "f9230d762e7402dfb4d00b20671ca7dd980c03d81dbf356d80baf51245f7363c"
 ---
 
 API cs.cheap отдаёт цены предметов, комиссии площадок и данные аккаунта по HTTPS. На этой странице собраны правила, общие для всех операций, и ссылки на нужную операцию.
@@ -10,25 +10,25 @@ API cs.cheap отдаёт цены предметов, комиссии площ
 
 - Базовый адрес: `https://api.cs.cheap`. У маршрутов нет префикса версии.
 - Запросы и ответы передаются в JSON в кодировке UTF-8.
-- Большинство успешных ответов содержат `data` и `meta`. [Экспорт](/docs/api/reference/prices/export-prices) возвращает файл. См. [форматы ответов](/docs/api/responses).
+- Большинство успешных ответов содержат `data` и `meta`. [Экспорт](ref:api.operation:export_prices_prices_export_get) возвращает файл. См. [форматы ответов](ref:docs.page:api.responses).
 
 ## Выберите операцию
 
 | Задача | Операция |
 | --- | --- |
-| Получить один предмет | [`GET /prices`](/docs/api/reference/prices/get-price) |
-| Получить до 1000 имён или все предметы постранично | [`POST /prices/batch`](/docs/api/reference/prices/batch-prices) |
-| Скачать снимок всей игры | [`GET /prices/export`](/docs/api/reference/prices/export-prices) |
-| Прочитать свои кредиты и подписку | [`GET /me`](/docs/api/reference/account/get-account) |
-| Прочитать каталог площадок и комиссий | [`GET /websites`](/docs/api/reference/markets/list-markets) и его маршруты чтения |
-| Прочитать каталог валют | [`GET /currencies`](/docs/api/reference/currencies/list-currencies) и его маршрут чтения |
-| Управлять рабочей областью комиссий, цепочками расчёта и операторами | [`GET /fee-workspace`](/docs/api/reference/fees/get-fee-workspace) и маршруты комиссий. См. [настройку комиссий](/docs/guides/customize-fees). |
+| Получить один предмет | [`GET /prices`](ref:api.operation:get_item_prices_prices_get) |
+| Получить до 1000 имён или все предметы постранично | [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) |
+| Скачать снимок всей игры | [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) |
+| Прочитать свои кредиты и подписку | [`GET /me`](ref:api.operation:read_me_me_get) |
+| Прочитать каталог площадок и комиссий | [`GET /websites`](ref:api.operation:list_websites_websites_get) и его маршруты чтения |
+| Прочитать каталог валют | [`GET /currencies`](ref:api.operation:list_public_currencies_currencies_get) и его маршрут чтения |
+| Управлять рабочей областью комиссий, цепочками расчёта и операторами | [`GET /fee-workspace`](ref:api.operation:get_fee_workspace_fee_workspace_get) и маршруты комиссий. См. [настройку комиссий](ref:docs.page:guides.customize-fees). |
 | Прочитать метаданные и состояние | `GET /config`, `GET /endpoints`, `GET /health`, `GET /status` |
 
 ## Доступ
 
-Операции с ценами, аккаунтом и комиссиями требуют API-ключ. Чтение каталогов, метаданных и состояния открыто. См. [аутентификацию](/docs/api/authentication).
+Операции с ценами, аккаунтом и комиссиями требуют API-ключ. Чтение каталогов, метаданных и состояния открыто. См. [аутентификацию](ref:docs.page:api.authentication).
 
 В этот справочник входят только операции, доступные анонимно или обычным пользователям. `GET /endpoints` может перечислять и операции для других ролей. Появление в этом списке не даёт права на вызов.
 
-Дальше прочитайте про [аутентификацию](/docs/api/authentication) или отправьте [первый запрос](/docs/get-started/first-request).
+Дальше прочитайте про [аутентификацию](ref:docs.page:api.authentication) или отправьте [первый запрос](ref:docs.page:get-started.first-request).

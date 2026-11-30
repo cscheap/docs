@@ -1,7 +1,7 @@
 ---
 title: "市场与来源"
 description: "了解报价如何标明所属市场和数据来源，以及多个来源报告同一市场时 API 如何排列报价。"
-sourceDigest: "sha256:0c0a8d66b3c8a10d86559d333e047dee052ad3ade5a3aaf23104c0436b5eef34"
+sourceDigest: "e0bc8e1cd76e8d1dcccc9b032536e032173e2915c47c20f9903ba1faa41b4b1d"
 ---
 
 每条报价带有两个代码。`market_code` 标识被报价的市场，`provider_code` 标识报价的采集来源。
@@ -27,10 +27,10 @@ API 为每个来源返回一条报价。多个提供方报告同一市场的同�
 
 ## 查看覆盖范围
 
-通过[市场列表](/docs/api/reference/markets/list-markets)读取当前目录，通过[服务状态](/docs/support/service-status)查看采集健康度。目录中有某个市场，并不保证每件饰品、每个游戏或每个方向都有报价。
+通过[市场列表](ref:api.operation:list_websites_websites_get)读取当前目录，通过[服务状态](ref:docs.page:support.service-status)查看采集健康度。目录中有某个市场，并不保证每件饰品、每个游戏或每个方向都有报价。
 
 ## 网站目录
 
 网站上的[目录页](https://cs.cheap/zh-CN/directory)按类别展示市场和工具的链接。它用于浏览，与 API 的数据来源目录是分开的。其中列出的外部工具不一定是价格来源。卡片上的访问链接会打开对应的服务，其账号和交易规则由该服务自己管理。
 
-要了解如何读懂一条报价，请继续阅读[价格含义](/docs/concepts/prices)。
+要了解如何读懂一条报价，请继续阅读[价格含义](ref:docs.page:concepts.prices)。

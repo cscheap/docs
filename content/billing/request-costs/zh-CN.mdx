@@ -1,7 +1,7 @@
 ---
 title: "请求费用"
 description: "在反复发送请求之前，估算每个接口消耗多少点数。"
-sourceDigest: "sha256:9e49eae90a55642da304876a6ca4df8a2da6f117c5c5bc47dd781cb7a0ce1976"
+sourceDigest: "67350deb3607674132aa474c52d97ddaae01919b1a6c5ce3338bff80a48556f7"
 ---
 
 没有有效订阅时，价格接口消耗点数。有效订阅免除非 premium 接口的点数费用，当前的价格接口都是非 premium 接口。
@@ -10,9 +10,9 @@ sourceDigest: "sha256:9e49eae90a55642da304876a6ca4df8a2da6f117c5c5bc47dd781cb7a0
 
 | 接口 | 无有效订阅时的点数 |
 | --- | --- |
-| [`GET /prices`](/docs/api/reference/prices/get-price) | 每次成功请求 1 点 |
-| [`POST /prices/batch`](/docs/api/reference/prices/batch-prices) | 提交的名称每 100 个计 1 点，不足 100 个按 100 个计。分页时按页面 `limit` 计算 |
-| [`GET /prices/export`](/docs/api/reference/prices/export-prices) | 每个 `200` 响应 10 点 |
+| [`GET /prices`](ref:api.operation:get_item_prices_prices_get) | 每次成功请求 1 点 |
+| [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) | 提交的名称每 100 个计 1 点，不足 100 个按 100 个计。分页时按页面 `limit` 计算 |
+| [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) | 每个 `200` 响应 10 点 |
 | 费率工作台、计算链、运算符、绑定和个人货币接口 | 0 |
 | `GET /me` 以及公开的目录和状态读取 | 0 |
 
@@ -27,8 +27,8 @@ sourceDigest: "sha256:9e49eae90a55642da304876a6ca4df8a2da6f117c5c5bc47dd781cb7a0
 
 ## 核对运行中的服务
 
-这些数值描述的是已记录的 API 版本。[`GET /endpoints`](/docs/api/reference/platform/list-endpoints) 返回运行中服务的 `credit_cost`、`premium`、`unit_pricing` 和 `rate_limit`。
+这些数值描述的是已记录的 API 版本。[`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) 返回运行中服务的 `credit_cost`、`premium`、`unit_pricing` 和 `rate_limit`。
 
 `meta.credit.remaining` 是并发使用时的估算值，不是交易账本。如果需要更严格地控制本地支出，请限制客户端的并发数。
 
-接下来可以在[余额和用量](/docs/billing/balance-and-usage)中读取账号计数，或查看[速率限制](/docs/api/rate-limits)。
+接下来可以在[余额和用量](ref:docs.page:billing.balance-and-usage)中读取账号计数，或查看[速率限制](ref:docs.page:api.rate-limits)。

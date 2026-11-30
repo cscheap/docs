@@ -1,12 +1,12 @@
 ---
 title: "Выгрузка цен"
 description: "Скачайте снимок цен всей игры одним файлом и пропускайте загрузку, если снимок не изменился."
-sourceDigest: "sha256:6343acbdaa6a44102e0cd6ad0d3efe7da49d0e64cd54349aa5911e50b9b58566"
+sourceDigest: "9aebea08501622391c1e041593444db37880beaa7a5a3ec148da23cd06d1515d"
 ---
 
 Используйте `GET /prices/export`, когда вам нужны цены всей игры. Он возвращает заранее сформированный JSON-документ, сжатый gzip.
 
-Перед началом выполните [первый запрос](/docs/get-started/first-request). Команда ниже использует заданную там переменную окружения `CSCHEAP_API_KEY`. Прежде чем повторять запросы, проверьте [стоимость запросов](/docs/billing/request-costs).
+Перед началом выполните [первый запрос](ref:docs.page:get-started.first-request). Команда ниже использует заданную там переменную окружения `CSCHEAP_API_KEY`. Прежде чем повторять запросы, проверьте [стоимость запросов](ref:docs.page:billing.request-costs).
 
 ## Скачайте снимок
 
@@ -33,7 +33,7 @@ curl --compressed --get 'https://api.cs.cheap/prices/export' \
 
 По умолчанию `currency` равен базовой валюте аккаунта, а если она не задана, то USD. Для каждой валюты формируется отдельный файл со своим `ETag`.
 
-Все ограничения приведены в справке [Выгрузить цены всех предметов](/docs/api/reference/prices/export-prices).
+Все ограничения приведены в справке [Выгрузить цены всех предметов](ref:api.operation:export_prices_prices_export_get).
 
 ## Не загружайте неизменённые данные
 
@@ -54,4 +54,4 @@ curl --compressed --get 'https://api.cs.cheap/prices/export' \
 
 ## Следующие шаги
 
-- [Опрос и повторные запросы](/docs/guides/polling-and-retries), чтобы регулярно обновлять выгрузку.
+- [Опрос и повторные запросы](ref:docs.page:guides.polling-and-retries), чтобы регулярно обновлять выгрузку.

@@ -5,7 +5,7 @@ description: "Get the quotes of one item, narrow them by market, side, and curre
 
 Use `GET /prices` when you need the quotes of one item and want to narrow them by market, side, or currency.
 
-Before you begin, complete [Your first request](/docs/get-started/first-request). The command below uses the `CSCHEAP_API_KEY` environment variable set there. Check [Request costs](/docs/billing/request-costs) before you run repeated requests.
+Before you begin, complete [Your first request](ref:docs.page:get-started.first-request). The command below uses the `CSCHEAP_API_KEY` environment variable set there. Check [Request costs](ref:docs.page:billing.request-costs) before you run repeated requests.
 
 ## Send a filtered request
 
@@ -34,7 +34,7 @@ This command selects sell-listing quotes from BUFF and UUYP. To verify the resul
 
 `currency` accepts any official currency code. It defaults to the base currency of your account, and to USD when no base currency is set. Market prices stay in the currency of each market.
 
-For all constraints, see the [Get prices for one item](/docs/api/reference/prices/get-price) reference.
+For all constraints, see the [Get prices for one item](ref:api.operation:get_item_prices_prices_get) reference.
 
 ## Interpret empty results
 
@@ -47,4 +47,4 @@ A `200` with an empty `markets` array is a successful request and follows the no
 
 ## Next steps
 
-- [Batch price queries](/docs/guides/batch-prices) to query several items.
+- [Batch price queries](ref:docs.page:guides.batch-prices) to query several items.

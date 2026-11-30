@@ -5,7 +5,7 @@ description: "Query up to 1000 items in one request, match the results to your i
 
 Use `POST /prices/batch` when you track a list of items, or when you need to page through every priced item of a game.
 
-Before you begin, complete [Your first request](/docs/get-started/first-request). The command below uses the `CSCHEAP_API_KEY` environment variable set there. Check [Request costs](/docs/billing/request-costs) before you run repeated requests.
+Before you begin, complete [Your first request](ref:docs.page:get-started.first-request). The command below uses the `CSCHEAP_API_KEY` environment variable set there. Check [Request costs](ref:docs.page:billing.request-costs) before you run repeated requests.
 
 ## Submit a batch
 
@@ -22,7 +22,7 @@ curl 'https://api.cs.cheap/prices/batch' \
 - `markets` is a JSON array of market codes. On the single query it is a comma-separated parameter.
 - Unknown fields in the request body are rejected with `422`.
 
-For all constraints, see the [Get prices for many or all items](/docs/api/reference/prices/batch-prices) reference.
+For all constraints, see the [Get prices for many or all items](ref:api.operation:batch_item_prices_prices_batch_post) reference.
 
 ## Match results to your input
 
@@ -34,7 +34,7 @@ For all constraints, see the [Get prices for many or all items](/docs/api/refere
 
 Without an active subscription, the cost is one credit per started block of 100 submitted names. A batch of 100 names costs one credit, and a batch of 101 names costs two.
 
-Deduplicate names in your application before you send them, unless you need the repeated entries. Split larger collections into several batches and respect the [rate limits](/docs/api/rate-limits).
+Deduplicate names in your application before you send them, unless you need the repeated entries. Split larger collections into several batches and respect the [rate limits](ref:docs.page:api.rate-limits).
 
 ## Page through every item
 
@@ -49,4 +49,4 @@ Each page is billed like a batch of `limit` names, even when the last page holds
 
 ## Next steps
 
-- [Export prices](/docs/guides/export-prices) to fetch everything at once, which is cheaper than paging.
+- [Export prices](ref:docs.page:guides.export-prices) to fetch everything at once, which is cheaper than paging.

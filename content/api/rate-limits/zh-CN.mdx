@@ -1,16 +1,16 @@
 ---
 title: "速率限制"
 description: "了解请求如何被限速，以及收到 429 响应时该怎么做。"
-sourceDigest: "sha256:b05c680e68be628f64a071fbe7652794bc1c28f062fe4d4cb9b76bad6b1b0024"
+sourceDigest: "ce5600e2f7dc8b596e1fd4e37360d69027042132466de8457b1dcf3e8269b45f"
 ---
 
 速率限制按用户和接口分别计算，使用 60 秒的固定窗口。同一用户的所有客户端共用一个限额。订阅期间限制仍然生效。
 
 ## 查看接口的限额
 
-每个接口参考页都在**用量**部分列出该接口的限额。例如 [`GET /prices`](/docs/api/reference/prices/get-price)。
+每个接口参考页都在**用量**部分列出该接口的限额。例如 [`GET /prices`](ref:api.operation:get_item_prices_prices_get)。
 
-这些数值描述的是已记录的 API 版本。[`GET /endpoints`](/docs/api/reference/platform/list-endpoints) 返回运行中服务的声明。选择轮询间隔前请先读取它。
+这些数值描述的是已记录的 API 版本。[`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) 返回运行中服务的声明。选择轮询间隔前请先读取它。
 
 ## 达到限额时
 
@@ -29,4 +29,4 @@ API 返回 `429` 和错误码 `rate_limited`，并带有以下响应头：
 
 批量大小影响点数，与请求次数无关。订阅免除的是适用的点数费用，不是限速。
 
-接下来请阅读[请求费用](/docs/billing/request-costs)或[轮询与重试](/docs/guides/polling-and-retries)。
+接下来请阅读[请求费用](ref:docs.page:billing.request-costs)或[轮询与重试](ref:docs.page:guides.polling-and-retries)。

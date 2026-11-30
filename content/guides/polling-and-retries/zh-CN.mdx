@@ -1,16 +1,16 @@
 ---
 title: "轮询与重试"
 description: "为定期更新价格选择轮询间隔，并在重试失败请求时避免本可省下的重复扣费。"
-sourceDigest: "sha256:6a9838a6a5b9b0911af81d52a78408cdd8c908545a9e1da4fdca2090739b656d"
+sourceDigest: "5f9f931fa7fe5c859751770f422dfde6f3d9a0c264cbfb4aed7a2635f3e95055"
 ---
 
 你的应用需要定期更新价格时，使用本指南。
 
-开始之前，先完成[第一次请求](/docs/get-started/first-request)。然后为一组饰品选择[批量查询价格](/docs/guides/batch-prices)，或为整个游戏选择[导出价格](/docs/guides/export-prices)。
+开始之前，先完成[第一次请求](ref:docs.page:get-started.first-request)。然后为一组饰品选择[批量查询价格](ref:docs.page:guides.batch-prices)，或为整个游戏选择[导出价格](ref:docs.page:guides.export-prices)。
 
 ## 选择轮询间隔
 
-1. 从 [`GET /endpoints`](/docs/api/reference/platform/list-endpoints) 读取 `recommended_interval_seconds`。
+1. 从 [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) 读取 `recommended_interval_seconds`。
 2. 轮询频率不要高于这个间隔。
 3. 在你的应用的用户之间复用结果。不要为每次浏览发送相同的请求。
 
@@ -36,4 +36,4 @@ sourceDigest: "sha256:6a9838a6a5b9b0911af81d52a78408cdd8c908545a9e1da4fdca209073
 
 ## 下一步
 
-- [请求费用](/docs/billing/request-costs)，估算一个轮询计划的费用。
+- [请求费用](ref:docs.page:billing.request-costs)，估算一个轮询计划的费用。

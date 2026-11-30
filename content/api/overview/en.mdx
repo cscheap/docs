@@ -9,25 +9,25 @@ The cs.cheap API serves item prices, market fees, and account data over HTTPS. T
 
 - The base URL is `https://api.cs.cheap`. Routes have no version prefix.
 - Requests and responses are UTF-8 JSON.
-- Most successful responses carry `data` and `meta`. [Export](/docs/api/reference/prices/export-prices) returns a file instead. See [response formats](/docs/api/responses).
+- Most successful responses carry `data` and `meta`. [Export](ref:api.operation:export_prices_prices_export_get) returns a file instead. See [response formats](ref:docs.page:api.responses).
 
 ## Choose an operation
 
 | Task | Operation |
 | --- | --- |
-| Get one item | [`GET /prices`](/docs/api/reference/prices/get-price) |
-| Get up to 1000 names, or every item page by page | [`POST /prices/batch`](/docs/api/reference/prices/batch-prices) |
-| Download a snapshot of a whole app | [`GET /prices/export`](/docs/api/reference/prices/export-prices) |
-| Read your credits and subscription | [`GET /me`](/docs/api/reference/account/get-account) |
-| Read the market and fee catalogue | [`GET /websites`](/docs/api/reference/markets/list-markets) and its read routes |
-| Read the currency catalogue | [`GET /currencies`](/docs/api/reference/currencies/list-currencies) and its read route |
-| Manage your fee workspace, calculation chains, and operators | [`GET /fee-workspace`](/docs/api/reference/fees/get-fee-workspace) and the fee routes. See [customize fees](/docs/guides/customize-fees). |
+| Get one item | [`GET /prices`](ref:api.operation:get_item_prices_prices_get) |
+| Get up to 1000 names, or every item page by page | [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) |
+| Download a snapshot of a whole app | [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) |
+| Read your credits and subscription | [`GET /me`](ref:api.operation:read_me_me_get) |
+| Read the market and fee catalogue | [`GET /websites`](ref:api.operation:list_websites_websites_get) and its read routes |
+| Read the currency catalogue | [`GET /currencies`](ref:api.operation:list_public_currencies_currencies_get) and its read route |
+| Manage your fee workspace, calculation chains, and operators | [`GET /fee-workspace`](ref:api.operation:get_fee_workspace_fee_workspace_get) and the fee routes. See [customize fees](ref:docs.page:guides.customize-fees). |
 | Read metadata and health | `GET /config`, `GET /endpoints`, `GET /health`, `GET /status` |
 
 ## Access
 
-Price, account, and fee operations require an API key. Catalogue, metadata, and status reads are public. See [authentication](/docs/api/authentication).
+Price, account, and fee operations require an API key. Catalogue, metadata, and status reads are public. See [authentication](ref:docs.page:api.authentication).
 
 This reference includes only operations that you can call anonymously or as an ordinary user. `GET /endpoints` can also list operations intended for other roles. Appearing in that list does not grant permission.
 
-Next, read [authentication](/docs/api/authentication) or send [your first request](/docs/get-started/first-request).
+Next, read [authentication](ref:docs.page:api.authentication) or send [your first request](ref:docs.page:get-started.first-request).

@@ -1,7 +1,7 @@
 ---
 title: "Форматы ответов"
 description: "Разберитесь в общей JSON-обёртке, идентификаторах запросов, типах значений и метаданных оплаты."
-sourceDigest: "sha256:03fbc14390d1deee7865602f40db7b88401435859e61e640b5f756eca83a563b"
+sourceDigest: "aa4d5c6479dfa5d1317ec2016400c19753f8b31d99827a8bc875981f4c2b7421"
 ---
 
 Большинство операций возвращают JSON-обёртку: `data` и `meta` при успехе, `error` и `meta` при ошибке. На этой странице описаны общие части. Полезная нагрузка каждой операции описана на её странице в справочнике API.
@@ -38,7 +38,7 @@ sourceDigest: "sha256:03fbc14390d1deee7865602f40db7b88401435859e61e640b5f756eca8
 | `meta.credit.remaining` | Остаток кредитов, оценочный при параллельных запросах. |
 | `meta.page` | Присутствует, когда ответ содержит страницу списка. Включает `limit`, `has_next` и `next_cursor`. |
 
-[`GET /me`](/docs/api/reference/account/get-account) возвращает итоги по аккаунту в `data.credit`.
+[`GET /me`](ref:api.operation:read_me_me_get) возвращает итоги по аккаунту в `data.credit`.
 
 ## Исключения
 
@@ -46,4 +46,4 @@ sourceDigest: "sha256:03fbc14390d1deee7865602f40db7b88401435859e61e640b5f756eca8
 - У ответа `304` нет тела.
 - Проверка состояния и другие описанные исключения следуют схеме своей операции.
 
-Дальше прочитайте про [ошибки](/docs/api/errors) или про [чтение данных о ценах](/docs/get-started/read-price-data).
+Дальше прочитайте про [ошибки](ref:docs.page:api.errors) или про [чтение данных о ценах](ref:docs.page:get-started.read-price-data).

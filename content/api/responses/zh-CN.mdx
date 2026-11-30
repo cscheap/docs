@@ -1,7 +1,7 @@
 ---
 title: "响应格式"
 description: "了解各接口共用的 JSON 信封、请求 ID、数值类型和计费元数据。"
-sourceDigest: "sha256:03fbc14390d1deee7865602f40db7b88401435859e61e640b5f756eca83a563b"
+sourceDigest: "aa4d5c6479dfa5d1317ec2016400c19753f8b31d99827a8bc875981f4c2b7421"
 ---
 
 大多数接口返回 JSON 信封：成功时包含 `data` 和 `meta`，失败时包含 `error` 和 `meta`。本页说明共用的部分。每个接口的业务载荷见对应的接口参考页。
@@ -38,7 +38,7 @@ sourceDigest: "sha256:03fbc14390d1deee7865602f40db7b88401435859e61e640b5f756eca8
 | `meta.credit.remaining` | 剩余点数，并发使用时为估算值。 |
 | `meta.page` | 响应返回分页列表时出现，包含 `limit`、`has_next` 和 `next_cursor`。 |
 
-[`GET /me`](/docs/api/reference/account/get-account) 则在 `data.credit` 中返回账号的点数总量。
+[`GET /me`](ref:api.operation:read_me_me_get) 则在 `data.credit` 中返回账号的点数总量。
 
 ## 例外
 
@@ -46,4 +46,4 @@ sourceDigest: "sha256:03fbc14390d1deee7865602f40db7b88401435859e61e640b5f756eca8
 - `304` 响应没有响应体。
 - 健康检查和其他已说明的例外遵循各自接口的结构。
 
-接下来请阅读[错误](/docs/api/errors)或[读懂价格结果](/docs/get-started/read-price-data)。
+接下来请阅读[错误](ref:docs.page:api.errors)或[读懂价格结果](ref:docs.page:get-started.read-price-data)。

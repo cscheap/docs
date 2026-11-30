@@ -1,0 +1,52 @@
+# PR 检查：本仓的文风检查与测试，加上管线 v0.2.0 的 validate --strict（它在内存里把每个频道完整构建一次，
+# 构建期才能发现的问题在这里也会报）。不构建版本包、不发布，不使用任何密钥。
+# 管线版本与 publish.yml 保持一致，升级时一起改。
+name: 校验文档
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出文档仓
+        uses: actions/checkout@v4
+        with:
+          path: content-repo
+
+      - name: 检出管线
+        uses: actions/checkout@v4
+        with:
+          repository: senjianlu/cscheap-cloudflare-pipeline
+          ref: v0.2.0
+          path: .pipeline
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: .pipeline/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .pipeline/.nvmrc
+          cache: pnpm
+          cache-dependency-path: .pipeline/pnpm-lock.yaml
+
+      # 按管线自己的锁文件安装；prepare 脚本完成构建，产出 .pipeline/dist/cli.js。
+      - name: 安装并构建管线
+        working-directory: .pipeline
+        run: pnpm install --frozen-lockfile
+
+      - name: 文风检查与测试
+        working-directory: content-repo
+        run: |
+          npm ci --no-audit --no-fund
+          npm run style:check
+          npm test
+
+      - name: 校验内容（--strict：有过期译文即失败）
+        run: node .pipeline/dist/cli.js validate content-repo --strict

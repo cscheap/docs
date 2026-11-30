@@ -1,15 +1,17 @@
-# Generated content and local checkouts
-.cache/
-dist/
-.source/
+# 本地检出的管线（见 AGENTS.md「本地运行管线」）
+/.pipeline/
+# 本地构建的版本包
+/out/
 node_modules/
-.next/
 
-# Local credentials and editor state
+# 旧体系遗留的本地产物与证据（迁移前的编译产物、导出缓存），不入库
+/dist/
+/.cache/
+# 本地任务记录
+/.ai/
+
+# 凭据一律不入库
 .env
 .env.*
-!.env.example
+*.log
 .DS_Store
-
-# Local handoff plans, generated samples and verification evidence
-.ai/

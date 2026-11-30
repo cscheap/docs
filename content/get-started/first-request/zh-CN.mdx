@@ -1,7 +1,7 @@
 ---
 title: "第一次请求"
 description: "获取 API 密钥，请求一件 CS2 饰品的在售报价，并确认请求成功。"
-sourceDigest: "sha256:11d2b043e6f0621c24e81d2a4aeaf5d36ba33f506b47ab9de69e207013f3d5d7"
+sourceDigest: "b044925cb84decc195950821f282b47c5dafb1a22120a1ebcfae8ea0d04bb5ca"
 ---
 
 在本教程中，你会获取一件 CS2 饰品的在售报价。你需要一个带 curl 的终端，不需要 SDK。
@@ -13,7 +13,7 @@ sourceDigest: "sha256:11d2b043e6f0621c24e81d2a4aeaf5d36ba33f506b47ab9de69e207013
 3. 打开概览或设置中的 API 密钥区域，显示并复制密钥。符合条件的账号会自动获得第一把密钥。
 4. 在账单中确认你有点数或有效订阅。
 
-没有有效订阅时，成功查询一件饰品通常消耗 1 点。只给钱包充值不会购买点数。见[请求费用](/docs/billing/request-costs)。
+没有有效订阅时，成功查询一件饰品通常消耗 1 点。只给钱包充值不会购买点数。见[请求费用](ref:docs.page:billing.request-costs)。
 
 ## 2. 发送请求
 
@@ -58,9 +58,9 @@ JSON 包含两部分：
 | `422` | 对照上面的命令检查参数名和取值。 |
 | `429` | 按 `Retry-After` 响应头给出的时长等待。 |
 
-其他失败见 [API 错误](/docs/api/errors)。求助时保留 `meta.request_id`。不要分享你的密钥。
+其他失败见 [API 错误](ref:docs.page:api.errors)。求助时保留 `meta.request_id`。不要分享你的密钥。
 
 ## 下一步
 
-- [读懂价格结果](/docs/get-started/read-price-data)，找出每条报价的金额和币种。
-- [批量查询价格](/docs/guides/batch-prices)，查询多件饰品。
+- [读懂价格结果](ref:docs.page:get-started.read-price-data)，找出每条报价的金额和币种。
+- [批量查询价格](ref:docs.page:guides.batch-prices)，查询多件饰品。

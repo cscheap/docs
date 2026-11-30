@@ -1,7 +1,7 @@
 ---
 title: "成本计算"
 description: "了解报价为买入、出售和提现各给出哪个金额，以及金额为什么可能不可用。"
-sourceDigest: "sha256:4d5ffc22354773ba1e2cc91345351b049534a3dfe13d87ab84005372d2a371e5"
+sourceDigest: "7968cf525731659bb757281e5562e0a256f0f7bbbc035376029ff000008061d0"
 ---
 
 市场原价不等于你实际支付或收到的金额。因此每条 `/prices` 报价都附带三个扣除费用后的金额：买入、出售、出售后提现各一个。
@@ -14,7 +14,7 @@ sourceDigest: "sha256:4d5ffc22354773ba1e2cc91345351b049534a3dfe13d87ab84005372d2
 | `sale_amount` | 进入市场余额的出售收入 | 出售链 |
 | `payout_amount` | 提现后到手的现金 | 先出售链，再提现链 |
 
-这些金额使用该市场的官方费率链。你自己的费率链不会改变它们。要让某个金额经过自己的链计算，请按[自定义费率](/docs/guides/customize-fees)中的方法试算。
+这些金额使用该市场的官方费率链。你自己的费率链不会改变它们。要让某个金额经过自己的链计算，请按[自定义费率](ref:docs.page:guides.customize-fees)中的方法试算。
 
 ## 金额如何计算
 
@@ -35,8 +35,8 @@ sourceDigest: "sha256:4d5ffc22354773ba1e2cc91345351b049534a3dfe13d87ab84005372d2
 
 ## 边界
 
-目前没有利润筛选接口。CSCP 估值使用经费用调整的数据，见 [CSCP 估值](/docs/concepts/valuation)。
+目前没有利润筛选接口。CSCP 估值使用经费用调整的数据，见 [CSCP 估值](ref:docs.page:concepts.valuation)。
 
 自行比较时，请写明你对手续费、汇率换算、可用数量和报价年龄的假设。价格差额本身不等于已实现的利润。
 
-要了解费率链的定义，请阅读[市场费率规则](/docs/concepts/marketplace-fees)。
+要了解费率链的定义，请阅读[市场费率规则](ref:docs.page:concepts.marketplace-fees)。

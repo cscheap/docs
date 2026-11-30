@@ -1,0 +1,153 @@
+{
+  "api.authentication": [
+    "api",
+    "frontend"
+  ],
+  "api.errors": [
+    "api"
+  ],
+  "api.overview": [
+    "api"
+  ],
+  "api.rate-limits": [
+    "api"
+  ],
+  "api.responses": [
+    "api"
+  ],
+  "api.versioning": [
+    "api",
+    "frontend"
+  ],
+  "billing.balance-and-usage": [
+    "api",
+    "frontend"
+  ],
+  "billing.credits": [
+    "api",
+    "frontend"
+  ],
+  "billing.plans": [
+    "frontend",
+    "api"
+  ],
+  "billing.request-costs": [
+    "api"
+  ],
+  "concepts.cost-calculation": [
+    "refinery",
+    "api"
+  ],
+  "concepts.currencies": [
+    "refinery",
+    "api"
+  ],
+  "concepts.freshness": [
+    "spider",
+    "refinery",
+    "api"
+  ],
+  "concepts.glossary": [
+    "spider",
+    "refinery",
+    "api",
+    "frontend"
+  ],
+  "concepts.items": [
+    "spider",
+    "refinery",
+    "api"
+  ],
+  "concepts.marketplace-fees": [
+    "api",
+    "refinery"
+  ],
+  "concepts.markets-and-sources": [
+    "spider",
+    "api",
+    "frontend"
+  ],
+  "concepts.normalization": [
+    "spider",
+    "refinery"
+  ],
+  "concepts.prices": [
+    "spider",
+    "refinery",
+    "api"
+  ],
+  "concepts.valuation": [
+    "spider",
+    "refinery",
+    "api"
+  ],
+  "dashboard.account": [
+    "frontend"
+  ],
+  "dashboard.api-keys": [
+    "frontend",
+    "api"
+  ],
+  "dashboard.billing": [
+    "frontend"
+  ],
+  "dashboard.market-fees": [
+    "frontend",
+    "api"
+  ],
+  "dashboard.settings": [
+    "frontend",
+    "api"
+  ],
+  "get-started.first-request": [
+    "api",
+    "frontend"
+  ],
+  "get-started.introduction": [
+    "spider",
+    "refinery",
+    "api",
+    "frontend"
+  ],
+  "get-started.read-price-data": [
+    "api",
+    "spider",
+    "refinery"
+  ],
+  "guides.batch-prices": [
+    "api"
+  ],
+  "guides.customize-fees": [
+    "api"
+  ],
+  "guides.export-prices": [
+    "api"
+  ],
+  "guides.polling-and-retries": [
+    "api"
+  ],
+  "guides.query-prices": [
+    "api"
+  ],
+  "support.authentication": [
+    "frontend",
+    "api"
+  ],
+  "support.billing": [
+    "api",
+    "frontend"
+  ],
+  "support.contact": [
+    "frontend",
+    "api"
+  ],
+  "support.missing-or-stale-data": [
+    "spider",
+    "refinery",
+    "api"
+  ],
+  "support.service-status": [
+    "frontend",
+    "api"
+  ]
+}

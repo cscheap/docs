@@ -1,7 +1,7 @@
 ---
 title: "Состояние сервиса"
 description: "Проверьте, исправно ли работает cs.cheap, и решите, как ваше приложение ведёт себя во время инцидента."
-sourceDigest: "sha256:a545c72a2e73f6fa54c84f39e220472da60abae272f9df6763a80241ad0dfc12"
+sourceDigest: "0281909cd89808ad9fa90b001c200328f4ad3b78ec53045578edd6e5cca24fa6"
 ---
 
 Состояние сервиса можно проверить на сайте или через API. Ни один из способов не требует пользовательского ключа.
@@ -11,8 +11,8 @@ sourceDigest: "sha256:a545c72a2e73f6fa54c84f39e220472da60abae272f9df6763a80241ad
 | Где смотреть | Что вы получите |
 | --- | --- |
 | Страница состояния на сайте | Сводное состояние в браузере |
-| [GET /status](/docs/api/reference/platform/get-status) | Сводные данные о состоянии |
-| [GET /health](/docs/api/reference/platform/get-health) | Облегчённая проверка работоспособности |
+| [GET /status](ref:api.operation:status_status_get) | Сводные данные о состоянии |
+| [GET /health](ref:api.operation:health_health_get) | Облегчённая проверка работоспособности |
 
 ## Правильно читайте состояние
 
@@ -28,4 +28,4 @@ sourceDigest: "sha256:a545c72a2e73f6fa54c84f39e220472da60abae272f9df6763a80241ad
 3. Сократите опрос, пока действует ограничение частоты.
 4. Записывайте идентификаторы запросов, если проблема сохраняется.
 
-Интервалы повторов см. в разделе [Опрос и повторы](/docs/guides/polling-and-retries). Если цена выглядит неверной, см. [Отсутствующие или старые данные](/docs/support/missing-or-stale-data).
+Интервалы повторов см. в разделе [Опрос и повторы](ref:docs.page:guides.polling-and-retries). Если цена выглядит неверной, см. [Отсутствующие или старые данные](ref:docs.page:support.missing-or-stale-data).

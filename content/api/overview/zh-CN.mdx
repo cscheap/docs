@@ -1,7 +1,7 @@
 ---
 title: "API 概览"
 description: "了解基础地址和响应格式，并找到适合你任务的接口。"
-sourceDigest: "sha256:0301336be08f133a0b51d164ec3a27957daa52bb1241f2d0d97ae3bc27a116d6"
+sourceDigest: "f9230d762e7402dfb4d00b20671ca7dd980c03d81dbf356d80baf51245f7363c"
 ---
 
 cs.cheap API 通过 HTTPS 提供饰品价格、市场费率和账号数据。本页列出所有接口共用的约定，并帮你找到合适的接口。
@@ -10,25 +10,25 @@ cs.cheap API 通过 HTTPS 提供饰品价格、市场费率和账号数据。本
 
 - 基础地址是 `https://api.cs.cheap`。路由没有版本前缀。
 - 请求和响应都是 UTF-8 编码的 JSON。
-- 大多数成功响应包含 `data` 和 `meta`。[导出](/docs/api/reference/prices/export-prices)返回的是文件。详见[响应格式](/docs/api/responses)。
+- 大多数成功响应包含 `data` 和 `meta`。[导出](ref:api.operation:export_prices_prices_export_get)返回的是文件。详见[响应格式](ref:docs.page:api.responses)。
 
 ## 选择接口
 
 | 任务 | 接口 |
 | --- | --- |
-| 查询一件饰品 | [`GET /prices`](/docs/api/reference/prices/get-price) |
-| 查询最多 1000 个名称，或分页读取全部饰品 | [`POST /prices/batch`](/docs/api/reference/prices/batch-prices) |
-| 下载整个游戏的快照 | [`GET /prices/export`](/docs/api/reference/prices/export-prices) |
-| 读取你的点数和订阅 | [`GET /me`](/docs/api/reference/account/get-account) |
-| 读取市场和费率目录 | [`GET /websites`](/docs/api/reference/markets/list-markets) 及其读取路由 |
-| 读取货币目录 | [`GET /currencies`](/docs/api/reference/currencies/list-currencies) 及其读取路由 |
-| 管理你的费率工作台、计算链和运算符 | [`GET /fee-workspace`](/docs/api/reference/fees/get-fee-workspace) 及费率路由。见[自定义费率](/docs/guides/customize-fees)。 |
+| 查询一件饰品 | [`GET /prices`](ref:api.operation:get_item_prices_prices_get) |
+| 查询最多 1000 个名称，或分页读取全部饰品 | [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) |
+| 下载整个游戏的快照 | [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) |
+| 读取你的点数和订阅 | [`GET /me`](ref:api.operation:read_me_me_get) |
+| 读取市场和费率目录 | [`GET /websites`](ref:api.operation:list_websites_websites_get) 及其读取路由 |
+| 读取货币目录 | [`GET /currencies`](ref:api.operation:list_public_currencies_currencies_get) 及其读取路由 |
+| 管理你的费率工作台、计算链和运算符 | [`GET /fee-workspace`](ref:api.operation:get_fee_workspace_fee_workspace_get) 及费率路由。见[自定义费率](ref:docs.page:guides.customize-fees)。 |
 | 读取元数据和健康状态 | `GET /config`、`GET /endpoints`、`GET /health`、`GET /status` |
 
 ## 访问权限
 
-价格、账号和费率接口需要 API 密钥。目录、元数据和状态读取是公开的。见[认证](/docs/api/authentication)。
+价格、账号和费率接口需要 API 密钥。目录、元数据和状态读取是公开的。见[认证](ref:docs.page:api.authentication)。
 
 本参考只包含匿名或普通用户可以调用的接口。`GET /endpoints` 还可能列出面向其他角色的接口。出现在该列表中不代表你有权调用。
 
-接下来请阅读[认证](/docs/api/authentication)，或发送[第一次请求](/docs/get-started/first-request)。
+接下来请阅读[认证](ref:docs.page:api.authentication)，或发送[第一次请求](ref:docs.page:get-started.first-request)。

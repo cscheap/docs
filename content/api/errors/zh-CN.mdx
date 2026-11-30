@@ -1,7 +1,7 @@
 ---
 title: "错误"
 description: "查询每个 HTTP 状态和错误码的含义，以及对应的处理方式。"
-sourceDigest: "sha256:7dccba0724914c3e50028dbbfc1e141f7cd9ab822afb75e211e5ee38e8baa67e"
+sourceDigest: "7fc56f34efbeb6f6c8c18b3bc14d4a52e6e4c44881a880b204410540615aa94f"
 ---
 
 失败的请求返回错误信封，其中的 `error.code` 是稳定的。请根据错误码做判断，不要依赖 `error.message` 的英文文字。
@@ -31,6 +31,6 @@ sourceDigest: "sha256:7dccba0724914c3e50028dbbfc1e141f7cd9ab822afb75e211e5ee38e8
 
 ## 失败时的计费
 
-失败的价格请求不扣点数。请求成功但客户端丢失了响应，是另一种情况。见[轮询与重试](/docs/guides/polling-and-retries)。
+失败的价格请求不扣点数。请求成功但客户端丢失了响应，是另一种情况。见[轮询与重试](ref:docs.page:guides.polling-and-retries)。
 
-承载这些错误码的信封见[响应格式](/docs/api/responses)。
+承载这些错误码的信封见[响应格式](ref:docs.page:api.responses)。

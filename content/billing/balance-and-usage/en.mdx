@@ -5,7 +5,7 @@ description: "Check your credit totals and active subscription through the API, 
 
 Use `GET /me` to read the credits and the subscription that the API currently records for your account. The request costs no credits.
 
-The command below uses the `CSCHEAP_API_KEY` environment variable from [your first request](/docs/get-started/first-request).
+The command below uses the `CSCHEAP_API_KEY` environment variable from [your first request](ref:docs.page:get-started.first-request).
 
 ## Read your account
 
@@ -21,7 +21,7 @@ curl 'https://api.cs.cheap/me' \
 | `data.credit.remaining` | `max(0, total - used)` |
 | `data.subscription` | The currently active period, or `null` when none is active |
 
-For every field, see the [`GET /me` reference](/docs/api/reference/account/get-account).
+For every field, see the [`GET /me` reference](ref:api.operation:read_me_me_get).
 
 ## What the snapshot covers
 
@@ -37,4 +37,4 @@ The wallet balance in the dashboard, credit grants, and API usage are different 
 
 Do not add wallet dollars to credit counts. Concurrent requests can make the estimate in a single response differ from a later account read.
 
-The API does not currently provide a request-by-request access log. For a persistent issue, keep the request ID, the UTC time, and the order reference, then see [billing troubleshooting](/docs/support/billing).
+The API does not currently provide a request-by-request access log. For a persistent issue, keep the request ID, the UTC time, and the order reference, then see [billing troubleshooting](ref:docs.page:support.billing).

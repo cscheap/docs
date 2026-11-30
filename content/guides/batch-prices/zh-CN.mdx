@@ -1,12 +1,12 @@
 ---
 title: "批量查询价格"
 description: "在一次请求中查询最多 1000 件饰品，把结果与输入对应起来，并分页读取一个游戏的全部有价饰品。"
-sourceDigest: "sha256:89c6d57b787048b7390e0ad44de5b9217f70f828b1a3299a68d064fe3046dbb9"
+sourceDigest: "3a530a29cc0077c261d6d45df6b508a67640a1f346abf2841745f48afcae77a9"
 ---
 
 需要跟踪一组饰品，或需要分页读取一个游戏的全部有价饰品时，使用 `POST /prices/batch`。
 
-开始之前，先完成[第一次请求](/docs/get-started/first-request)。下面的命令使用在那里设置的 `CSCHEAP_API_KEY` 环境变量。反复请求之前，先查看[请求费用](/docs/billing/request-costs)。
+开始之前，先完成[第一次请求](ref:docs.page:get-started.first-request)。下面的命令使用在那里设置的 `CSCHEAP_API_KEY` 环境变量。反复请求之前，先查看[请求费用](ref:docs.page:billing.request-costs)。
 
 ## 提交一批名称
 
@@ -23,7 +23,7 @@ curl 'https://api.cs.cheap/prices/batch' \
 - `markets` 是市场代码的 JSON 数组。在单件查询中，它是用逗号分隔的参数。
 - 请求体中的未知字段会被拒绝，返回 `422`。
 
-完整约束见[批量或全量获取饰品价格](/docs/api/reference/prices/batch-prices)参考。
+完整约束见[批量或全量获取饰品价格](ref:api.operation:batch_item_prices_prices_batch_post)参考。
 
 ## 把结果与输入对应起来
 
@@ -35,7 +35,7 @@ curl 'https://api.cs.cheap/prices/batch' \
 
 没有有效订阅时，每 100 个提交的名称消耗 1 点，不足 100 个按 100 个计。100 个名称消耗 1 点，101 个名称消耗 2 点。
 
-如果不需要重复条目，先在你的应用中去重再发送。把更大的集合拆成多批，并遵守[速率限制](/docs/api/rate-limits)。
+如果不需要重复条目，先在你的应用中去重再发送。把更大的集合拆成多批，并遵守[速率限制](ref:docs.page:api.rate-limits)。
 
 ## 分页读取全部饰品
 
@@ -50,4 +50,4 @@ curl 'https://api.cs.cheap/prices/batch' \
 
 ## 下一步
 
-- [导出价格](/docs/guides/export-prices)，一次获取全部数据，费用低于分页读取。
+- [导出价格](ref:docs.page:guides.export-prices)，一次获取全部数据，费用低于分页读取。

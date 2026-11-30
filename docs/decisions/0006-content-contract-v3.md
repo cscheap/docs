@@ -1,5 +1,7 @@
 # 内容契约 v3：按页拆分、KV 交付、stage 分频道、单分支
 
+> **已被取代**：全部由 [ADR 0008](0008-cloudflare-pipeline-migration.md) 取代（2026-11-30）。本仓改用公共内容管线的契约 v1，发布到 D1 / R2；文中的编译器、发布器、KV 键布局与 `scripts/`、`contracts/` 下的文件已删除，原样见提交 `7040c14`。`stage` 与频道准入、`workflow` 只追加、单分支 `master` 三条在新契约里继续有效。
+
 状态：2026-11-04 用户确认并实施（plan 评审 5 轮通过）。取代 [ADR 0005](0005-branch-based-r2-publication.md) 全部、[ADR 0004](0004-drop-tina-fumadocs-toolchain.md) 中的整包容器部分，以及 [ADR 0002](0002-git-cms-runtime-content.md) / [ADR 0003](0003-cms-editor-and-immutable-publication.md) 中与分支、Tina 相关的残余说明。0004 的编译工具链与正文节点契约继续有效。
 
 ## 背景

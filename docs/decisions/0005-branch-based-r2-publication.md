@@ -1,5 +1,7 @@
 # 双分支发布与仓库 Secrets
 
+> **已被取代**：全部由 [ADR 0006](0006-content-contract-v3.md) 取代，0006 又已由 [ADR 0008](0008-cloudflare-pipeline-migration.md) 取代。以下正文保留历史决策。
+
 状态：2026-10-10 用户确认。取代 ADR 0004 中单 master、GitHub Environments 及四项配置的发布安排；内容契约和工具链保持不变。
 
 保留 preview 与 master 两个长期分支。preview 自动发布到 preview-cscheap-docs，master 自动发布到 cscheap-docs。桶名在代码中固定，手动发布和回滚也由所选分支决定目标，不允许另选环境。先在 preview 验收，再合入 master；不会自动合并两个分支。
