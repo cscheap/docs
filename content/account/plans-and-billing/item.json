@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "account.plans-and-billing",
+  "slug": "account/plans-and-billing",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "published",
+      "by": "gemini",
+      "at": "2026-12-10T12:30:00Z",
+      "note": "新建套餐与计费页，合并四档订阅、页面额度、点数、钱包支付、升级与激活码折算"
+    }
+  ],
+  "data": {
+    "kind": "reference"
+  }
+}

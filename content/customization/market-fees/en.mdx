@@ -1,0 +1,47 @@
+---
+title: "Market fees"
+description: "Compare 100 USD fee simulations across markets, and build or apply personal calculation chains in the dashboard or API."
+---
+
+**Market fees** shows how much of 100 USD remains after each market's deposit, sale, and withdrawal fees, and lets you build personal calculation chains. Open it in the [dashboard](https://cs.cheap/en/dashboard/fee).
+
+## Plan access and where personal fees apply
+
+| Action | Required plan |
+| --- | --- |
+| View the market fee matrix and official calculation chains | Any signed-in account (Free, Hobby, Standard, Pro) |
+| Save and apply personal chains, operators, and currencies | **Standard** or **Pro** |
+
+When your plan is Standard or Pro, your bound personal chains apply in the fee workspace, in live [Balance ratios](ref:docs.page:tools.balance-ratios), and on API calls that pass `fee=personal` ([`GET /prices`](ref:api.operation:get_item_prices_prices_get), [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post), [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get)).
+
+<Callout type="info">
+Below Standard (on Free or Hobby), saved personal chains are **paused**: they are kept safely on your account, while all calculations use official fees until you return to Standard or Pro.
+</Callout>
+
+## Read the matrix and build chains
+
+Each market row has three purpose slots: **deposit** (buy cost), **sale** (sale proceeds), and **withdraw** (payout). A slot bound to chain `0` means zero fee, whereas an empty slot (`null`) means the fee is unknown (never free).
+
+A **calculation chain** is an ordered list of reusable steps rounded to 8 decimal places after each step:
+
+| Step type | What it does |
+| --- | --- |
+| **Fee operator** | Multiplies or divides by a ratio (`mul`, `div`), or adds or subtracts a fixed amount in a specific currency (`add`, `sub`). |
+| **Convert operator** | Converts between currencies using official USD reference rates (`auto`) or a fixed `rate`. |
+| **Convert operator group** | Evaluates multiple conversion paths for the same currency pair and picks the `min`, `max`, or `avg` output. |
+
+Click any cell in the dashboard to inspect the steps, fork an existing chain, save a new revision, apply it to a market purpose, or reset the slot to official fees.
+
+## Manage fees via the API
+
+All fee endpoints are free (`0` credits). Saving requires Standard or Pro (`403 subscription_required` otherwise), while resetting a binding with `DELETE` works on any plan:
+
+1. Read your workspace and current `sequence` numbers with [`GET /fee-workspace`](ref:api.operation:get_fee_workspace_fee_workspace_get).
+2. Search or fork a chain with [`GET /calculation-chains/search`](ref:api.operation:search_calculation_chains_calculation_chains_search_get) and [`POST /calculation-chains/{calculation_chain_id}/fork`](ref:api.operation:fork_calculation_chain_calculation_chains__calculation_chain_id__fork_post), or test a chain with [`POST /calculation-chains/preview`](ref:api.operation:preview_calculation_chains_preview_post).
+3. Bind a chain revision to a slot with [`PUT /website-calculation-chain-bindings/{website_code}/{purpose}`](ref:api.operation:put_website_calculation_chain_binding_website_calculation_chain_bindings__website_code___purpose__put), passing the slot's `personal_sequence` as `expected_sequence` (`409 conflict` if stale).
+4. Restore official fees with [`DELETE /website-calculation-chain-bindings/{website_code}/{purpose}`](ref:api.operation:delete_website_calculation_chain_binding_website_calculation_chain_bindings__website_code___purpose__delete).
+
+## Next steps
+
+- Customize quote selection order in [Price sources](ref:docs.page:customization.price-sources).
+- Pass `fee=personal` on price requests in [Prices and data API](ref:docs.page:api.prices-and-data).

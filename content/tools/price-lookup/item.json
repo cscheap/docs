@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "tools.price-lookup",
+  "slug": "tools/price-lookup",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "published",
+      "by": "gemini",
+      "at": "2026-12-10T12:30:00Z",
+      "note": "新建价格查询页，合并饰品名称、报价方向、三档费后金额、CSCP 估值、新鲜度与数据缺失排查"
+    }
+  ],
+  "data": {
+    "kind": "how-to"
+  }
+}

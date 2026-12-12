@@ -1,0 +1,41 @@
+---
+title: "价格来源"
+description: "了解市场代码与来源代码的区别，并在控制台或通过 API 自定义各市场的报价来源顺位与排除项。"
+sourceDigest: "9b81b5104459566a485c3d7ec4f7d3a1314db564e1b961fc279c54497874c60b"
+---
+
+每条报价都带有 `market_code`（所报价的交易市场）和 `provider_code`（提供该报价的上游数据来源）。**价格来源**页面展示各来源的实时统计，并支持按市场和方向自定义选用顺位。你可以在[控制台](https://cs.cheap/zh-CN/dashboard/price-sources)打开它。
+
+## 报价选用规则
+
+当多个来源报告同一个市场的同一方向（`ask` 在售或 `bid` 求购）时，系统按以下规则决定每条报价的 `source_status`：
+
+1. **合格判定**：来源未被排除，且 `fresh_at` 在该来源的有效期内（默认 24 小时）。
+2. **顺位选用**：排在第一位的合格来源标记为 `selected`（选用），其余合格来源标记为 `standby`（备选）。
+3. **过期与排除**：超出有效期的来源标记为 `stale`。被你手动排除的来源标记为 `excluded`，排在该组末尾且永不选用。
+
+如果选用的第一顺位来源显示已下架（`delisted_at` 非空），则代表该市场当前没有可用在售挂单，不会跳过它去选用排在后面的在售来源。
+
+## 自定义个人来源顺序
+
+| 操作 | 所需档位 |
+| --- | --- |
+| 查看官方来源顺位、最近更新时间（`last_fresh_at`）与有效件数（`fresh_count`） | 所有已登录账号 |
+| 拖拽调整来源顺位、排除来源并使个人顺序生效 | **Standard** 或 **Pro** |
+
+在控制台的价格来源页面中，对含有两个及以上来源的行点击**编辑**，左右拖动卡片即可调整顺位，点击卡片尾部的图标可排除或恢复该来源（每组至少保留一个未排除的来源）。
+
+在 Standard 或 Pro 档位下，你保存的个人顺序会自动应用于[价格查询](ref:docs.page:tools.price-lookup)实时模式、[挂刀比例](ref:docs.page:tools.balance-ratios)实时模式，以及携带 `source_order=personal` 参数的 API 请求。低于 Standard 时，个人顺序暂停并按官方顺序选用。
+
+## 通过 API 管理来源顺序
+
+价格来源接口均免费（`0` 点数）：
+
+- **[`GET /price-sources`](ref:api.operation:list_price_sources_price_sources_get)**：读取所有（市场，方向）分组、当前生效顺序以及每 5 分钟更新的统计数据（`last_fresh_at`、`fresh_count`）。
+- **[`PUT /price-sources/{market_code}/{side}`](ref:api.operation:put_price_source_order_price_sources__market_code___side__put)**：保存个人顺序（如 `{"order": ["BUFF", "STEAMDT"], "excluded": ["STEAMDT"]}`）。`order` 必须完整包含该组当前启用的全部来源代码（否则返回 `422`）。需要 Standard 或 Pro 档位。
+- **[`DELETE /price-sources/{market_code}/{side}`](ref:api.operation:delete_price_source_order_price_sources__market_code___side__delete)**：删除个人顺序并恢复官方顺序（所有档位均可调用）。
+
+## 下一步
+
+- 在[市场费率](ref:docs.page:customization.market-fees)中自定义购买、出售与提现的费率计算链。
+- 在[价格与数据接口](ref:docs.page:api.prices-and-data)中使用 `source_order=personal` 参数请求价格。

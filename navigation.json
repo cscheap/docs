@@ -10,55 +10,44 @@
       "icon": "circle-play",
       "pages": [
         "docs.page:get-started.introduction",
-        "docs.page:get-started.first-request",
-        "docs.page:get-started.read-price-data"
+        "docs.page:get-started.quickstart"
       ]
     },
     {
       "title": {
-        "en": "Common tasks",
-        "zh-CN": "常用操作",
-        "ru": "Основные задачи"
+        "en": "Page features",
+        "zh-CN": "页面工具",
+        "ru": "Функции страниц"
       },
-      "icon": "list-checks",
+      "icon": "compass",
       "pages": [
-        "docs.page:guides.query-prices",
-        "docs.page:guides.batch-prices",
-        "docs.page:guides.export-prices",
-        "docs.page:guides.polling-and-retries"
+        "docs.page:tools.price-lookup",
+        "docs.page:tools.indicators",
+        "docs.page:tools.balance-ratios"
+      ]
+    },
+    {
+      "title": {
+        "en": "Customization",
+        "zh-CN": "自定义设置",
+        "ru": "Персонализация"
+      },
+      "icon": "sliders-horizontal",
+      "pages": [
+        "docs.page:customization.market-fees",
+        "docs.page:customization.price-sources"
       ]
     },
     {
       "title": {
         "en": "Account and billing",
-        "zh-CN": "账号与费用",
+        "zh-CN": "账号与计费",
         "ru": "Аккаунт и оплата"
       },
       "icon": "wallet",
       "pages": [
-        "docs.page:dashboard.account",
-        "docs.page:dashboard.api-keys",
-        "docs.page:dashboard.billing",
-        "docs.page:billing.credits",
-        "docs.page:billing.request-costs",
-        "docs.page:billing.plans",
-        "docs.page:billing.balance-and-usage",
-        "docs.page:dashboard.settings"
-      ]
-    },
-    {
-      "title": {
-        "en": "Troubleshooting",
-        "zh-CN": "问题排查",
-        "ru": "Решение проблем"
-      },
-      "icon": "life-buoy",
-      "pages": [
-        "docs.page:support.authentication",
-        "docs.page:support.missing-or-stale-data",
-        "docs.page:support.billing",
-        "docs.page:support.service-status",
-        "docs.page:support.contact"
+        "docs.page:account.manage-account",
+        "docs.page:account.plans-and-billing"
       ]
     },
     {
@@ -70,43 +59,8 @@
       "icon": "code-xml",
       "pages": [
         "docs.page:api.overview",
-        "docs.page:api.authentication",
-        "docs.page:api.responses",
-        "docs.page:api.errors",
-        "docs.page:api.rate-limits",
-        "docs.page:api.versioning"
-      ]
-    },
-    {
-      "title": {
-        "en": "Advanced: fees",
-        "zh-CN": "进阶：自定义费率",
-        "ru": "Дополнительно: комиссии"
-      },
-      "icon": "badge-percent",
-      "pages": [
-        "docs.page:dashboard.market-fees",
-        "docs.page:guides.customize-fees"
-      ]
-    },
-    {
-      "title": {
-        "en": "Appendix: concepts",
-        "zh-CN": "附录：概念与原理",
-        "ru": "Приложение: понятия"
-      },
-      "icon": "book-open-text",
-      "pages": [
-        "docs.page:concepts.items",
-        "docs.page:concepts.markets-and-sources",
-        "docs.page:concepts.prices",
-        "docs.page:concepts.freshness",
-        "docs.page:concepts.valuation",
-        "docs.page:concepts.normalization",
-        "docs.page:concepts.currencies",
-        "docs.page:concepts.marketplace-fees",
-        "docs.page:concepts.cost-calculation",
-        "docs.page:concepts.glossary"
+        "docs.page:api.prices-and-data",
+        "docs.page:api.limits-and-errors"
       ]
     }
   ]

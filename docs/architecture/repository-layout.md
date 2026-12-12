@@ -9,13 +9,11 @@ docs/
 ├── CONTRIBUTING.md
 ├── site.json                     # 管线配置：source docs、语言、频道、参与者、docs.page 的 urlPattern
 ├── content/                      # docs.page 单元：<栏目>/<页>/{item.json, en.mdx, zh-CN.mdx, ru.mdx}
-│   ├── get-started/
-│   ├── guides/
-│   ├── api/                      # 手写的 API 约定页（认证、响应、错误等）；接口参考页不在本仓
-│   ├── billing/
-│   ├── dashboard/
-│   ├── support/
-│   └── concepts/
+│   ├── get-started/              # introduction、quickstart
+│   ├── tools/                    # price-lookup、indicators、balance-ratios
+│   ├── customization/            # market-fees、price-sources
+│   ├── account/                  # manage-account、plans-and-billing
+│   └── api/                      # overview、prices-and-data、limits-and-errors（接口参考页不在本仓）
 ├── navigation.json               # 分组标题（三语）+ 有序的 docs.page:<id> 列表
 ├── redirects.json                # 显式旧路径 → 新路径（301 / 308）
 ├── notes/                        # 管线不读取、不发布

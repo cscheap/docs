@@ -1,0 +1,53 @@
+---
+title: "Limits, billing, and errors"
+description: "Check per-endpoint rate limits and credit costs across plans, and handle HTTP error codes and retries."
+---
+
+Every metered API endpoint enforces a 60-second fixed-window rate limit per account and charges credits only when a request succeeds and is not included in your active plan.
+
+## Rate limits and credit costs by plan
+
+The **Pro** plan gets the full declared rate limit. **Free**, **Hobby**, and **Standard** accounts get a quarter of the Pro limit (`max(1, ceil(limit / 4))`).
+
+| Endpoint | Credit cost (when billed) | Included in plan | Rate limit (Pro) | Rate limit (Free / Hobby / Standard) |
+| --- | --- | --- | --- | --- |
+| [`GET /prices`](ref:api.operation:get_item_prices_prices_get) | 1 credit / request | **Standard**, **Pro** | 120 / 60s | 30 / 60s |
+| [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) | 1 credit / 100 items | **Standard**, **Pro** | 20 / 60s | 5 / 60s |
+| [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) | 10 credits / `200` (`304` is 0) | **Pro** | 2 / 60s | 1 / 60s |
+| [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) | 20 credits / request | **Pro** | 30 / 60s | 8 / 60s |
+| Account, fee, source, and public endpoints | 0 credits | All plans | Unlimited | Unlimited |
+
+You can query [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) at any time for the machine-readable cost, `included_from`, and `rate_limit_by_tier` of every operation.
+
+## When credits are charged
+
+- **Charged**: Any `200` response on a priced endpoint when your current plan is below `included_from` (including a `200` with an empty `markets` array, or unknown and duplicate names in a batch).
+- **Never charged**: Any `304 Not Modified` export response, or any failed request (`4xx` or `5xx`). Note that `304` and `402` responses still count toward the 60-second rate limit window.
+
+## Rate limit headers (`429`)
+
+When you exceed a rate limit, the API returns `429 rate_limited` with these headers:
+
+- `Retry-After` and `RateLimit-Reset`: Seconds to wait until the current 60-second window resets.
+- `RateLimit-Limit` and `RateLimit-Remaining`: Your plan's window cap and remaining calls.
+
+## Error codes and retry strategy
+
+Always branch on `error.code` rather than `error.message`:
+
+| Status | `error.code` | Meaning and action |
+| --- | --- | --- |
+| `400` | `validation_error`, `invalid_cursor` | A fee reference is missing (`details.missing`), or a batch `cursor` was altered. Fix the request. |
+| `401` | `auth_missing`, `auth_invalid` | Missing or invalid Bearer key. Check your active key in [Settings](ref:docs.page:account.manage-account). |
+| `402` | `credit_insufficient` | Not enough credits for this call. Top up credits or upgrade your plan. Do not retry immediately. |
+| `403` | `subscription_required`, `forbidden`, `user_identity_required` | Saving personal fees or sources requires Standard or Pro, or the endpoint is restricted to another role. |
+| `404` | `resource_not_found` | The item, market, or record does not exist. |
+| `409` | `conflict` | Stale `expected_sequence` or chain still bound. Re-read the resource and retry. |
+| `422` | `validation_error`, `unsupported_currency` | Invalid parameter or body field (`details.errors`), or unsupported currency code. |
+| `429` | `rate_limited` | Wait for `Retry-After` seconds before sending another request. |
+| `500` / `503` | `internal_error`, `dependency_unavailable` | Temporary service or snapshot issue. Retry with exponential backoff and jitter. |
+
+## Next steps
+
+- Review plans and credit packs in [Plans and billing](ref:docs.page:account.plans-and-billing).
+- Browse all endpoints in the [API overview](ref:docs.page:api.overview).

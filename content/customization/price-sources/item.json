@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "customization.price-sources",
+  "slug": "customization/price-sources",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "published",
+      "by": "gemini",
+      "at": "2026-12-10T12:30:00Z",
+      "note": "新建价格来源页，合并原 markets-and-sources 与个人来源顺序设置"
+    }
+  ],
+  "data": {
+    "kind": "how-to"
+  }
+}

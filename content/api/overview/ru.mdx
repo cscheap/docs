@@ -1,34 +1,52 @@
 ---
 title: "Обзор API"
-description: "Узнайте базовый адрес, формат ответов и операцию, которая подходит для вашей задачи."
-sourceDigest: "f9230d762e7402dfb4d00b20671ca7dd980c03d81dbf356d80baf51245f7363c"
+description: "Узнайте базовый адрес, правила авторизации по ключу, формат JSON-конверта, типы данных и основные операции API cs.cheap."
+sourceDigest: "5162f806a9c6eb4059a7bc20a390f1e7d60ee4f6c3441759d4639beaa2387907"
 ---
 
-API cs.cheap отдаёт цены предметов, комиссии площадок и данные аккаунта по HTTPS. На этой странице собраны правила, общие для всех операций, и ссылки на нужную операцию.
+API cs.cheap предоставляет цены скинов, курс баланса Steam, расчёты комиссий и данные аккаунта по HTTPS на базовом адресе `https://api.cs.cheap` (без префикса версии).
 
-## Базовый адрес и формат
+## Аутентификация
 
-- Базовый адрес: `https://api.cs.cheap`. У маршрутов нет префикса версии.
-- Запросы и ответы передаются в JSON в кодировке UTF-8.
-- Большинство успешных ответов содержат `data` и `meta`. [Экспорт](ref:api.operation:export_prices_prices_export_get) возвращает файл. См. [форматы ответов](ref:docs.page:api.responses).
+Для операций с ценами, аккаунтом и личными настройками передавайте API-ключ в заголовке `Authorization`:
 
-## Выберите операцию
+```bash
+curl 'https://api.cs.cheap/me' \
+  --header "Authorization: Bearer $CSCHEAP_API_KEY"
+```
 
-| Задача | Операция |
+Операции каталогов, статуса и метаданных (`GET /market-hash-names`, `GET /websites`, `GET /currencies`, `GET /status`, `GET /health`, `GET /config`, `GET /endpoints`) открыты и не требуют ключа.
+
+## Формат ответа и типы данных
+
+Все JSON-операции возвращают конверт с полем `data` или `error`, а также блок `meta`:
+
+```json
+{
+  "data": {},
+  "meta": {
+    "request_id": "req_example",
+    "billable": true,
+    "credit": { "cost": 1, "remaining": 998 }
+  }
+}
+```
+
+- **Идентификатор запроса**: `meta.request_id` совпадает с заголовком `X-Request-ID`. Сохраняйте его при обращении в поддержку.
+- **Десятичные строки**: суммы, курсы валют и коэффициенты передаются строками (например, `"13.95"`) для сохранения точности.
+- **Время и пустые значения**: все метки времени указаны в UTC в формате ISO 8601. Не заменяйте значения `null` на `0`.
+- **Файловые ответы**: [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) и [`GET /market-hash-names`](ref:api.operation:market_hash_names_market_hash_names_get) отдают сжатый gzip JSON-документ напрямую, а данные о списании кредитов передают в заголовках `X-Billable`, `X-Credit-Cost` и `X-Credit-Remaining`.
+
+## Основные операции
+
+| Категория | Операции |
 | --- | --- |
-| Получить один предмет | [`GET /prices`](ref:api.operation:get_item_prices_prices_get) |
-| Получить до 1000 имён или все предметы постранично | [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) |
-| Скачать снимок всей игры | [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) |
-| Прочитать свои кредиты и подписку | [`GET /me`](ref:api.operation:read_me_me_get) |
-| Прочитать каталог площадок и комиссий | [`GET /websites`](ref:api.operation:list_websites_websites_get) и его маршруты чтения |
-| Прочитать каталог валют | [`GET /currencies`](ref:api.operation:list_public_currencies_currencies_get) и его маршрут чтения |
-| Управлять рабочей областью комиссий, цепочками расчёта и операторами | [`GET /fee-workspace`](ref:api.operation:get_fee_workspace_fee_workspace_get) и маршруты комиссий. См. [настройку комиссий](ref:docs.page:guides.customize-fees). |
-| Прочитать метаданные и состояние | `GET /config`, `GET /endpoints`, `GET /health`, `GET /status` |
+| **Цены и курс баланса** | [`GET /prices`](ref:api.operation:get_item_prices_prices_get), [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post), [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get), [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) |
+| **Открытые каталоги** | [`GET /market-hash-names`](ref:api.operation:market_hash_names_market_hash_names_get), [`GET /websites`](ref:api.operation:list_websites_websites_get), [`GET /websites/{code}/fee-schedule`](ref:api.operation:get_website_fee_schedule_websites__code__fee_schedule_get), [`GET /currencies`](ref:api.operation:list_public_currencies_currencies_get) |
+| **Личные источники и комиссии** | [`GET /price-sources`](ref:api.operation:list_price_sources_price_sources_get), [`GET /fee-workspace`](ref:api.operation:get_fee_workspace_fee_workspace_get), [`GET /calculation-chains`](ref:api.operation:list_calculation_chains_calculation_chains_get), [`GET /me/currencies`](ref:api.operation:list_my_currencies_me_currencies_get) |
+| **Аккаунт и статус** | [`GET /me`](ref:api.operation:read_me_me_get), [`GET /status`](ref:api.operation:status_status_get), [`GET /health`](ref:api.operation:health_health_get), [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) |
 
-## Доступ
+## Дальнейшие шаги
 
-Операции с ценами, аккаунтом и комиссиями требуют API-ключ. Чтение каталогов, метаданных и состояния открыто. См. [аутентификацию](ref:docs.page:api.authentication).
-
-В этот справочник входят только операции, доступные анонимно или обычным пользователям. `GET /endpoints` может перечислять и операции для других ролей. Появление в этом списке не даёт права на вызов.
-
-Дальше прочитайте про [аутентификацию](ref:docs.page:api.authentication) или отправьте [первый запрос](ref:docs.page:get-started.first-request).
+- Изучите одиночные, пакетные и полные выгрузки цен в разделе [API цен и данных](ref:docs.page:api.prices-and-data).
+- Проверьте ограничения частоты, стоимость запросов и коды ошибок в разделе [Лимиты и ошибки](ref:docs.page:api.limits-and-errors).

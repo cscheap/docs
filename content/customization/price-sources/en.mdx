@@ -1,0 +1,40 @@
+---
+title: "Price sources"
+description: "Understand market and provider codes, and customize or exclude upstream price sources for each market and side."
+---
+
+Every quote carries a `market_code` (the trading venue) and a `provider_code` (the upstream data source). **Price sources** lets you view freshness stats for each source and customize the priority order per market and side in the [dashboard](https://cs.cheap/en/dashboard/price-sources) or via the API.
+
+## How cs.cheap selects a quote
+
+When multiple sources report the same market and side (`ask` or `bid`), cs.cheap evaluates them in priority order:
+
+1. A source is **eligible** if it is not excluded and its `fresh_at` timestamp is within its freshness window (default 24 hours).
+2. The first eligible source in the order gets `source_status="selected"`. Other eligible sources get `"standby"`.
+3. Stale sources get `"stale"`, and sources you excluded get `"excluded"` (placed at the end of the group and never selected).
+
+If the selected source reports that the item is delisted (`delisted_at` is set), that market has no active listing for the item.
+
+## Customize your source order
+
+| Action | Required plan |
+| --- | --- |
+| View official source order, `last_fresh_at`, and `fresh_count` | Any signed-in account |
+| Reorder sources, exclude sources, and apply personal order | **Standard** or **Pro** |
+
+In the dashboard, click **Edit** on any market and side row with two or more sources, drag cards left or right to change their priority, or click the exclude button on a card (at least one source must stay included).
+
+When your plan is Standard or Pro, your saved order applies automatically to live [Price lookup](ref:docs.page:tools.price-lookup) and live [Balance ratios](ref:docs.page:tools.balance-ratios), and to API requests that pass `source_order=personal`. Below Standard, your saved order is paused and official order applies.
+
+## Manage source order via the API
+
+The price source endpoints are free (`0` credits):
+
+- **[`GET /price-sources`](ref:api.operation:list_price_sources_price_sources_get)**: List all market and side groups, their active order, and 5-minute freshness statistics (`last_fresh_at`, `fresh_count`).
+- **[`PUT /price-sources/{market_code}/{side}`](ref:api.operation:put_price_source_order_price_sources__market_code___side__put)**: Save your order (`{"order": ["BUFF", "STEAMDT"], "excluded": ["STEAMDT"]}`). `order` must list every registered source of that group (`422` otherwise). Requires Standard or Pro.
+- **[`DELETE /price-sources/{market_code}/{side}`](ref:api.operation:delete_price_source_order_price_sources__market_code___side__delete)**: Delete your saved order and revert to official order (works on any plan).
+
+## Next steps
+
+- Customize fee calculations in [Market fees](ref:docs.page:customization.market-fees).
+- Use `source_order=personal` in [Prices and data API](ref:docs.page:api.prices-and-data).

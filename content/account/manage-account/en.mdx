@@ -1,0 +1,42 @@
+---
+title: "Manage account and settings"
+description: "Verify your email, manage sign-in methods and API keys, claim daily check-in rewards, and contact support."
+---
+
+Manage your profile, security, API key, preferences, and support tickets in the [dashboard](https://cs.cheap/en/dashboard/settings).
+
+## Sign in and verify your email
+
+You can sign in with Steam, GitHub, or an email and password. Billing, web tools, and API keys require a **verified real email address**:
+
+1. Open **Settings** and go to **Account security**.
+2. Add your email address if you signed up through Steam, then click **Verify** and open the link sent to your inbox.
+3. Under **Linked accounts**, link or unlink Steam and GitHub (at least one sign-in method must remain). Separate accounts are never merged automatically.
+
+## Manage your API key
+
+Each verified account has one active API key, provisioned automatically when you open **Overview** or **Settings**:
+
+- Reveal and copy the full key at any time from **Overview** or **Settings**.
+- Click **Regenerate** to replace a leaked key (5-minute cooldown). Regenerating revokes the old key immediately and syncs to the API within a minute, without resetting your credits or rate limits.
+
+<Callout type="warning">
+Keep your API key on your backend server. Never commit it to public repositories, client-side code, or public support channels.
+</Callout>
+
+## Preferences, notifications, and daily check-in
+
+- **Base currency and language**: Set your default currency for converted amounts (`USD`, `CNY`, `RUB`, and others) and interface language (`en`, `zh-CN`, `ru`). Wallet balance is always in USD.
+- **Notification channels**: Bind your Telegram account in **Settings** to receive account notifications.
+- **Daily check-in**: Unlocked permanently once your cumulative spend is greater than 0 (any completed order or spend-counted redemption code). Claim 1 to 10 base credits per UTC day on **Overview**, plus +5 bonus credits on day 3 and +10 on day 7 of a 7-day streak.
+
+## Service status and support tickets
+
+- Check live service health and data-source freshness on the [Status page](https://cs.cheap/en/status) or via [`GET /status`](ref:api.operation:status_status_get).
+- For public questions, join [Telegram](https://t.me/cscheap) or [Discord](https://discord.gg/xkVDrZfssx).
+- For billing or account issues, open **Tickets** in the dashboard (up to 5 active tickets, auto-closed after 7 days awaiting your reply, reopenable within 30 days). Include the `X-Request-ID` (`meta.request_id`) and UTC timestamp when reporting an API issue.
+
+## Next steps
+
+- Review plans, page quotas, and credits in [Plans and billing](ref:docs.page:account.plans-and-billing).
+- Learn how to send your key in [API overview](ref:docs.page:api.overview).

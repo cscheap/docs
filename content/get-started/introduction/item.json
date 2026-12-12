@@ -16,6 +16,12 @@
       "by": "claude",
       "at": "2026-11-30T05:00:00Z",
       "note": "从文档仓内容契约 v3 迁入管线内容契约 v1（cscheap-cloudflare-pipeline v0.2.0）"
+    },
+    {
+      "stage": "published",
+      "by": "gemini",
+      "at": "2026-12-10T12:30:00Z",
+      "note": "按 ADR 0009 重写为 SaaS 工具优先的产品总览"
     }
   ],
   "data": {

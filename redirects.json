@@ -18,6 +18,654 @@
       "to": "/ru/docs",
       "status": 308,
       "locale": "ru"
+    },
+    {
+      "from": "/en/docs/get-started/first-request",
+      "to": "/en/docs/get-started/quickstart",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/get-started/first-request",
+      "to": "/zh-CN/docs/get-started/quickstart",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/get-started/first-request",
+      "to": "/ru/docs/get-started/quickstart",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/get-started/read-price-data",
+      "to": "/en/docs/get-started/quickstart",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/get-started/read-price-data",
+      "to": "/zh-CN/docs/get-started/quickstart",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/get-started/read-price-data",
+      "to": "/ru/docs/get-started/quickstart",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/guides/query-prices",
+      "to": "/en/docs/api/prices-and-data",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/guides/query-prices",
+      "to": "/zh-CN/docs/api/prices-and-data",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/guides/query-prices",
+      "to": "/ru/docs/api/prices-and-data",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/guides/batch-prices",
+      "to": "/en/docs/api/prices-and-data",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/guides/batch-prices",
+      "to": "/zh-CN/docs/api/prices-and-data",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/guides/batch-prices",
+      "to": "/ru/docs/api/prices-and-data",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/guides/export-prices",
+      "to": "/en/docs/api/prices-and-data",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/guides/export-prices",
+      "to": "/zh-CN/docs/api/prices-and-data",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/guides/export-prices",
+      "to": "/ru/docs/api/prices-and-data",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/guides/polling-and-retries",
+      "to": "/en/docs/api/prices-and-data",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/guides/polling-and-retries",
+      "to": "/zh-CN/docs/api/prices-and-data",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/guides/polling-and-retries",
+      "to": "/ru/docs/api/prices-and-data",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/guides/customize-fees",
+      "to": "/en/docs/customization/market-fees",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/guides/customize-fees",
+      "to": "/zh-CN/docs/customization/market-fees",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/guides/customize-fees",
+      "to": "/ru/docs/customization/market-fees",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/dashboard/market-fees",
+      "to": "/en/docs/customization/market-fees",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/dashboard/market-fees",
+      "to": "/zh-CN/docs/customization/market-fees",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/dashboard/market-fees",
+      "to": "/ru/docs/customization/market-fees",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/concepts/marketplace-fees",
+      "to": "/en/docs/customization/market-fees",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/concepts/marketplace-fees",
+      "to": "/zh-CN/docs/customization/market-fees",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/concepts/marketplace-fees",
+      "to": "/ru/docs/customization/market-fees",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/concepts/currencies",
+      "to": "/en/docs/customization/market-fees",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/concepts/currencies",
+      "to": "/zh-CN/docs/customization/market-fees",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/concepts/currencies",
+      "to": "/ru/docs/customization/market-fees",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/concepts/markets-and-sources",
+      "to": "/en/docs/customization/price-sources",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/concepts/markets-and-sources",
+      "to": "/zh-CN/docs/customization/price-sources",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/concepts/markets-and-sources",
+      "to": "/ru/docs/customization/price-sources",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/concepts/items",
+      "to": "/en/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/concepts/items",
+      "to": "/zh-CN/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/concepts/items",
+      "to": "/ru/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/concepts/prices",
+      "to": "/en/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/concepts/prices",
+      "to": "/zh-CN/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/concepts/prices",
+      "to": "/ru/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/concepts/freshness",
+      "to": "/en/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/concepts/freshness",
+      "to": "/zh-CN/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/concepts/freshness",
+      "to": "/ru/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/concepts/valuation",
+      "to": "/en/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/concepts/valuation",
+      "to": "/zh-CN/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/concepts/valuation",
+      "to": "/ru/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/concepts/normalization",
+      "to": "/en/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/concepts/normalization",
+      "to": "/zh-CN/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/concepts/normalization",
+      "to": "/ru/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/concepts/cost-calculation",
+      "to": "/en/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/concepts/cost-calculation",
+      "to": "/zh-CN/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/concepts/cost-calculation",
+      "to": "/ru/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/concepts/glossary",
+      "to": "/en/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/concepts/glossary",
+      "to": "/zh-CN/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/concepts/glossary",
+      "to": "/ru/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/support/missing-or-stale-data",
+      "to": "/en/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/support/missing-or-stale-data",
+      "to": "/zh-CN/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/support/missing-or-stale-data",
+      "to": "/ru/docs/tools/price-lookup",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/dashboard/account",
+      "to": "/en/docs/account/manage-account",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/dashboard/account",
+      "to": "/zh-CN/docs/account/manage-account",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/dashboard/account",
+      "to": "/ru/docs/account/manage-account",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/dashboard/api-keys",
+      "to": "/en/docs/account/manage-account",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/dashboard/api-keys",
+      "to": "/zh-CN/docs/account/manage-account",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/dashboard/api-keys",
+      "to": "/ru/docs/account/manage-account",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/dashboard/settings",
+      "to": "/en/docs/account/manage-account",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/dashboard/settings",
+      "to": "/zh-CN/docs/account/manage-account",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/dashboard/settings",
+      "to": "/ru/docs/account/manage-account",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/support/authentication",
+      "to": "/en/docs/account/manage-account",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/support/authentication",
+      "to": "/zh-CN/docs/account/manage-account",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/support/authentication",
+      "to": "/ru/docs/account/manage-account",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/support/contact",
+      "to": "/en/docs/account/manage-account",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/support/contact",
+      "to": "/zh-CN/docs/account/manage-account",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/support/contact",
+      "to": "/ru/docs/account/manage-account",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/support/service-status",
+      "to": "/en/docs/account/manage-account",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/support/service-status",
+      "to": "/zh-CN/docs/account/manage-account",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/support/service-status",
+      "to": "/ru/docs/account/manage-account",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/dashboard/billing",
+      "to": "/en/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/dashboard/billing",
+      "to": "/zh-CN/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/dashboard/billing",
+      "to": "/ru/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/billing/credits",
+      "to": "/en/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/billing/credits",
+      "to": "/zh-CN/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/billing/credits",
+      "to": "/ru/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/billing/plans",
+      "to": "/en/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/billing/plans",
+      "to": "/zh-CN/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/billing/plans",
+      "to": "/ru/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/billing/balance-and-usage",
+      "to": "/en/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/billing/balance-and-usage",
+      "to": "/zh-CN/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/billing/balance-and-usage",
+      "to": "/ru/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/support/billing",
+      "to": "/en/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/support/billing",
+      "to": "/zh-CN/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/support/billing",
+      "to": "/ru/docs/account/plans-and-billing",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/api/authentication",
+      "to": "/en/docs/api/overview",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/api/authentication",
+      "to": "/zh-CN/docs/api/overview",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/api/authentication",
+      "to": "/ru/docs/api/overview",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/api/responses",
+      "to": "/en/docs/api/overview",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/api/responses",
+      "to": "/zh-CN/docs/api/overview",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/api/responses",
+      "to": "/ru/docs/api/overview",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/api/versioning",
+      "to": "/en/docs/api/overview",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/api/versioning",
+      "to": "/zh-CN/docs/api/overview",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/api/versioning",
+      "to": "/ru/docs/api/overview",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/api/errors",
+      "to": "/en/docs/api/limits-and-errors",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/api/errors",
+      "to": "/zh-CN/docs/api/limits-and-errors",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/api/errors",
+      "to": "/ru/docs/api/limits-and-errors",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/api/rate-limits",
+      "to": "/en/docs/api/limits-and-errors",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/api/rate-limits",
+      "to": "/zh-CN/docs/api/limits-and-errors",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/api/rate-limits",
+      "to": "/ru/docs/api/limits-and-errors",
+      "status": 308,
+      "locale": "ru"
+    },
+    {
+      "from": "/en/docs/billing/request-costs",
+      "to": "/en/docs/api/limits-and-errors",
+      "status": 308,
+      "locale": "en"
+    },
+    {
+      "from": "/zh-CN/docs/billing/request-costs",
+      "to": "/zh-CN/docs/api/limits-and-errors",
+      "status": 308,
+      "locale": "zh-CN"
+    },
+    {
+      "from": "/ru/docs/billing/request-costs",
+      "to": "/ru/docs/api/limits-and-errors",
+      "status": 308,
+      "locale": "ru"
     }
   ]
 }

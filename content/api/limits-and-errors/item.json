@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "api.limits-and-errors",
+  "slug": "api/limits-and-errors",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "published",
+      "by": "gemini",
+      "at": "2026-12-10T12:30:00Z",
+      "note": "新建限速、计费与错误页，合并原 rate-limits、errors 与 billing/request-costs"
+    }
+  ],
+  "data": {
+    "kind": "reference"
+  }
+}

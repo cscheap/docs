@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "tools.balance-ratios",
+  "slug": "tools/balance-ratios",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "published",
+      "by": "gemini",
+      "at": "2026-12-10T12:30:00Z",
+      "note": "新建挂刀比例页面文档"
+    }
+  ],
+  "data": {
+    "kind": "how-to"
+  }
+}

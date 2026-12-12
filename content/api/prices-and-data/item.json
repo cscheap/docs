@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "api.prices-and-data",
+  "slug": "api/prices-and-data",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "published",
+      "by": "gemini",
+      "at": "2026-12-10T12:30:00Z",
+      "note": "新建价格与数据接口页，合并原 query-prices、batch-prices、export-prices、polling-and-retries 与挂刀比例接口"
+    }
+  ],
+  "data": {
+    "kind": "how-to"
+  }
+}

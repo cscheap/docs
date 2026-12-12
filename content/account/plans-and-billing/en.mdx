@@ -1,0 +1,46 @@
+---
+title: "Plans and billing"
+description: "Compare Free, Hobby, Standard, and Pro plans, understand page quotas and API credits, and manage upgrades or redemption codes."
+---
+
+cs.cheap offers four plans (**Free**, **Hobby**, **Standard**, and **Pro**) and standalone credit packs. Manage your subscription, credits, and wallet on the [Billing page](https://cs.cheap/en/dashboard/billing) or check current prices on the [Pricing page](https://cs.cheap/en/pricing).
+
+## Plans and entitlements
+
+Paid plans are prepaid for fixed durations: **monthly** (31 days), **quarterly** (93 days), or **yearly** (366 days). Subscriptions never auto-renew.
+
+| Feature | Free | Hobby | Standard | Pro |
+| --- | --- | --- | --- | --- |
+| **Price** (monthly / quarterly / yearly) | $0 | $5 / $14 / $50 | $10 / $28 / $100 | $30 / $84 / $300 |
+| **Included credits** (monthly / quarterly / yearly) | 0 | 500 / 1,500 / 6,000 | 1,000 / 3,000 / 12,000 | 3,000 / 9,000 / 36,000 |
+| **Live Price lookup quota** | 100 / UTC day | 50,000 / 31 days | 100,000 / 31 days | 500,000 / 31 days |
+| **Live Balance ratios quota** | 50 / UTC day | 25,000 / 31 days | 50,000 / 31 days | 250,000 / 31 days |
+| **Live Indicators** | Delayed only | Unlimited | Unlimited | Unlimited |
+| **Save and apply personal fees & sources** | Read-only | Read-only (paused) | Included | Included |
+| **Included API data endpoints** | None (uses credits) | None (uses credits) | Single & batch prices | All user endpoints |
+| **API rate limit** | 1/4 of Pro | 1/4 of Pro | 1/4 of Pro | Full declared limit |
+
+For paid subscribers, page feature quotas reset every 31 days from the active subscription window's start time.
+
+## Credits and wallet
+
+- **Credits** pay for API requests that are not included in your current plan. Credits granted by plans, credit packs ($3 per 1,000 credits), redemption codes, or daily check-in never expire.
+- **Wallet** holds USD funds for purchasing plans and credit packs on cs.cheap. Topping up the wallet alone does not grant credits until you complete a product order.
+- **Payment methods**: When your wallet balance is lower than the order price, you can pay the difference via bank card, Alipay (processed by Creem, taxes added at checkout), or crypto (USDT, USDC, and others via NOWPayments). Any overpayment stays in your wallet.
+
+## Renewals, upgrades, and redemption codes
+
+An account holds one active plan level at a time:
+
+- **Renew**: You can buy another cycle of your current plan at any time. The new window queues immediately after your current coverage ends.
+- **Upgrade**: To move to a higher plan mid-cycle, click **Upgrade** on the Billing page. It upgrades your remaining coverage in place, charges the prorated price difference, and grants the prorated credit difference. Mid-cycle downgrades and refunds are not supported.
+- **Redemption codes**: Enter a code on the Billing page. If a plan code has a different level than your active subscription, you can preview and confirm a value-based conversion (a lower-plan code extends your current plan's end date, while a higher-plan code converts your remaining time into the higher plan).
+
+## Check balance via the API
+
+Call [`GET /me`](ref:api.operation:read_me_me_get) (`0` credits) to inspect your current `tier`, active `subscription` window, and `credit` summary (`total`, `used`, `remaining`). Account changes sync to the API within about a minute.
+
+## Next steps
+
+- See per-endpoint credit costs and rate limits in [Limits and errors](ref:docs.page:api.limits-and-errors).
+- Manage your email and API key in [Manage account and settings](ref:docs.page:account.manage-account).

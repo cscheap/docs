@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "customization.market-fees",
+  "slug": "customization/market-fees",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "published",
+      "by": "gemini",
+      "at": "2026-12-10T12:30:00Z",
+      "note": "新建市场费率页，合并控制台费率工作台、API 自定义费率、市场费率规则与货币概念"
+    }
+  ],
+  "data": {
+    "kind": "how-to"
+  }
+}

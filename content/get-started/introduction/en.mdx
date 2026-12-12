@@ -1,30 +1,31 @@
 ---
-title: "Start using cs.cheap"
-description: "Learn what cs.cheap provides and which page to read for your first price request and the tasks that follow."
+title: "Welcome to cs.cheap"
+description: "Explore price comparison and market data tools for Steam skin traders, plus customization and API access."
 ---
 
-cs.cheap lets your application read item prices from multiple marketplaces through one API. Start by querying one CS2 item. Move to batch requests or an export as your collection grows.
+cs.cheap provides price comparison and market data tools for Steam skin traders. You can compare live and delayed quotes, track market indicators, calculate Steam balance ratios in the browser, or connect through the HTTP API.
 
-## Get your first price
+## Page features
 
-1. Follow [Your first request](ref:docs.page:get-started.first-request). You sign in, copy your API key, and run one command. The same page shows how to recognize a successful response and fix common errors.
-2. Follow [Read your price result](ref:docs.page:get-started.read-price-data) to identify the market, amount, currency, and update time.
+Open any tool in the [playground](https://cs.cheap/en/playground) for free delayed data, or sign in to the [dashboard](https://cs.cheap/en/dashboard) to use your live usage quota.
 
-You need a terminal with curl, and credits or an active subscription. You can leave the detailed concepts until you need them.
+| Tool | What it does | Guide |
+| --- | --- | --- |
+| **Price lookup** | Compare sell listings, buy orders, fee-adjusted amounts, and CSCP valuations for one item across markets. | [Price lookup](ref:docs.page:tools.price-lookup) |
+| **Indicators** | Track CS2 market indices, trading activity, exchange rates, and daily AI market analysis. | [Indicators](ref:docs.page:tools.indicators) |
+| **Balance ratios** | Find items with a low buy-to-Steam-balance ratio and filter by daily volume or price. | [Balance ratios](ref:docs.page:tools.balance-ratios) |
 
-## Choose your next task
+## Customization
 
-| Goal | Read |
-| --- | --- |
-| Query one item or filter markets | [Query one item](ref:docs.page:guides.query-prices) |
-| Track a list of items | [Batch price queries](ref:docs.page:guides.batch-prices) |
-| Download prices for a whole game | [Export prices](ref:docs.page:guides.export-prices) |
-| Refresh data regularly | [Polling and retries](ref:docs.page:guides.polling-and-retries) |
-| Understand what a request costs | [Request costs](ref:docs.page:billing.request-costs) |
-| Fix missing or old prices | [Missing or stale data](ref:docs.page:support.missing-or-stale-data) |
+On the Standard and Pro plans, you can tailor how cs.cheap calculates costs and selects quotes for your account:
 
-## Look up details when you need them
+- **[Market fees](ref:docs.page:customization.market-fees)**: View 100 USD fee simulations across markets, or build custom calculation chains for deposit, sale, and withdrawal.
+- **[Price sources](ref:docs.page:customization.price-sources)**: Reorder or exclude upstream sources per market and side.
 
-The [API reference](ref:docs.page:api.overview) covers request parameters and response fields. The appendix explains [currencies](ref:docs.page:concepts.currencies), [freshness](ref:docs.page:concepts.freshness), [marketplace fees](ref:docs.page:concepts.marketplace-fees), and the [CSCP estimate](ref:docs.page:concepts.valuation).
+## API access
 
-Prices describe observed market data. Check their age and availability before you use them to make a purchase decision.
+An API is also available at `https://api.cs.cheap`. Use your API key to fetch single item quotes, batch prices, full game snapshots, and balance ratios.
+
+- Follow the [Quickstart](ref:docs.page:get-started.quickstart) to try the web tools and make your first API call.
+- Check [Plans and billing](ref:docs.page:account.plans-and-billing) for Free, Hobby, Standard, and Pro plan limits.
+- Read the [API overview](ref:docs.page:api.overview) for authentication, response envelopes, and endpoint links.

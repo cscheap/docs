@@ -1,0 +1,65 @@
+---
+title: "Quickstart"
+description: "Try the web tools in your browser, set up your account, and run your first API price request."
+---
+
+Get started with cs.cheap in three steps: try the web tools without signing in, verify your account for live data, or call the API from your terminal.
+
+## 1. Try the web tools
+
+1. Open [Playground](https://cs.cheap/en/playground) to check item prices, market indicators, or Steam balance ratios with free delayed data.
+2. [Sign in](https://cs.cheap/en/sign-in) and verify a real email address in **Settings** to unlock the full dashboard.
+3. Free accounts get daily live `Trial` quota (100 [Price lookup](ref:docs.page:tools.price-lookup) and 50 [Balance ratios](ref:docs.page:tools.balance-ratios) queries per UTC day). You can switch between `Trial` and `Free` in the top bar.
+
+## 2. Copy your API key
+
+Open **Overview** or **Settings** in the dashboard, reveal your **API key**, and copy it.
+
+<Callout type="info">
+Single and batch price endpoints are included on Standard and Pro. Free and Hobby accounts use credits (1 credit for one item). See [Plans and billing](ref:docs.page:account.plans-and-billing).
+</Callout>
+
+## 3. Send your first API request
+
+Replace `replace-with-your-key` with your key and run:
+
+```bash
+export CSCHEAP_API_KEY='replace-with-your-key'
+curl --get 'https://api.cs.cheap/prices' \
+  --header "Authorization: Bearer $CSCHEAP_API_KEY" \
+  --data-urlencode 'app_id=730' \
+  --data-urlencode 'market_hash_name=AK-47 | Redline (Field-Tested)' \
+  --data-urlencode 'side=ask'
+```
+
+A `200` response returns `data.markets` and `meta.request_id`:
+
+```json
+{
+  "data": {
+    "app_id": "730", "currency": "USD",
+    "markets": [{
+      "market_code": "BUFF", "provider_code": "BUFF", "side": "ask",
+      "source_status": "selected", "market_price_amount": "100", "market_currency_code": "CNY",
+      "buy_amount": "13.95", "sale_amount": "13.53", "payout_amount": "13.39",
+      "quantity": 5, "fresh_at": "2026-12-10T08:00:00Z", "delisted_at": null
+    }]
+  },
+  "meta": { "request_id": "req_example" }
+}
+```
+
+## Read the quote fields
+
+| Field | Meaning |
+| --- | --- |
+| `source_status` | `selected` marks the top-ranked usable quote for that market and side. |
+| `market_price_amount` | Listed price in the market's own currency (`market_currency_code`). |
+| `buy_amount` / `sale_amount` / `payout_amount` | Net buy cost, sale proceeds, and withdrawal payout in `currency` after fees. |
+| `fresh_at` | Last confirmation timestamp (UTC). Check this before trusting a quote. |
+| `delisted_at` | Non-null when delisted (`quantity` is `0`, last price kept). |
+
+## Next steps
+
+- Learn how quotes, valuations, and fees work in [Price lookup](ref:docs.page:tools.price-lookup).
+- Explore batch queries and full snapshots in [Prices and data API](ref:docs.page:api.prices-and-data).

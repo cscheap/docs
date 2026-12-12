@@ -1,0 +1,56 @@
+---
+title: "Prices and data API"
+description: "Choose between single item queries, batch requests, full snapshot exports, and balance ratios, and configure personal fees or polling."
+---
+
+Choose the data endpoint that matches your workload size, and pass optional parameters to apply your personal settings or cache unchanged snapshots.
+
+## Choose the right endpoint
+
+| Workload | Endpoint | Cost (when not included in plan) | Included from |
+| --- | --- | --- | --- |
+| **1 item** | [`GET /prices`](ref:api.operation:get_item_prices_prices_get) | 1 credit / request | **Standard** |
+| **1 to 1,000 items** (or cursor pagination) | [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) | 1 credit per 100-item block | **Standard** |
+| **Full game snapshot** (rebuilt every 5 min) | [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) | 10 credits / `200` (`304` is free) | **Pro** |
+| **Steam balance ratios** (paged list) | [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) | 20 credits / request | **Pro** |
+
+## 1. Single item and personal settings (`GET /prices`)
+
+Filter by `markets`, `side` (`ask`, `bid`, `mid`, or `all`), and target `currency`. On Standard and Pro, pass `fee=personal` and `source_order=personal` to apply your saved [Market fees](ref:docs.page:customization.market-fees) and [Price sources](ref:docs.page:customization.price-sources):
+
+```bash
+curl --get 'https://api.cs.cheap/prices' --header "Authorization: Bearer $CSCHEAP_API_KEY" \
+  --data-urlencode 'app_id=730' --data-urlencode 'market_hash_name=AK-47 | Redline (Field-Tested)' \
+  --data-urlencode 'markets=BUFF,UUYP' --data-urlencode 'side=ask' --data-urlencode 'fee=personal' --data-urlencode 'source_order=personal'
+```
+
+## 2. Batch lookup and cursor pagination (`POST /prices/batch`)
+
+Pass 1 to 1,000 names in `market_hash_names` (deduplicate first, as duplicates count toward the block size). Unknown names return an empty `markets` array:
+
+```bash
+curl 'https://api.cs.cheap/prices/batch' --header "Authorization: Bearer $CSCHEAP_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{"app_id":"730","market_hash_names":["AK-47 | Redline (Field-Tested)"],"side":"ask","fee":"personal"}'
+```
+
+To iterate through every priced item in a game, omit `market_hash_names`, set `limit` (100 to 1,000), and pass `meta.page.next_cursor` back as `cursor` until `next_cursor` is `null`.
+
+## 3. Full snapshot export (`GET /prices/export`)
+
+Downloading the prebuilt gzip snapshot is cheaper than paging through batch requests. Send the saved `ETag` in `If-None-Match` so unchanged snapshots return `304` (`0` credits):
+
+```bash
+curl --compressed --get 'https://api.cs.cheap/prices/export' --header "Authorization: Bearer $CSCHEAP_API_KEY" \
+  --header 'If-None-Match: "previous-etag"' --data-urlencode 'app_id=730' --data-urlencode 'side=all' --output prices.json
+```
+
+## 4. Balance ratios and polling guidance
+
+Call [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) with `markets=BUFF,UUYP,C5GAME` (plus optional `min_sold_24h`, `sort`, `page`, `fee=personal`, and `source_order=personal`) to read the ranked balance-ratio snapshot.
+
+For recurring jobs, check `recommended_interval_seconds` on [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) (`60` seconds for single and batch reads, `300` seconds for exports and balance ratios) and cache results on your server.
+
+## Next steps
+
+- Review rate limits, credit rules, and retryable status codes in [Limits and errors](ref:docs.page:api.limits-and-errors).

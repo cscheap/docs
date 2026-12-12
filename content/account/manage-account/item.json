@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "account.manage-account",
+  "slug": "account/manage-account",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "published",
+      "by": "gemini",
+      "at": "2026-12-10T12:30:00Z",
+      "note": "新建账号与设置页，合并原 account、api-keys、settings、support/authentication、contact 与 service-status"
+    }
+  ],
+  "data": {
+    "kind": "how-to"
+  }
+}

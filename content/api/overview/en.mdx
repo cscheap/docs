@@ -1,33 +1,51 @@
 ---
 title: "API overview"
-description: "Find the base URL, the response format, and the operation that fits your task."
+description: "Learn the base URL, Bearer authentication, JSON response envelope, data conventions, and core endpoints of the cs.cheap API."
 ---
 
-The cs.cheap API serves item prices, market fees, and account data over HTTPS. This page lists the conventions that apply to every operation and points you to the right one.
+The cs.cheap API serves skin prices, balance ratios, fee calculations, and account data over HTTPS at `https://api.cs.cheap` (no version prefix).
 
-## Base URL and format
+## Authentication
 
-- The base URL is `https://api.cs.cheap`. Routes have no version prefix.
-- Requests and responses are UTF-8 JSON.
-- Most successful responses carry `data` and `meta`. [Export](ref:api.operation:export_prices_prices_export_get) returns a file instead. See [response formats](ref:docs.page:api.responses).
+Price, account, and personal customization endpoints require your API key in the `Authorization` header:
 
-## Choose an operation
+```bash
+curl 'https://api.cs.cheap/me' \
+  --header "Authorization: Bearer $CSCHEAP_API_KEY"
+```
 
-| Task | Operation |
+Catalogue, status, and metadata endpoints (`GET /market-hash-names`, `GET /websites`, `GET /currencies`, `GET /status`, `GET /health`, `GET /config`, `GET /endpoints`) are public and need no key.
+
+## Response envelope and data conventions
+
+Every JSON endpoint returns an envelope with either `data` or `error` (never both), plus `meta`:
+
+```json
+{
+  "data": {},
+  "meta": {
+    "request_id": "req_example",
+    "billable": true,
+    "credit": { "cost": 1, "remaining": 998 }
+  }
+}
+```
+
+- **Request ID**: `meta.request_id` matches the `X-Request-ID` header. Keep it when contacting support.
+- **Decimal strings**: Prices, exchange rates, and ratios are returned as decimal strings (such as `"13.95"`) to preserve precision. Never parse them as binary floats for financial calculations.
+- **Timestamps and nulls**: All timestamps use UTC ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`). Never convert `null` amounts or quantities to `0`.
+- **Exception**: [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) and [`GET /market-hash-names`](ref:api.operation:market_hash_names_market_hash_names_get) return a gzip-compressed JSON document directly and report billing metadata in response headers (`X-Billable`, `X-Credit-Cost`, `X-Credit-Remaining`).
+
+## Core endpoints
+
+| Category | Endpoints |
 | --- | --- |
-| Get one item | [`GET /prices`](ref:api.operation:get_item_prices_prices_get) |
-| Get up to 1000 names, or every item page by page | [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) |
-| Download a snapshot of a whole app | [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) |
-| Read your credits and subscription | [`GET /me`](ref:api.operation:read_me_me_get) |
-| Read the market and fee catalogue | [`GET /websites`](ref:api.operation:list_websites_websites_get) and its read routes |
-| Read the currency catalogue | [`GET /currencies`](ref:api.operation:list_public_currencies_currencies_get) and its read route |
-| Manage your fee workspace, calculation chains, and operators | [`GET /fee-workspace`](ref:api.operation:get_fee_workspace_fee_workspace_get) and the fee routes. See [customize fees](ref:docs.page:guides.customize-fees). |
-| Read metadata and health | `GET /config`, `GET /endpoints`, `GET /health`, `GET /status` |
+| **Prices & ratios** | [`GET /prices`](ref:api.operation:get_item_prices_prices_get), [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post), [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get), [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) |
+| **Catalogues (public)** | [`GET /market-hash-names`](ref:api.operation:market_hash_names_market_hash_names_get), [`GET /websites`](ref:api.operation:list_websites_websites_get), [`GET /websites/{code}/fee-schedule`](ref:api.operation:get_website_fee_schedule_websites__code__fee_schedule_get), [`GET /currencies`](ref:api.operation:list_public_currencies_currencies_get) |
+| **Personal sources & fees** | [`GET /price-sources`](ref:api.operation:list_price_sources_price_sources_get), [`GET /fee-workspace`](ref:api.operation:get_fee_workspace_fee_workspace_get), [`GET /calculation-chains`](ref:api.operation:list_calculation_chains_calculation_chains_get), [`GET /me/currencies`](ref:api.operation:list_my_currencies_me_currencies_get) |
+| **Account & service** | [`GET /me`](ref:api.operation:read_me_me_get), [`GET /status`](ref:api.operation:status_status_get), [`GET /health`](ref:api.operation:health_health_get), [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) |
 
-## Access
+## Next steps
 
-Price, account, and fee operations require an API key. Catalogue, metadata, and status reads are public. See [authentication](ref:docs.page:api.authentication).
-
-This reference includes only operations that you can call anonymously or as an ordinary user. `GET /endpoints` can also list operations intended for other roles. Appearing in that list does not grant permission.
-
-Next, read [authentication](ref:docs.page:api.authentication) or send [your first request](ref:docs.page:get-started.first-request).
+- Query single, batch, or exported prices in [Prices and data API](ref:docs.page:api.prices-and-data).
+- Check rate limits, credit costs, and error codes in [Limits and errors](ref:docs.page:api.limits-and-errors).

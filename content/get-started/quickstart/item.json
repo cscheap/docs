@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "get-started.quickstart",
+  "slug": "get-started/quickstart",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "published",
+      "by": "gemini",
+      "at": "2026-12-10T12:30:00Z",
+      "note": "新建快速开始页，合并原 first-request 与 read-price-data 并前置网页工具体验"
+    }
+  ],
+  "data": {
+    "kind": "tutorial"
+  }
+}

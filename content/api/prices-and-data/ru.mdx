@@ -1,0 +1,57 @@
+---
+title: "API цен и данных"
+description: "Выбирайте между одиночным запросом, пакетным чтением, экспортом снимка и курсом баланса Steam с учётом личных настроек."
+sourceDigest: "cfe3a6841243a3ab7e5fc3cca17c992bd074c1eb673b34ae2edaf7d88d4b18eb"
+---
+
+Выберите операцию под объём ваших данных и используйте дополнительные параметры для применения личных настроек или кэширования неизменившихся снимков.
+
+## Выбор операции и стоимость
+
+| Задача | Операция | Стоимость (если не включено в тариф) | Включено с тарифа |
+| --- | --- | --- | --- |
+| **1 предмет** | [`GET /prices`](ref:api.operation:get_item_prices_prices_get) | 1 кредит за запрос | **Standard** |
+| **От 1 до 1 000 предметов** (или курсор) | [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) | 1 кредит за каждые начатые 100 имён | **Standard** |
+| **Полный снимок игры** (каждые 5 мин) | [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) | 10 кредитов за ответ `200` (`304` бесплатно) | **Pro** |
+| **Курс баланса Steam** (постранично) | [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) | 20 кредитов за запрос | **Pro** |
+
+## 1. Одиночный запрос и личные настройки (`GET /prices`)
+
+Фильтруйте котировки по `markets`, `side` (`ask`, `bid`, `mid` или `all`) и валюте `currency`. На тарифах Standard и Pro передавайте `fee=personal` и `source_order=personal`, чтобы применить ваши [Комиссии рынков](ref:docs.page:customization.market-fees) и [Источники цен](ref:docs.page:customization.price-sources):
+
+```bash
+curl --get 'https://api.cs.cheap/prices' --header "Authorization: Bearer $CSCHEAP_API_KEY" \
+  --data-urlencode 'app_id=730' --data-urlencode 'market_hash_name=AK-47 | Redline (Field-Tested)' \
+  --data-urlencode 'markets=BUFF,UUYP' --data-urlencode 'side=ask' --data-urlencode 'fee=personal' --data-urlencode 'source_order=personal'
+```
+
+## 2. Пакетный запрос и обход по курсору (`POST /prices/batch`)
+
+Передайте от 1 до 1 000 названий в `market_hash_names` (удаляйте дубликаты заранее, так как они учитываются в объёме пакета). Для неизвестных названий возвращается элемент с пустым списком `markets`:
+
+```bash
+curl 'https://api.cs.cheap/prices/batch' --header "Authorization: Bearer $CSCHEAP_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{"app_id":"730","market_hash_names":["AK-47 | Redline (Field-Tested)"],"side":"ask","fee":"personal"}'
+```
+
+Для постраничного обхода всех предметов игры опустите `market_hash_names`, задайте `limit` (от 100 до 1 000) и передавайте `meta.page.next_cursor` в поле `cursor`, пока `next_cursor` не станет `null`.
+
+## 3. Полная выгрузка снимка (`GET /prices/export`)
+
+Скачивание готового gzip-снимка выгоднее постраничного обхода. Передавайте сохранённый `ETag` в заголовке `If-None-Match`, чтобы при отсутствии изменений получать `304` (`0` кредитов):
+
+```bash
+curl --compressed --get 'https://api.cs.cheap/prices/export' --header "Authorization: Bearer $CSCHEAP_API_KEY" \
+  --header 'If-None-Match: "previous-etag"' --data-urlencode 'app_id=730' --data-urlencode 'side=all' --output prices.json
+```
+
+## 4. Курс баланса Steam и интервалы опроса
+
+Вызывайте [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) с параметром `markets=BUFF,UUYP,C5GAME` (и необязательными `min_sold_24h`, `sort`, `page`, `fee=personal`, `source_order=personal`) для чтения таблицы коэффициентов баланса.
+
+При регулярном опросе ориентируйтесь на `recommended_interval_seconds` из [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) (`60` секунд для одиночных и пакетных цен, `300` секунд для экспорта и курса баланса) и кэшируйте ответы на своей стороне.
+
+## Дальнейшие шаги
+
+- Проверьте ограничения частоты, правила списания кредитов и коды ошибок в разделе [Лимиты и ошибки](ref:docs.page:api.limits-and-errors).
