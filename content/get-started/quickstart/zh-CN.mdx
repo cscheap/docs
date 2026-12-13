@@ -1,66 +1,23 @@
 ---
-title: "快速开始"
-description: "在浏览器中体验页面工具，完善账号，并在终端发送你的第一次 API 价格请求。"
-sourceDigest: "e014098b81fac8b85dbc11365b69961a67b1167664bb3ab421feb319f25b765d"
+title: "第一次比价"
+description: "免费查询一件 CS2 饰品，比较在不同市场买入的买入成本。"
+sourceDigest: "2ae98af4ae909ec301e9a1f0a6d3ed4e96f0fa9018129c75e0230b6657dd22bd"
 ---
 
-通过三个步骤开始使用 cs.cheap：免登录体验网页工具、验证邮箱解锁实时额度，或在终端直接调用 API。
+打开 [Playground](https://cs.cheap/zh-CN/playground) 就能查询延迟报价，无需登录或准备 API 密钥。
 
-## 1. 体验页面工具
+## 查一件饰品
 
-1. 打开 [Playground](https://cs.cheap/zh-CN/playground)，免登录体验价格查询、数据指标和挂刀比例的免费延迟数据。
-2. [登录](https://cs.cheap/zh-CN/sign-in)并在**设置**中验证真实邮箱，解锁全部控制台页面。
-3. Free 档位每天（UTC 日）包含 `Trial` 实时额度（100 次[价格查询](ref:docs.page:tools.price-lookup)与 50 次[挂刀比例](ref:docs.page:tools.balance-ratios)），可在顶栏切换 `Trial` 与 `Free`。
+1. 输入 `Redline`，在建议中选中 `AK-47 | Redline (Field-Tested)`。核对磨损等级，确保比较的是同一款饰品。
+2. 保留全部市场，选择目标货币，点击“查询”。
+3. 在“在售”里比较各行的“买入成本”。不同市场的标价可能使用不同币种。
 
-## 2. 复制 API 密钥
+## 看懂结果
 
-打开控制台的**概览**或**设置**，显示并复制你的 **API 密钥**。
+假设两行的买入成本分别为 12 美元和 13 美元，算上手续费后，第一行便宜 1 美元。买入前先看“更新”一列，再到对应市场确认报价仍然有效。
 
-<Callout type="info">
-单件和批量价格接口已包含在 Standard 与 Pro 档位中。Free 或 Hobby 档位按次扣除点数（单件查询每次 1 点）。详见[套餐与计费](ref:docs.page:account.plans-and-billing)。
-</Callout>
+如果没有结果，先取消市场筛选，再试试其他磨损等级。更多说明见[如何读懂报价](ref:docs.page:tools.price-lookup)。
 
-## 3. 发送第一次 API 请求
+要查实时报价，请先[验证邮箱](ref:docs.page:account.manage-account)，再打开控制台的[价格查询](https://cs.cheap/zh-CN/dashboard/prices)。在顶栏选择“Trial”（免费档位）或你的付费套餐名，切换到实时报价。选择“Free”可切回延迟报价。
 
-将 `replace-with-your-key` 替换为你的密钥并运行：
-
-```bash
-export CSCHEAP_API_KEY='replace-with-your-key'
-curl --get 'https://api.cs.cheap/prices' \
-  --header "Authorization: Bearer $CSCHEAP_API_KEY" \
-  --data-urlencode 'app_id=730' \
-  --data-urlencode 'market_hash_name=AK-47 | Redline (Field-Tested)' \
-  --data-urlencode 'side=ask'
-```
-
-返回 `200` 时包含 `data.markets` 与 `meta.request_id`：
-
-```json
-{
-  "data": {
-    "app_id": "730", "currency": "USD",
-    "markets": [{
-      "market_code": "BUFF", "provider_code": "BUFF", "side": "ask",
-      "source_status": "selected", "market_price_amount": "100", "market_currency_code": "CNY",
-      "buy_amount": "13.95", "sale_amount": "13.53", "payout_amount": "13.39",
-      "quantity": 5, "fresh_at": "2026-12-10T08:00:00Z", "delisted_at": null
-    }]
-  },
-  "meta": { "request_id": "req_example" }
-}
-```
-
-## 读懂报价核心字段
-
-| 字段 | 含义 |
-| --- | --- |
-| `source_status` | `selected` 表示该市场该方向当前顺位第一的可用报价。 |
-| `market_price_amount` | 市场原始标价，使用该市场自身的币种（`market_currency_code`）。 |
-| `buy_amount` / `sale_amount` / `payout_amount` | 计入费率并换算为 `currency` 后的买入成本、出售到账和提现到手金额。 |
-| `fresh_at` | 最近一次确认报价的 UTC 时间。使用价格前请先核对它的时效。 |
-| `delisted_at` | 非空表示已下架（此时 `quantity` 为 `0`，仅保留最后已知价格）。 |
-
-## 下一步
-
-- 阅读[价格查询](ref:docs.page:tools.price-lookup)，了解报价方向、CSCP 估值与费后金额细节。
-- 阅读[价格与数据接口](ref:docs.page:api.prices-and-data)，了解批量查询与全量快照导出。
+要用代码查询，可以先[验证 API 密钥](ref:docs.page:api.overview)。

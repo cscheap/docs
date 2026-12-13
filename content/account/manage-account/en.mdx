@@ -1,42 +1,30 @@
 ---
-title: "Manage account and settings"
-description: "Verify your email, manage sign-in methods and API keys, claim daily check-in rewards, and contact support."
+title: "Account settings"
+description: "Verify your email, replace an API key, or get help with a request."
 ---
 
-Manage your profile, security, API key, preferences, and support tickets in the [dashboard](https://cs.cheap/en/dashboard/settings).
+[Sign in](https://cs.cheap/en/sign-in) with Steam, GitHub, or email and password. Verify your email to unlock dashboard tools, billing, and your API key.
 
-## Sign in and verify your email
+## Verify your email
 
-You can sign in with Steam, GitHub, or an email and password. Billing, web tools, and API keys require a **verified real email address**:
+Open [Settings](https://cs.cheap/en/dashboard/settings). If you joined through Steam, add an email address you can access. Request a verification email and follow the link in it.
 
-1. Open **Settings** and go to **Account security**.
-2. Add your email address if you signed up through Steam, then click **Verify** and open the link sent to your inbox.
-3. Under **Linked accounts**, link or unlink Steam and GitHub (at least one sign-in method must remain). Separate accounts are never merged automatically.
+You can link Steam or GitHub to the same account. Keep at least one way to sign in. Linking accounts does not merge two existing profiles.
 
-## Manage your API key
+## Manage your key
 
-Each verified account has one active API key, provisioned automatically when you open **Overview** or **Settings**:
-
-- Reveal and copy the full key at any time from **Overview** or **Settings**.
-- Click **Regenerate** to replace a leaked key (5-minute cooldown). Regenerating revokes the old key immediately and syncs to the API within a minute, without resetting your credits or rate limits.
+Open [Overview](https://cs.cheap/en/dashboard) or Settings to reveal your automatically issued key. Each account has one active key. [Test the key](ref:docs.page:api.overview) before requesting prices.
 
 <Callout type="warning">
-Keep your API key on your backend server. Never commit it to public repositories, client-side code, or public support channels.
+If your key leaks, regenerate it and update every service that uses it. This revokes the old key. You can regenerate once every five minutes. Keep the key on your server and out of screenshots.
 </Callout>
 
-## Preferences, notifications, and daily check-in
+## Preferences and daily rewards
 
-- **Base currency and language**: Set your default currency for converted amounts (`USD`, `CNY`, `RUB`, and others) and interface language (`en`, `zh-CN`, `ru`). Wallet balance is always in USD.
-- **Notification channels**: Bind your Telegram account in **Settings** to receive account notifications.
-- **Daily check-in**: Unlocked permanently once your cumulative spend is greater than 0 (any completed order or spend-counted redemption code). Claim 1 to 10 base credits per UTC day on **Overview**, plus +5 bonus credits on day 3 and +10 on day 7 of a 7-day streak.
+In Settings, choose your base currency, language, and trend colors, or connect Telegram for notifications. The wallet balance stays in USD.
 
-## Service status and support tickets
+Once your total spending exceeds zero, daily check-in stays available even after your subscription ends. Check in on Overview once per UTC day for 1 to 10 credits. A streak adds 5 credits on day 3 and 10 on day 7. Missing a day restarts the cycle.
 
-- Check live service health and data-source freshness on the [Status page](https://cs.cheap/en/status) or via [`GET /status`](ref:api.operation:status_status_get).
-- For public questions, join [Telegram](https://t.me/cscheap) or [Discord](https://discord.gg/xkVDrZfssx).
-- For billing or account issues, open **Tickets** in the dashboard (up to 5 active tickets, auto-closed after 7 days awaiting your reply, reopenable within 30 days). Include the `X-Request-ID` (`meta.request_id`) and UTC timestamp when reporting an API issue.
+## Get help
 
-## Next steps
-
-- Review plans, page quotas, and credits in [Plans and billing](ref:docs.page:account.plans-and-billing).
-- Learn how to send your key in [API overview](ref:docs.page:api.overview).
+Check [service status](https://cs.cheap/en/status) first. For account or billing issues, [open a ticket](https://cs.cheap/en/dashboard/tickets/new). For an API error, include the UTC time and `X-Request-ID`. Never send your key.

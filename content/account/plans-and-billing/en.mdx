@@ -1,46 +1,30 @@
 ---
 title: "Plans and billing"
-description: "Compare Free, Hobby, Standard, and Pro plans, understand page quotas and API credits, and manage upgrades or redemption codes."
+description: "Compare live query quotas and API coverage, then choose how to pay or renew."
 ---
 
-cs.cheap offers four plans (**Free**, **Hobby**, **Standard**, and **Pro**) and standalone credit packs. Manage your subscription, credits, and wallet on the [Billing page](https://cs.cheap/en/dashboard/billing) or check current prices on the [Pricing page](https://cs.cheap/en/pricing).
+Web queries use page quotas. API requests can cost credits. Adding money to your wallet does not increase either balance until you buy a plan or credits.
 
-## Plans and entitlements
+## Compare plans
 
-Paid plans are prepaid for fixed durations: **monthly** (31 days), **quarterly** (93 days), or **yearly** (366 days). Subscriptions never auto-renew.
+Free quotas reset daily at midnight UTC. Paid quotas reset every 31 days from the start of your subscription. The dashboard shows your remaining quota and reset time.
 
-| Feature | Free | Hobby | Standard | Pro |
-| --- | --- | --- | --- | --- |
-| **Price** (monthly / quarterly / yearly) | $0 | $5 / $14 / $50 | $10 / $28 / $100 | $30 / $84 / $300 |
-| **Included credits** (monthly / quarterly / yearly) | 0 | 500 / 1,500 / 6,000 | 1,000 / 3,000 / 12,000 | 3,000 / 9,000 / 36,000 |
-| **Live Price lookup quota** | 100 / UTC day | 50,000 / 31 days | 100,000 / 31 days | 500,000 / 31 days |
-| **Live Balance ratios quota** | 50 / UTC day | 25,000 / 31 days | 50,000 / 31 days | 250,000 / 31 days |
-| **Live Indicators** | Delayed only | Unlimited | Unlimited | Unlimited |
-| **Save and apply personal fees & sources** | Read-only | Read-only (paused) | Included | Included |
-| **Included API data endpoints** | None (uses credits) | None (uses credits) | Single & batch prices | All user endpoints |
-| **API rate limit** | 1/4 of Pro | 1/4 of Pro | 1/4 of Pro | Full declared limit |
+| Plan | Live price lookups | Live balance ratio queries | API requests included |
+| --- | --- | --- | --- |
+| Free | 100 | 50 | Free endpoints only |
+| Hobby | 50,000 | 25,000 | Free endpoints only |
+| Standard | 100,000 | 50,000 | Single and batch prices |
+| Pro | 500,000 | 250,000 | All four [priced endpoints](ref:docs.page:api.limits-and-errors) |
 
-For paid subscribers, page feature quotas reset every 31 days from the active subscription window's start time.
+Delayed mode uses no quota. All paid plans include live indicators. Standard and Pro also let you save personal fees and source priorities.
 
-## Credits and wallet
+## Pay for a plan or credits
 
-- **Credits** pay for API requests that are not included in your current plan. Credits granted by plans, credit packs ($3 per 1,000 credits), redemption codes, or daily check-in never expire.
-- **Wallet** holds USD funds for purchasing plans and credit packs on cs.cheap. Topping up the wallet alone does not grant credits until you complete a product order.
-- **Payment methods**: When your wallet balance is lower than the order price, you can pay the difference via bank card, Alipay (processed by Creem, taxes added at checkout), or crypto (USDT, USDC, and others via NOWPayments). Any overpayment stays in your wallet.
+Compare [prices and included credits](https://cs.cheap/en/pricing). Monthly, quarterly, and annual purchases cover 31, 93, and 366 days respectively. Plans do not renew automatically. Credits do not expire.
 
-## Renewals, upgrades, and redemption codes
+In [Billing](https://cs.cheap/en/dashboard/billing), your USD wallet pays first. Depending on availability, pay the difference by card, Alipay, or crypto. Card and Alipay payments may incur local taxes. Check the total before paying.
 
-An account holds one active plan level at a time:
+## Renew or change plans
 
-- **Renew**: You can buy another cycle of your current plan at any time. The new window queues immediately after your current coverage ends.
-- **Upgrade**: To move to a higher plan mid-cycle, click **Upgrade** on the Billing page. It upgrades your remaining coverage in place, charges the prorated price difference, and grants the prorated credit difference. Mid-cycle downgrades and refunds are not supported.
-- **Redemption codes**: Enter a code on the Billing page. If a plan code has a different level than your active subscription, you can preview and confirm a value-based conversion (a lower-plan code extends your current plan's end date, while a higher-plan code converts your remaining time into the higher plan).
-
-## Check balance via the API
-
-Call [`GET /me`](ref:api.operation:read_me_me_get) (`0` credits) to inspect your current `tier`, active `subscription` window, and `credit` summary (`total`, `used`, `remaining`). Account changes sync to the API within about a minute.
-
-## Next steps
-
-- See per-endpoint credit costs and rate limits in [Limits and errors](ref:docs.page:api.limits-and-errors).
-- Manage your email and API key in [Manage account and settings](ref:docs.page:account.manage-account).
+- Buying the same plan extends your coverage. Upgrading applies to all remaining time. You pay the difference and receive the additional credits.
+- For a code from a different plan, review the new plan and expiration date before confirming. Check the active plan and remaining credits with [`GET /me`](ref:api.operation:read_me_me_get).

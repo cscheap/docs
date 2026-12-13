@@ -14,7 +14,7 @@
 - 发布：推送 `master` → `.github/workflows/publish.yml`：先跑文风检查与测试，再调用管线的可复用工作流：
   `validate --strict` → 迁移 → 构建并发布 `preview`、`production` 两个频道到 D1 库 `cscheap-docs` 与 R2 桶 `cscheap-docs`。
   PR 上只校验（`.github/workflows/validate.yml`），不发布。
-- 主站 `/docs` 目前仍读旧 KV 里的最后一版内容。主站改读 D1 之前，推送后的改动不会显示在线上；不要把「发布成功」说成「线上已更新」。
+- 主站从 D1 读取正文，接口页另读 OpenAPI。文档发布、前端部署与 API 部署彼此独立。发布工作流通过后，仍需区分频道和主站实际展示结果。
 
 ## 2. 目录约定
 
@@ -30,7 +30,7 @@
 | `baselines/` | 四个业务项目的固定提交记录 | 否 |
 | `templates/docs.page/` | 新建单元的脚手架；不在 `content/` 下，不会被读取 | 否 |
 | `scripts/` | 文风检查 `style.mjs`、译文摘要工具 `sync-digest.mjs`、已执行的一次性迁移脚本 | 否 |
-| `tests/` | 文风检查的测试 | 否 |
+| `tests/` | 文风、三语示例、链接与重定向测试 | 否 |
 | `docs/` | 维护设计：架构、写作规范、决策记录、研究资料 | 否 |
 | `.github/workflows/` | CI | 否 |
 
@@ -88,7 +88,7 @@
   - 手写页：`[认证](ref:docs.page:api.authentication)`。目标单元必须存在，并且在同一频道里（`published` 页不能链接
     `draft` / `reviewed` 的页，否则该频道构建失败）。
   - 接口参考页：`[价格接口](ref:api.operation:get_item_prices_prices_get)`。键是 cscheap-api 接口描述里的
-    `operationId`；管线只校验格式，不检查它是否存在，**写之前到接口描述里核对**。现有对照见 `notes/api-reference-map.json`。
+    `operationId`；管线只校验格式，不检查它是否存在，**写之前到接口描述里核对**。`notes/api-reference-map.json` 仅用于迁移回归，现役网址见前端 `lib/docs/api/map.json`。有变动时按[编辑流程](docs/architecture/editing.md)用真实版本包验证。
   - `ref:` 不能带锚点（不支持跨页锚点）；同页锚点写 `#标题-id`。外链写完整的 `https://`。
 - 管线在编译时把 `ref:docs.page:<id>` 解析成 `/{locale}/docs/<slug>`（目标没有该语言时退到英文页）；主站只负责把 `ref:api.operation:<id>`
   解析成它自己的接口参考页地址。

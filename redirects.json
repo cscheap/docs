@@ -21,37 +21,37 @@
     },
     {
       "from": "/en/docs/get-started/first-request",
-      "to": "/en/docs/get-started/quickstart",
+      "to": "/en/docs/api/overview",
       "status": 308,
       "locale": "en"
     },
     {
       "from": "/zh-CN/docs/get-started/first-request",
-      "to": "/zh-CN/docs/get-started/quickstart",
+      "to": "/zh-CN/docs/api/overview",
       "status": 308,
       "locale": "zh-CN"
     },
     {
       "from": "/ru/docs/get-started/first-request",
-      "to": "/ru/docs/get-started/quickstart",
+      "to": "/ru/docs/api/overview",
       "status": 308,
       "locale": "ru"
     },
     {
       "from": "/en/docs/get-started/read-price-data",
-      "to": "/en/docs/get-started/quickstart",
+      "to": "/en/docs/tools/price-lookup",
       "status": 308,
       "locale": "en"
     },
     {
       "from": "/zh-CN/docs/get-started/read-price-data",
-      "to": "/zh-CN/docs/get-started/quickstart",
+      "to": "/zh-CN/docs/tools/price-lookup",
       "status": 308,
       "locale": "zh-CN"
     },
     {
       "from": "/ru/docs/get-started/read-price-data",
-      "to": "/ru/docs/get-started/quickstart",
+      "to": "/ru/docs/tools/price-lookup",
       "status": 308,
       "locale": "ru"
     },

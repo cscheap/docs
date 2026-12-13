@@ -40,3 +40,19 @@ draft ──→ reviewed ──→ published
 代码围栏支持语言标记。`Callout` 只用 `type="info"` 或 `type="warning"` 和可选 `title`。不允许 ESM、表达式、原始 HTML、H1、脚注、任务列表、引用式链接。站内链接写 `ref:docs.page:<id>`，接口参考写 `ref:api.operation:<operationId>`，`ref:` 不带锚点。完整规则见管线 `contract.md` §3 与 `pipeline.md`。
 
 将来若需要可视化编辑，可添加只写回同一 Git 文件的编辑器。它不进入正式编译或阅读链路，也不能绕过 CI 校验。
+
+## 跨仓验证
+
+新增或调整 API 引用、导航、重定向时，先用当前主站的读端检查。旧网址迁移表只做回归对照。新增接口要先在前端仓用 `scripts/api-spec-export.py` 离线导出选定 API 提交，再运行 `pnpm api:snapshot` 更新三语快照、导航与网址表。确认变更与预期的接口、方法和权限一致。
+
+以下命令从文档仓根目录执行。构建输出使用新目录，避免混入上一次构建的文件。提交前试跑可用 40 个零代替提交号。
+
+```bash
+npm run check
+bundle="$(mktemp -d)/production"
+node .pipeline/dist/cli.js build . --channel production --commit "$(git rev-parse HEAD)" --out "$bundle"
+legacy="$PWD/notes/api-reference-map.json"
+(cd ../cscheap-frontend && pnpm test:docs --tier L1 --docs-bundle "$bundle" --legacy-map "$legacy")
+```
+
+重点检查翻译与主稿的操作结果、界面术语、示例和费用是否一致。前端检查应覆盖真实版本包中的全部正文、图标、导航、接口链接和旧网址。前端文档测试包含当前快照的预期数量，结构变化时按真实输出核对名单后同步预期。手写正文与接口文案分开发布，发布后分别核对目标环境。

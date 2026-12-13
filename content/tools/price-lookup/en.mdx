@@ -1,52 +1,29 @@
 ---
 title: "Price lookup"
-description: "Compare item quotes across markets, understand fee-adjusted amounts and CSCP valuations, and check data freshness."
+description: "Read sell listings, buy orders, and valuations, and check whether a price is still usable."
 ---
 
-**Price lookup** shows sell listings, buy orders, fee-adjusted amounts, and the 30-day CSCP valuation for a single CS2 item across supported markets. Use it in the [dashboard](https://cs.cheap/en/dashboard/prices) for live quotes or in the [playground](https://cs.cheap/en/playground) for free delayed quotes.
+Use [Price lookup](https://cs.cheap/en/dashboard/prices) to compare one skin across markets. Match the exact Steam name, including exterior and any `StatTrak™` or `Souvenir` prefix.
 
-## Live vs delayed mode
+## Choose the right price
 
-- **Live mode** reads current market quotes, applies your [personal source order](ref:docs.page:customization.price-sources) on Standard and Pro, and counts 1 query against your usage period quota.
-- **Free delayed mode** reads quotes from 2 to 4 hours ago using the official source order and does not consume quota.
-- Use the top-bar mode switch (`Free` vs `Trial` or your plan name) to switch modes. The paid icon's fill level shows remaining quota, and hovering or tapping it shows usage and reset time. Each visit defaults to live mode when quota remains.
-
-## Item names and sides
-
-Every item is identified by its exact, case-sensitive Steam `market_hash_name` (including exterior, `StatTrak™`, or `Souvenir`). The search box autocompletes valid names from the public catalogue ([`GET /market-hash-names`](ref:api.operation:market_hash_names_market_hash_names_get)).
-
-| Side | Meaning |
+| Your goal | What to check |
 | --- | --- |
-| `ask` | Lowest active sell listing on that market. |
-| `bid` | Highest active buy order on that market. |
-| `mid` | Daily `CSCP` consensus valuation (an estimate, not a tradable offer). |
+| Buy now | **Sell listings** (`ask`) show what sellers ask. Compare **Buy cost** (`buy_amount`), including deposit fees. |
+| Sell to a buyer | **Buy orders** (`bid`) show what buyers offer. **Sale credit** (`sale_amount`) is what reaches your market balance after fees. |
+| Withdraw after selling | **Cash payout** (`payout_amount`) also deducts withdrawal fees. |
 
-## Original prices and fee-adjusted amounts
+`CSCP` (`mid`) is a daily estimate. The chart shows up to 30 days of history. You cannot trade at the estimate itself.
 
-Each quote keeps its original price (`market_price_amount`) in the market's own currency (`market_currency_code`). It also provides three amounts converted to your target currency after applying the market's fee chains:
+## Check the time and availability
 
-| Field | Meaning | Fee chain applied |
-| --- | --- | --- |
-| `buy_amount` | Cash cost to buy at this price. | Deposit (`deposit`) |
-| `sale_amount` | Market balance received after selling at this price. | Sale (`sale`) |
-| `payout_amount` | Cash received after selling and withdrawing. | Sale (`sale`), then withdraw (`withdraw`) |
+- Live queries use [page quota](ref:docs.page:account.plans-and-billing) and official fees. Standard and Pro also apply your [source order](ref:docs.page:customization.price-sources).
+- [Playground](https://cs.cheap/en/playground) and Free mode use an archive updated every two hours with a delay of about 2 to 4 hours. Individual quotes can be older. Sale credit is unavailable in this mode.
 
-If a market's fee is unknown or unsupported, the corresponding amount is `null`. Never treat `null` as zero fee.
+## Read API results
 
-## CSCP valuation
+In [`GET /prices`](ref:api.operation:get_item_prices_prices_get), `fresh_at` tells you when the quote was last confirmed. `changed_at` can be older if the quote stayed the same.
 
-Items with sufficient market activity include a `CSCP` row (`side=mid`). It combines the last 7 days of fee-adjusted sell listings and buy orders into a single reference value, along with `credibility` (0 to 1), `uncertainty`, and `valuation_date`.
-
-## Freshness, quantities, and missing data
-
-| What you see | Meaning and next step |
-| --- | --- |
-| `fresh_at` is recent, `changed_at` is older | The quote is still fresh. `fresh_at` is the last confirmation time, whereas `changed_at` only updates when the price or quantity changes. |
-| `delisted_at` is not `null` | The item is no longer listed on that source (`quantity` is `0`). The last known price is kept for reference only. |
-| `quantity` is `null` or `is_quantity_minimum=true` | Exact count is unknown, or the source reports a lower bound (such as `200+`). |
-| Empty result or `404` | Remove market and side filters first. Newly released skins may wait for name normalization before quotes appear. |
-
-## Next steps
-
-- Customize how quotes are picked in [Price sources](ref:docs.page:customization.price-sources).
-- Query item prices from your code in [Prices and data API](ref:docs.page:api.prices-and-data).
+- Skip rows with a nonempty `delisted_at`. Even a selected source can report a delisting.
+- `null` means an amount or quantity is unknown. If `is_quantity_minimum=true`, the quantity is a lower bound.
+- If `markets` is empty, remove filters. For `404`, check the game and [item name](ref:api.operation:market_hash_names_market_hash_names_get).

@@ -1,52 +1,30 @@
 ---
-title: "API 概览"
-description: "了解 cs.cheap API 的基础地址、Bearer 密钥认证、JSON 响应信封、数值格式与核心接口。"
-sourceDigest: "5162f806a9c6eb4059a7bc20a390f1e7d60ee4f6c3441759d4639beaa2387907"
+title: "发送第一个 API 请求"
+description: "用免费的账号查询验证 API 密钥，并查看剩余点数。"
+sourceDigest: "1baa5a033b24ba143c16fda0a8ff0ed70e0ea8c61662698c3f76ac8a8e441e12"
 ---
 
-cs.cheap API 通过 HTTPS 提供饰品价格、挂刀比例、费率计算与账号数据，基础地址为 `https://api.cs.cheap`（无版本前缀）。
+先调用 [`GET /me`](ref:api.operation:read_me_me_get)。所有档位都能免费使用，无需购买点数。API 基础地址为 `https://api.cs.cheap`。
 
-## 身份认证
+## 1. 复制密钥
 
-价格、账号和个人自定义接口需要在 `Authorization` 请求头中携带你的 API 密钥：
+[验证邮箱](ref:docs.page:account.manage-account)后，在控制台[概览](https://cs.cheap/zh-CN/dashboard)中显示并复制 API 密钥。请妥善保管密钥。
+
+## 2. 查询余额
+
+在 Bash 中运行以下命令。看到提示后粘贴密钥并按回车。输入时不会显示密钥，后面的示例可以在同一终端继续运行。
 
 ```bash
-curl 'https://api.cs.cheap/me' \
-  --header "Authorization: Bearer $CSCHEAP_API_KEY"
+read -r -s -p 'API key: ' CSCHEAP_API_KEY
+echo
+curl -i 'https://api.cs.cheap/me' \
+  -H "Authorization: Bearer $CSCHEAP_API_KEY"
 ```
 
-公开目录、状态与元数据接口（`GET /market-hash-names`、`GET /websites`、`GET /currencies`、`GET /status`、`GET /health`、`GET /config`、`GET /endpoints`）无需密钥即可直接调用。
+## 3. 核对响应
 
-## 响应信封与数据约定
+返回 `200` 时，查看 `data.tier`（档位）和 `data.credit.remaining`（剩余点数）。如果返回 `401`，检查密钥是否为最新，以及请求头是否带有 `Bearer`。新账号返回 `404` 时，请等待约 1 分钟再试，给账号信息留出同步时间。其他情况见[限速与错误处理](ref:docs.page:api.limits-and-errors)。
 
-除文件下载接口外，所有 JSON 接口都返回统一信封（成功含 `data` 与 `meta`，失败含 `error` 与 `meta`）：
+大多数 JSON 响应都包含 `meta`，成功时另有 `data`，失败时另有 `error`。请保留 `meta.request_id` 或响应头 `X-Request-ID`，方便排查。[`GET /health`](ref:api.operation:health_health_get) 直接返回状态对象，文件下载也有独立格式。
 
-```json
-{
-  "data": {},
-  "meta": {
-    "request_id": "req_example",
-    "billable": true,
-    "credit": { "cost": 1, "remaining": 998 }
-  }
-}
-```
-
-- **请求 ID**：`meta.request_id` 与响应头 `X-Request-ID` 相同，排查问题时请保留该值。
-- **十进制字符串**：所有金额、汇率与比例均以十进制字符串（如 `"13.95"`）返回，计算时请使用十进制高精度库，不要转为二进制浮点数。
-- **时间与空值**：时间戳均为 UTC 的 ISO 8601 格式。切勿将 `null` 的金额或库存当成 `0` 处理。
-- **文件响应例外**：[`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) 与 [`GET /market-hash-names`](ref:api.operation:market_hash_names_market_hash_names_get) 直接返回 gzip 压缩的 JSON 文档，计费信息通过响应头 `X-Billable`、`X-Credit-Cost`、`X-Credit-Remaining` 传递。
-
-## 核心接口速查
-
-| 类别 | 接口 |
-| --- | --- |
-| **价格与挂刀比例** | [`GET /prices`](ref:api.operation:get_item_prices_prices_get)、[`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post)、[`GET /prices/export`](ref:api.operation:export_prices_prices_export_get)、[`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) |
-| **公开目录** | [`GET /market-hash-names`](ref:api.operation:market_hash_names_market_hash_names_get)、[`GET /websites`](ref:api.operation:list_websites_websites_get)、[`GET /websites/{code}/fee-schedule`](ref:api.operation:get_website_fee_schedule_websites__code__fee_schedule_get)、[`GET /currencies`](ref:api.operation:list_public_currencies_currencies_get) |
-| **个人来源与费率** | [`GET /price-sources`](ref:api.operation:list_price_sources_price_sources_get)、[`GET /fee-workspace`](ref:api.operation:get_fee_workspace_fee_workspace_get)、[`GET /calculation-chains`](ref:api.operation:list_calculation_chains_calculation_chains_get)、[`GET /me/currencies`](ref:api.operation:list_my_currencies_me_currencies_get) |
-| **账号与服务状态** | [`GET /me`](ref:api.operation:read_me_me_get)、[`GET /status`](ref:api.operation:status_status_get)、[`GET /health`](ref:api.operation:health_health_get)、[`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) |
-
-## 下一步
-
-- 阅读[价格与数据接口](ref:docs.page:api.prices-and-data)，了解单件、批量、全量导出与挂刀比例的调用方式。
-- 阅读[限速、计费与错误](ref:docs.page:api.limits-and-errors)，了解按档位限速、点数费用与错误码处理。
+接下来可以[查询价格](ref:docs.page:api.prices-and-data)。操作结束后，运行 `unset CSCHEAP_API_KEY` 清除变量。

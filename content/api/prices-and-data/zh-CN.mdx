@@ -1,57 +1,48 @@
 ---
-title: "价格与数据接口"
-description: "按数据规模选择单件查询、批量查询、全量快照导出或挂刀比例接口，并配置个人费率、来源顺序与条件轮询。"
-sourceDigest: "cfe3a6841243a3ab7e5fc3cca17c992bd074c1eb673b34ae2edaf7d88d4b18eb"
+title: "查询与导出价格"
+description: "查询单件或多件饰品的报价，或用条件请求同步全量快照。"
+sourceDigest: "bf42c400969982564f8829f81be48f95e6ce0ef009a56b609f33106ae9fcd723"
 ---
 
-根据你的业务规模选择最合适的数据接口，并通过可选参数启用个人设置或利用缓存跳过未变化的快照。
+运行示例前，在 Bash 中[设置 API 密钥](ref:docs.page:api.overview)并核对[点数费用](ref:docs.page:api.limits-and-errors)。要计算挂刀比例，请调用 [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get)。
 
-## 选择接口与计费概览
+## 查询一件饰品
 
-| 场景 | 接口 | 未包含在套餐内时的费用 | 免扣点起始档位 |
-| --- | --- | --- | --- |
-| **查询 1 件饰品** | [`GET /prices`](ref:api.operation:get_item_prices_prices_get) | 每次请求 1 点 | **Standard** |
-| **查询 1 到 1000 件饰品**（或游标分页） | [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) | 每 100 个名称计 1 点（向上取整） | **Standard** |
-| **下载全量价格快照**（每 5 分钟生成） | [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) | 每次 `200` 响应 10 点（`304` 免费） | **Pro** |
-| **读取挂刀比例列表**（页码分页） | [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) | 每次请求 20 点 | **Pro** |
-
-## 1. 单件查询与个人设置（`GET /prices`）
-
-支持按 `markets`、`side`（`ask`、`bid`、`mid` 或 `all`）和目标币种 `currency` 过滤。在 Standard 或 Pro 档位下，传入 `fee=personal` 与 `source_order=personal` 即可应用你的[市场费率](ref:docs.page:customization.market-fees)与[价格来源](ref:docs.page:customization.price-sources)：
+调用 [`GET /prices`](ref:api.operation:get_item_prices_prices_get) 时传入完整的 Steam 名称。用 `--data-urlencode` 处理空格和标点。
 
 ```bash
-curl --get 'https://api.cs.cheap/prices' --header "Authorization: Bearer $CSCHEAP_API_KEY" \
-  --data-urlencode 'app_id=730' --data-urlencode 'market_hash_name=AK-47 | Redline (Field-Tested)' \
-  --data-urlencode 'markets=BUFF,UUYP' --data-urlencode 'side=ask' --data-urlencode 'fee=personal' --data-urlencode 'source_order=personal'
+curl -G 'https://api.cs.cheap/prices' \
+  -H "Authorization: Bearer $CSCHEAP_API_KEY" \
+  --data-urlencode 'app_id=730' \
+  --data-urlencode 'market_hash_name=AK-47 | Redline (Field-Tested)' \
+  --data-urlencode 'side=ask'
 ```
 
-## 2. 批量查询与游标分页（`POST /prices/batch`）
+从 `data.markets` 读取[报价](ref:docs.page:tools.price-lookup)。金额以十进制字符串返回。计算时注意区分 `null` 和零。
 
-在 `market_hash_names` 中传入 1 到 1000 个名称（重复名称会重复计费，发送前请先去重）。未知名称会返回 `markets` 为空的条目，不会使整批失败：
+## 批量查询与分页
+
+[`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) 每次最多接收 1,000 个名称。`data.items` 与请求顺序一致，计费时也会算入重复名称。
 
 ```bash
-curl 'https://api.cs.cheap/prices/batch' --header "Authorization: Bearer $CSCHEAP_API_KEY" \
-  --header 'Content-Type: application/json' \
-  --data '{"app_id":"730","market_hash_names":["AK-47 | Redline (Field-Tested)"],"side":"ask","fee":"personal"}'
+curl 'https://api.cs.cheap/prices/batch' \
+  -H "Authorization: Bearer $CSCHEAP_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"app_id":"730","market_hash_names":["AK-47 | Redline (Field-Tested)","AWP | Asiimov (Field-Tested)"]}'
 ```
 
-若要分页遍历全部有价饰品，请省略 `market_hash_names`，设置 `limit`（100 到 1000），并将 `meta.page.next_cursor` 原样作为 `cursor` 传回，直到 `next_cursor` 为 `null`。
+要遍历所有能查到报价的饰品，首个请求体用 `{"app_id":"730","limit":100}`，省略 `market_hash_names`。保持筛选条件不变，把 `meta.page.next_cursor` 原样作为 `cursor` 传回，直到它为 `null`。
 
-## 3. 全量快照导出（`GET /prices/export`）
+在 Standard 或 Pro 档位，单件、批量和挂刀比例查询都可以传入 `fee=personal` 或 `source_order=personal`。批量查询时将这两个字段放进 JSON 请求体。
 
-需要整个游戏的价格时，下载预生成的 gzip 快照比分页查询更省点数。请保存 `ETag` 并在下次轮询时放入 `If-None-Match`，快照未更新时返回 `304` 且不扣点数：
+## 同步全量快照
+
+[`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) 返回 gzip 文件。以下命令保存响应头并解压文件。
 
 ```bash
-curl --compressed --get 'https://api.cs.cheap/prices/export' --header "Authorization: Bearer $CSCHEAP_API_KEY" \
-  --header 'If-None-Match: "previous-etag"' --data-urlencode 'app_id=730' --data-urlencode 'side=all' --output prices.json
+curl --fail --compressed -D prices.headers -o prices.new.json \
+  -H "Authorization: Bearer $CSCHEAP_API_KEY" \
+  'https://api.cs.cheap/prices/export?app_id=730&side=all&currency=USD'
 ```
 
-## 4. 挂刀比例与轮询建议
-
-调用 [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) 并指定 `markets=BUFF,UUYP,C5GAME`（可选 `min_sold_24h`、`sort`、`page`、`fee=personal`、`source_order=personal`）即可分页读取挂刀比例列表。
-
-设置定时任务时，请参考 [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) 中的 `recommended_interval_seconds`（单件与批量为 `60` 秒，全量导出与挂刀比例为 `300` 秒），并在你的应用服务端缓存结果。
-
-## 下一步
-
-- 阅读[限速、计费与错误](ref:docs.page:api.limits-and-errors)，了解各档位的速率限制、计费细节与错误重试策略。
+下次请求同一地址时，在 `If-None-Match` 中原样传回保存的 `ETag`。遇到 `304` 保留原文件，只有收到 `200` 且下载成功后才替换。轮询间隔可参考 [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) 的 `recommended_interval_seconds`。

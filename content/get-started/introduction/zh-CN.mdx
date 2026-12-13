@@ -1,32 +1,21 @@
 ---
-title: "欢迎使用 cs.cheap"
-description: "了解面向 Steam 饰品交易者的比价与数据工具，以及自定义设置和 API 接入入口。"
-sourceDigest: "9ded55d31f7571432a43ba4ad22e7dbcd042adae36c238e03e16a0c8d98e91e4"
+title: "cs.cheap 使用指南"
+description: "选择适合你的工具，比价、了解 CS2 市场变化，或通过 API 获取数据。"
+sourceDigest: "310bc84209719c3459eb1397f017ac7548f401177adad27e164586e03a8c055b"
 ---
 
-cs.cheap 是面向 Steam 饰品交易者的比价与数据工具。你可以在浏览器中直接对比实时或延迟报价、查看市场数据指标、筛选挂刀比例，也可以通过 HTTP API 将数据接入自己的应用。
+cs.cheap 为 Steam 饰品交易者提供比价和市场数据工具。你可以[免登录查一次价格](ref:docs.page:get-started.quickstart)，也可以直接[发送第一个 API 请求](ref:docs.page:api.overview)。
 
-## 页面工具
+## 按需求选择工具
 
-未登录时可在 [Playground](https://cs.cheap/zh-CN/playground) 免费查看延迟数据。登录[控制台](https://cs.cheap/zh-CN/dashboard)后，可使用当前档位的实时查询额度。
+| 你想了解什么 | 使用哪个工具 |
+| --- | --- |
+| 同一件饰品在哪个市场买入成本更低 | [价格查询](ref:docs.page:tools.price-lookup) |
+| CS2 市场指数和成交量有什么变化 | [数据指标](ref:docs.page:tools.indicators) |
+| 买入饰品再到 Steam 卖出，换得余额要花多少钱 | [挂刀比例](ref:docs.page:tools.balance-ratios) |
 
-| 工具 | 用途 | 指南 |
-| --- | --- | --- |
-| **价格查询** | 对比单件饰品在各市场的在售报价、求购报价、费后金额与 CSCP 估值。 | [价格查询](ref:docs.page:tools.price-lookup) |
-| **数据指标** | 查看 CS2 市场指数、交易活跃度、汇率变化与每日 AI 市场分析。 | [数据指标](ref:docs.page:tools.indicators) |
-| **挂刀比例** | 筛选从第三方市场买入并到 Steam 出售换取余额比例较低的饰品。 | [挂刀比例](ref:docs.page:tools.balance-ratios) |
+## 使用个人设置
 
-## 自定义设置
+[Playground](https://cs.cheap/zh-CN/playground) 提供延迟数据。登录[控制台](https://cs.cheap/zh-CN/dashboard)后，可以按[套餐额度](ref:docs.page:account.plans-and-billing)查询实时数据。
 
-在 Standard 与 Pro 档位下，你可以按自己的交易渠道定制计算口径：
-
-- **[市场费率](ref:docs.page:customization.market-fees)**：查看 100 USD 在各市场的费后到手金额，或为买入、出售、提现绑定个人计算链。
-- **[价格来源](ref:docs.page:customization.price-sources)**：按市场和报价方向调整上游来源的优先顺序，或排除不使用的来源。
-
-## API 接入
-
-我们同样提供 API（基础地址 `https://api.cs.cheap`），支持按单件、批量、全量快照导出和挂刀比例读取数据。
-
-- 阅读[快速开始](ref:docs.page:get-started.quickstart)，体验页面工具并发送第一次 API 请求。
-- 查看[套餐与计费](ref:docs.page:account.plans-and-billing)，了解 Free、Hobby、Standard 与 Pro 四档权益。
-- 查阅 [API 概览](ref:docs.page:api.overview)，了解认证方式、响应信封与接口列表。
+使用 Standard 或 Pro 时，你还可以自定义[市场费率](ref:docs.page:customization.market-fees)，以及优先采用哪些[价格来源](ref:docs.page:customization.price-sources)。

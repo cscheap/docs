@@ -25,7 +25,7 @@ docs/
 │   ├── style.mjs                 # 文风检查（npm run style:check）
 │   ├── sync-digest.mjs           # 更新译文的 sourceDigest
 │   └── migrate-to-pipeline.mjs   # 一次性迁移（已执行，不再运行）
-├── tests/style.test.mjs
+├── tests/                           # style.test.mjs、content.test.mjs
 ├── package.json                  # 只有文风检查的依赖（yaml）
 ├── .github/workflows/
 │   ├── publish.yml               # push master：文风检查与测试 → 管线可复用工作流发布两个频道

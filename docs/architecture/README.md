@@ -32,6 +32,8 @@ flowchart LR
 - **2026-11-30（[ADR 0008](../decisions/0008-cloudflare-pipeline-migration.md)）**：迁入公共内容管线 v0.2.0，移除 56 个生成的接口参考单元，改由主站运行时拉取 `cscheap-api` 的 OpenAPI 渲染（cscheap-frontend ADR 0088～0091）。
 - **2026-12-10（[ADR 0009](../decisions/0009-lean-ia-and-progressive-docs.md)）**：对标 Firecrawl / Tavily 等现代工具站，将 7 组 38 个碎片化手写单元精简重组为 **5 组 12 个核心单元**（开始使用 → 页面工具 → 自定义设置 → 账号与计费 → API 参考），全面对齐 SaaS 工具优先定位与四档订阅制；旧的 36 个单元已从 `content/` 移除并配置三语 308 重定向。
 
+- **2026-12-13（[ADR 0010](../decisions/0010-first-results.md)）** 网页从免登录比价开始，API 从免费验证密钥开始。用实际文档包核对前端导航、渲染和接口地址。
+
 ## 核心设计文档
 
 - [用户文档目录（信息架构）](information-architecture.md)

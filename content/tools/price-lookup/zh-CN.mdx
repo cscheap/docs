@@ -1,53 +1,30 @@
 ---
 title: "价格查询"
-description: "对比单件饰品在各市场的报价，读懂三档费后金额与 CSCP 估值，并判断数据的新鲜度与下架状态。"
-sourceDigest: "b8497e9992ce3cc12754f06cfef48610735199ba75e4fb9682b8e53589968290"
+description: "区分在售、求购和估值，读懂费后金额，并判断报价是否仍然有效。"
+sourceDigest: "a220643d668f2c3e1e1cb86f794979b5d37a238863a10a7c1683547edd160a4f"
 ---
 
-**价格查询**展示单件 CS2 饰品在各支持市场的在售报价、求购报价、扣除手续费后的换算金额，以及近 30 天的 CSCP 估值走势。你可以在[控制台](https://cs.cheap/zh-CN/dashboard/prices)使用实时查询，或在 [Playground](https://cs.cheap/zh-CN/playground) 使用免费延迟查询。
+在[价格查询](https://cs.cheap/zh-CN/dashboard/prices)中比较同一件饰品的各市场报价。核对完整的 Steam 名称，包括磨损等级和 `StatTrak™` 或 `Souvenir` 前缀。
 
-## 实时模式与免费延迟模式
+## 先看报价方向
 
-- **实时模式**：读取当前最新报价，在 Standard 与 Pro 档位下按你的[个人来源顺序](ref:docs.page:customization.price-sources)选用默认行，每次成功查询计入本账期额度 1 次。
-- **免费模式**：读取 2 到 4 小时前的延迟采样数据，始终按官方来源顺序展示，不消耗额度。
-- 可通过页面右上角的模式开关在 `Free` 与 `Trial`（或你的订阅档位）之间切换。付费图标的填充水位表示剩余额度，悬停或点击当前项可查看详情与重置时间。每次经侧栏进入且仍有余量时默认启用实时模式。
-
-## 饰品名称与报价方向
-
-每件饰品由区分大小写的完整英文 Steam 名称（`market_hash_name`，含磨损、`StatTrak™` 或纪念品前缀）唯一标识。搜索框会从公开名称表（[`GET /market-hash-names`](ref:api.operation:market_hash_names_market_hash_names_get)）自动联想标准名称。
-
-| 方向 (`side`) | 含义 |
+| 你的目的 | 该看什么 |
 | --- | --- |
-| `ask` | 该市场的最低在售报价。 |
-| `bid` | 该市场的最高求购报价。 |
-| `mid` | 每日更新的 `CSCP` 综合估值（仅作价值参考，不是可成交挂单）。 |
+| 直接买入 | 看“在售”（`ask`），比较计入充值手续费的“买入成本”（`buy_amount`）。 |
+| 卖给求购者 | 看“求购”（`bid`）。“出售到账”（`sale_amount`）是扣除销售手续费后进入市场余额的金额。 |
+| 卖出后提现 | 看“提现到手”（`payout_amount`），这里还扣除了提现手续费。 |
 
-## 原始价格与三档费后金额
+`CSCP`（`mid`）是每日更新的参考估值，图表最多展示 30 天的历史记录。估值不能直接用于成交。
 
-每条报价保留该市场自身币种（`market_currency_code`）的原始标价 `market_price_amount`，同时提供经过市场费率链计算并统一折算为目标币种的三个金额：
+## 再看时间和库存
 
-| 字段 | 含义 | 应用的费率链 |
-| --- | --- | --- |
-| `buy_amount` | 按该价格买入所需的现金成本。 | 充值链（`deposit`） |
-| `sale_amount` | 按该价格出售后进入市场余额的收入。 | 出售链（`sale`） |
-| `payout_amount` | 出售并提现后的到手现金。 | 先经出售链（`sale`），再经提现链（`withdraw`） |
+- 实时查询使用[页面额度](ref:docs.page:account.plans-and-billing)和官方费率。Standard 和 Pro 还会应用你的[来源顺序](ref:docs.page:customization.price-sources)。
+- [Playground](https://cs.cheap/zh-CN/playground) 和免费模式使用每 2 小时更新一次的存档，通常延迟 2 到 4 小时。单条报价可能更早，免费模式也不提供“出售到账”。
 
-当某个用途的费率未知或不支持时，对应金额为 `null`。请勿把 `null` 当作免手续费。
+## 通过 API 判断报价状态
 
-## CSCP 估值
+在 [`GET /prices`](ref:api.operation:get_item_prices_prices_get) 的结果中，`fresh_at` 表示最近确认报价的时间。报价没有变化时，`changed_at` 可能更早。
 
-市场数据充足的饰品会包含一条 `CSCP` 记录（`side=mid`）。它综合过去 7 天各市场的费后在售与求购数据算出参考中间价，并附带可信度 `credibility`（0 到 1）、不确定度 `uncertainty` 与估值日期 `valuation_date`。
-
-## 新鲜度、数量与空结果排查
-
-| 看到什么 | 含义与处理方式 |
-| --- | --- |
-| `fresh_at` 很新，但 `changed_at` 较早 | 数据依然新鲜。`fresh_at` 是最近一次确认报价的时间，`changed_at` 只在价格或数量变动时更新。 |
-| `delisted_at` 有值 | 该来源上饰品已下架（`quantity` 为 `0`），显示的最后价格仅供历史参考，不可买入。 |
-| `quantity` 为 `null` 或 `is_quantity_minimum=true` | 上游未提供准确库存，或给出的数量是下限值。 |
-| 结果为空或 `404` | 先取消市场和方向筛选再试。新上线饰品需经过名称规范化收录后才会生成价格。 |
-
-## 下一步
-
-- 在[价格来源](ref:docs.page:customization.price-sources)中调整各市场默认选用的上游来源。
-- 在[价格与数据接口](ref:docs.page:api.prices-and-data)中通过 API 读取单件或批量价格。
+- 跳过 `delisted_at` 有值的行。即使来源被选中，也可能只剩下架前的价格。
+- 金额或数量为 `null` 表示缺少数据。如果 `is_quantity_minimum=true`，数量只代表下限。
+- 若 `markets` 为空，先取消筛选。遇到 `404` 时，核对游戏和[饰品名称](ref:api.operation:market_hash_names_market_hash_names_get)。

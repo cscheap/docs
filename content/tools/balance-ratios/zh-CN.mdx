@@ -1,36 +1,21 @@
 ---
 title: "挂刀比例"
-description: "筛选从第三方市场买入并到 Steam 出售换取余额比例较低的 CS2 饰品，支持按市场、日成交量与报价时效过滤。"
-sourceDigest: "43b50e4154eb6f762f040a0b3484d4c19c4a006c88e0c6df217c5df8e9c78200"
+description: "估算从第三方市场买入饰品再到 Steam 卖出时，换得每单位余额需要花多少钱。"
+sourceDigest: "c2aefad4a29507d1ddda620d0586d6a46ef78093b473d392260d816fa627b2ee"
 ---
 
-**挂刀比例**按“第三方市场买入成本与 Steam 社区市场出售到手余额之比”对 CS2 饰品排序。你可以在[控制台](https://cs.cheap/zh-CN/dashboard/balance-ratio)查询每 5 分钟重建的实时快照，或在 [Playground](https://cs.cheap/zh-CN/playground/balance-ratio) 查看免费延迟数据。
+挂刀比例等于饰品买入成本除以在 Steam 卖出后预计到账的余额。换得相同的余额，比例越低，成本越低。
 
-## 比例计算口径
+例如，花 80 元买入一件饰品，卖出后预计到账 100 元 Steam 余额，挂刀比例就是 `0.8`。饰品可交易前价格可能变化，挂单后也未必能马上卖出。
 
-- **买入成本（`buy.amount`）**：在你勾选的第三方市场中，各市场选用在售报价经购买费率链算出的最低成本。
-- **Steam 到手余额（`steam.received_amount`）**：Steam 社区市场选用在售报价经出售费率链扣除手续费后计入 Steam 余额的金额。
-- **挂刀比例（`ratio`）**：买入成本除以 Steam 到手余额（内部先以 CNY 相除，保留 8 位小数）。比例低于 `1` 表示换得的 Steam 余额比面值便宜。
+## 筛选饰品
 
-在实时模式下，若你的账号处于 Standard 或 Pro 档位，买入侧和 Steam 侧都会自动应用你的[个人市场费率](ref:docs.page:customization.market-fees)与[个人来源顺序](ref:docs.page:customization.price-sources)。
+1. 打开[挂刀比例](https://cs.cheap/zh-CN/playground/balance-ratio)，勾选你能买入的市场。每件饰品取所选市场中最低的买入成本。
+2. 设置买入成本区间和 Steam 过去 24 小时的最低成交量，点击“查询”。
+3. 对照比例和成交量。如果没有结果，放宽价格区间或降低成交量门槛。
 
-## 筛选与查询条件
+## 核对时效和用量
 
-打开页面不会自动发起请求。设置好以下筛选条件后，点击**查询**：
+免费模式使用延迟数据和官方设置。在[控制台](https://cs.cheap/zh-CN/dashboard/balance-ratio)的实时模式下，可以限制报价时效。查询、排序、翻页或调整每页条数，每次成功获取实时结果都用掉 1 次[页面额度](ref:docs.page:account.plans-and-billing)。
 
-| 筛选项 | 作用 |
-| --- | --- |
-| **市场** | 选择 1 到 40 个第三方买入市场（默认勾选 `BUFF`、`UUYP` 和 `C5GAME`）。 |
-| **日成交** | Steam 社区市场近 24 小时最低成交件数（`min_sold_24h`）。 |
-| **货币与买入成本区间** | 展示币种，以及按展示金额过滤的最低或最高买入成本。 |
-| **报价时效** | 限制买入侧和 Steam 侧报价的最大年龄（仅实时模式可用，免费延迟模式固定为不限）。 |
-
-## 实时额度与免费模式
-
-- **实时模式**：读取每 5 分钟重建的快照。每次点击查询、排序、翻页或修改每页条数计 1 次 `balance_ratio_query` 额度（Free 每 UTC 日 50 次，Hobby、Standard、Pro 每 31 天账期分别为 25,000、50,000、250,000 次）。
-- **免费模式**：读取 2 到 4 小时前的延迟快照，采用官方费率与官方来源顺序，不消耗额度。可在右上角在 `Free` 与 `Trial`（或你的档位）间切换，图标水位显示剩余次数。
-
-## 下一步
-
-- 在[市场费率](ref:docs.page:customization.market-fees)中配置你自己的购买与出售费率链。
-- 在[价格与数据接口](ref:docs.page:api.prices-and-data)中通过 [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) 接口读取挂刀列表。
+Standard 和 Pro 的实时结果会在买入市场和 Steam 两端应用你的[市场费率](ref:docs.page:customization.market-fees)和[来源顺序](ref:docs.page:customization.price-sources)。通过 API 计算时，参见 [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get)。

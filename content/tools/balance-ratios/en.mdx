@@ -1,35 +1,20 @@
 ---
 title: "Balance ratios"
-description: "Find CS2 items with the lowest buy-to-Steam-balance ratio and filter by market, daily volume, and quote age."
+description: "Estimate the cost of adding funds to your Steam balance by buying a skin elsewhere and selling it on Steam."
 ---
 
-**Balance ratios** ranks CS2 items by what Steam balance costs when you buy a skin on a third-party market and sell it on the Steam Community Market. Open it in the [dashboard](https://cs.cheap/en/dashboard/balance-ratio) for live snapshots or in the [playground](https://cs.cheap/en/playground/balance-ratio) for free delayed data.
+The ratio is the cost of buying a CS2 skin divided by the Steam balance you expect to receive after fees. A lower ratio means a lower cost for the same amount of balance.
 
-## How the ratio is calculated
+For example, paying $8 for a skin that nets $10 in Steam balance gives a ratio of `0.8`. The price can change before you can sell, and a listing may take time to sell.
 
-- **Buy cost (`buy.amount`)**: The lowest fee-adjusted buy cost among your selected third-party markets.
-- **Steam net proceeds (`steam.received_amount`)**: What selling at the selected Steam Community Market listing price credits to your Steam balance after Steam's seller fee.
-- **Ratio (`ratio`)**: `buy.amount` divided by `steam.received_amount` (computed in CNY before currency conversion). A ratio below `1` means the Steam balance costs less than its face value.
+## Find items
 
-On the Standard and Pro plans in live mode, both the buy markets and Steam use your [personal market fees](ref:docs.page:customization.market-fees) and [personal source order](ref:docs.page:customization.price-sources).
+1. Open [Balance ratios](https://cs.cheap/en/playground/balance-ratio) and choose the markets where you can buy. Each row uses the lowest buy cost among them.
+2. Set a spending range and minimum Steam sales volume over the past 24 hours. Click **Search**.
+3. Compare the ratio and volume. If the list is empty, widen the price range or lower the sales threshold.
 
-## Filter and query items
+## Check freshness and usage
 
-Opening the page does not run a query automatically. Adjust your filters and click **Search**:
+Free mode uses delayed data and official settings. In the [dashboard](https://cs.cheap/en/dashboard/balance-ratio), live mode lets you limit quote age. Searching, sorting, changing pages, or changing the page size uses one [query](ref:docs.page:account.plans-and-billing) each time live results load successfully.
 
-| Filter | What it controls |
-| --- | --- |
-| **Markets** | From 1 to 40 third-party buy markets (defaults to `BUFF`, `UUYP`, and `C5GAME`). |
-| **24h sold** | Minimum daily sales volume on the Steam Community Market (`min_sold_24h`). |
-| **Currency and buy bounds** | Display currency and optional minimum or maximum `buy.amount`. |
-| **Quote age** | Maximum age of buy and Steam quotes (`max_buy_age_seconds` / `max_steam_age_seconds`). Available in live mode only. |
-
-## Live quota vs free delayed mode
-
-- **Live mode** reads a snapshot rebuilt every 5 minutes. Every search, sort, page change, or page-size change counts 1 query against your `balance_ratio_query` quota (50 per UTC day on Free, 25,000 on Hobby, 50,000 on Standard, and 250,000 on Pro per 31-day usage period).
-- **Free delayed mode** reads a snapshot from 2 to 4 hours ago with official fees and official source order, and does not consume quota. Switch between `Free` and `Trial` (or your plan) in the top bar, where the icon fill shows remaining quota.
-
-## Next steps
-
-- Customize the fees used in live mode in [Market fees](ref:docs.page:customization.market-fees).
-- Call [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) from your code in [Prices and data API](ref:docs.page:api.prices-and-data).
+On Standard and Pro, live results use your [market fees](ref:docs.page:customization.market-fees) and [source order](ref:docs.page:customization.price-sources) for both the purchase market and Steam. For the same calculation in code, see [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get).

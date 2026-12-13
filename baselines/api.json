@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "project": "api",
   "repository": "https://github.com/senjianlu/cscheap-api",
-  "ref": "refs/heads/master",
-  "commit": "f6073ac0912ed93107e7eb5524ea4ae731246567",
-  "capturedOn": "2026-12-10",
+  "ref": "refs/heads/preview",
+  "commit": "ed526e25e0ffd5741fa8d8188c41c098471d9929",
+  "capturedOn": "2026-12-13",
   "verification": "remote-ref-matches-local-head",
   "documentationReview": "reviewed"
 }

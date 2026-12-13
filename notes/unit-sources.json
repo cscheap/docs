@@ -11,7 +11,8 @@
     "api"
   ],
   "api.overview": [
-    "api"
+    "api",
+    "frontend"
   ],
   "api.prices-and-data": [
     "api"

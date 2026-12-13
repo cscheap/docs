@@ -1,52 +1,30 @@
 ---
-title: "Обзор API"
-description: "Узнайте базовый адрес, правила авторизации по ключу, формат JSON-конверта, типы данных и основные операции API cs.cheap."
-sourceDigest: "5162f806a9c6eb4059a7bc20a390f1e7d60ee4f6c3441759d4639beaa2387907"
+title: "Первый запрос к API"
+description: "Проверьте API-ключ и остаток кредитов с помощью бесплатного запроса."
+sourceDigest: "1baa5a033b24ba143c16fda0a8ff0ed70e0ea8c61662698c3f76ac8a8e441e12"
 ---
 
-API cs.cheap предоставляет цены скинов, курс баланса Steam, расчёты комиссий и данные аккаунта по HTTPS на базовом адресе `https://api.cs.cheap` (без префикса версии).
+Начните с [`GET /me`](ref:api.operation:read_me_me_get). Запрос доступен на любом тарифе и не расходует кредиты. Базовый адрес API — `https://api.cs.cheap`.
 
-## Аутентификация
+## 1. Скопируйте ключ
 
-Для операций с ценами, аккаунтом и личными настройками передавайте API-ключ в заголовке `Authorization`:
+[Подтвердите почту](ref:docs.page:account.manage-account), затем откройте [«Обзор»](https://cs.cheap/ru/dashboard) и скопируйте API-ключ. Не передавайте ключ другим людям.
+
+## 2. Запросите остаток кредитов
+
+Выполните команды в Bash. Когда появится приглашение, вставьте ключ и нажмите Enter. Введённый ключ не отображается. Следующие примеры запускайте в том же сеансе.
 
 ```bash
-curl 'https://api.cs.cheap/me' \
-  --header "Authorization: Bearer $CSCHEAP_API_KEY"
+read -r -s -p 'API key: ' CSCHEAP_API_KEY
+echo
+curl -i 'https://api.cs.cheap/me' \
+  -H "Authorization: Bearer $CSCHEAP_API_KEY"
 ```
 
-Операции каталогов, статуса и метаданных (`GET /market-hash-names`, `GET /websites`, `GET /currencies`, `GET /status`, `GET /health`, `GET /config`, `GET /endpoints`) открыты и не требуют ключа.
+## 3. Проверьте ответ
 
-## Формат ответа и типы данных
+При `200` найдите тариф в `data.tier` и остаток кредитов в `data.credit.remaining`. При `401` проверьте, что ключ действующий, а в заголовке есть `Bearer`. Если вы только что создали аккаунт и получили `404`, подождите около минуты и повторите запрос после синхронизации. Другие случаи описаны в разделе [«Лимиты и ошибки»](ref:docs.page:api.limits-and-errors).
 
-Все JSON-операции возвращают конверт с полем `data` или `error`, а также блок `meta`:
+Большинство ответов JSON содержат `meta` и либо `data`, либо `error`. Для поддержки сохраните `meta.request_id` или заголовок `X-Request-ID`. [`GET /health`](ref:api.operation:health_health_get) возвращает только объект со статусом. У файлов для скачивания свой формат.
 
-```json
-{
-  "data": {},
-  "meta": {
-    "request_id": "req_example",
-    "billable": true,
-    "credit": { "cost": 1, "remaining": 998 }
-  }
-}
-```
-
-- **Идентификатор запроса**: `meta.request_id` совпадает с заголовком `X-Request-ID`. Сохраняйте его при обращении в поддержку.
-- **Десятичные строки**: суммы, курсы валют и коэффициенты передаются строками (например, `"13.95"`) для сохранения точности.
-- **Время и пустые значения**: все метки времени указаны в UTC в формате ISO 8601. Не заменяйте значения `null` на `0`.
-- **Файловые ответы**: [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) и [`GET /market-hash-names`](ref:api.operation:market_hash_names_market_hash_names_get) отдают сжатый gzip JSON-документ напрямую, а данные о списании кредитов передают в заголовках `X-Billable`, `X-Credit-Cost` и `X-Credit-Remaining`.
-
-## Основные операции
-
-| Категория | Операции |
-| --- | --- |
-| **Цены и курс баланса** | [`GET /prices`](ref:api.operation:get_item_prices_prices_get), [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post), [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get), [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) |
-| **Открытые каталоги** | [`GET /market-hash-names`](ref:api.operation:market_hash_names_market_hash_names_get), [`GET /websites`](ref:api.operation:list_websites_websites_get), [`GET /websites/{code}/fee-schedule`](ref:api.operation:get_website_fee_schedule_websites__code__fee_schedule_get), [`GET /currencies`](ref:api.operation:list_public_currencies_currencies_get) |
-| **Личные источники и комиссии** | [`GET /price-sources`](ref:api.operation:list_price_sources_price_sources_get), [`GET /fee-workspace`](ref:api.operation:get_fee_workspace_fee_workspace_get), [`GET /calculation-chains`](ref:api.operation:list_calculation_chains_calculation_chains_get), [`GET /me/currencies`](ref:api.operation:list_my_currencies_me_currencies_get) |
-| **Аккаунт и статус** | [`GET /me`](ref:api.operation:read_me_me_get), [`GET /status`](ref:api.operation:status_status_get), [`GET /health`](ref:api.operation:health_health_get), [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) |
-
-## Дальнейшие шаги
-
-- Изучите одиночные, пакетные и полные выгрузки цен в разделе [API цен и данных](ref:docs.page:api.prices-and-data).
-- Проверьте ограничения частоты, стоимость запросов и коды ошибок в разделе [Лимиты и ошибки](ref:docs.page:api.limits-and-errors).
+Теперь можно [запросить цены](ref:docs.page:api.prices-and-data). По завершении выполните `unset CSCHEAP_API_KEY`.

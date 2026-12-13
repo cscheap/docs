@@ -1,48 +1,25 @@
 ---
 title: "市场费率"
-description: "对比 100 USD 在各市场的费后到手金额，并在控制台或通过 API 搭建与绑定个人计算链。"
-sourceDigest: "29e7c9959e1d0d2b204f6890810026907de429f4ede21ceae140782e5f9bfbea"
+description: "对比不同市场的手续费，并为单个市场设置自己的计算规则。"
+sourceDigest: "43ea44203e54f46085786a4f0ea4c649f72440e4ac7bdab2f0042e029b23f3e9"
 ---
 
-**市场费率**展示 100 USD 经过各市场的购买、出售、提现费率后剩余多少，并支持搭建你自己的费率计算链。你可以在[控制台](https://cs.cheap/zh-CN/dashboard/fee)打开它。
+打开[市场费率](https://cs.cheap/zh-CN/dashboard/fee)，用 100 美元的试算结果比较各市场的手续费。Standard 和 Pro 支持为充值、出售和提现分别保存个人规则。
 
-## 档位要求与生效范围
+## 修改一项费率
 
-| 操作 | 所需档位 |
-| --- | --- |
-| 查看市场费率矩阵与官方计算链明细 | 所有已登录账号（Free、Hobby、Standard、Pro） |
-| 新建、编辑、保存并适用个人计算链、算子与个人货币 | **Standard** 或 **Pro** |
+1. 选择市场和用途。例如，要调整提现到手金额，就选该市场的提现一栏。
+2. 查看计算链。每一步都用来计算手续费或换算币种。复制已有的计算链，修改步骤后先预览结果。
+3. 保存新版本，再将它应用到这个用途。要撤销更改，恢复官方设置即可。
 
-在 Standard 或 Pro 档位下，你绑定的个人费率链会在费率工作台、[挂刀比例](ref:docs.page:tools.balance-ratios)实时模式，以及携带 `fee=personal` 参数的 API 请求（[`GET /prices`](ref:api.operation:get_item_prices_prices_get)、[`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post)、[`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get)）中生效。
+计算链 `0` 表示免手续费。费率未知时，对应金额可能为 `null`。
 
-<Callout type="info">
-当你的档位低于 Standard（处于 Free 或 Hobby）时，已保存的个人费率会**暂停**：设置完好保留在账号中，但所有计算恢复按官方费率执行，重新开通 Standard 或 Pro 后自动恢复生效。
-</Callout>
+## 个人费率在哪些地方生效
 
-## 阅读矩阵与编辑计算链
+实时[挂刀比例](ref:docs.page:tools.balance-ratios)会使用个人费率。[价格查询](ref:docs.page:tools.price-lookup)使用官方费率。回到 Free 或 Hobby 后，个人规则保留，但暂停生效。
 
-每个市场包含三个用途槽位：**购买成本**（`deposit`）、**出售到账**（`sale`）和**提现到手**（`withdraw`）。绑定到内置链 `0` 表示明确无手续费，槽位为空（`null`）表示费率未知（绝不代表免费）。
+## 通过 API 更新绑定
 
-一条**计算链**是有序的步骤列表，每一步计算后四舍五入保留 8 位小数：
+从[费率工作台](ref:api.operation:get_fee_workspace_fee_workspace_get)读取 `personal_sequence`。[绑定计算链](ref:api.operation:put_website_calculation_chain_binding_website_calculation_chain_bindings__website_code___purpose__put)时，把它作为 `expected_sequence` 传入。遇到 `409` 时，先重新读取绑定并核对变化。
 
-| 步骤类型 | 作用 |
-| --- | --- |
-| **费用算子** | 按比例乘除（`mul`、`div`），或按指定币种加减固定金额（`add`、`sub`）。 |
-| **换汇算子** | 按官方对 USD 参考汇率自动换算（`auto`），或按固定汇率（`rate`）转换币种。 |
-| **换汇组** | 对同一货币对执行多条换汇算子，取成功结果中的最小值（`min`）、最大值（`max`）或平均值（`avg`）。 |
-
-在控制台点击任意单元格即可查看每步明细、基于现有链创建副本、保存新版本、适用到市场用途或改用官方费率。
-
-## 通过 API 管理个人费率
-
-所有费率接口均免费（`0` 点数）。写入要求 Standard 或 Pro（否则返回 `403 subscription_required`），解除绑定恢复官方费率（`DELETE`）不限档位：
-
-1. 调用 [`GET /fee-workspace`](ref:api.operation:get_fee_workspace_fee_workspace_get) 读取工作台状态及各槽位的 `personal_sequence` 与 `official_sequence`。
-2. 调用 [`GET /calculation-chains/search`](ref:api.operation:search_calculation_chains_calculation_chains_search_get) 搜索链、[`POST /calculation-chains/{calculation_chain_id}/fork`](ref:api.operation:fork_calculation_chain_calculation_chains__calculation_chain_id__fork_post) 复制链，或用 [`POST /calculation-chains/preview`](ref:api.operation:preview_calculation_chains_preview_post) 试算金额。
-3. 调用 [`PUT /website-calculation-chain-bindings/{website_code}/{purpose}`](ref:api.operation:put_website_calculation_chain_binding_website_calculation_chain_bindings__website_code___purpose__put) 绑定计算链，将槽位的 `personal_sequence` 作为 `expected_sequence` 传入（并发冲突时返回 `409 conflict`）。
-4. 调用 [`DELETE /website-calculation-chain-bindings/{website_code}/{purpose}`](ref:api.operation:delete_website_calculation_chain_binding_website_calculation_chain_bindings__website_code___purpose__delete) 移除个人绑定，恢复官方费率。
-
-## 下一步
-
-- 在[价格来源](ref:docs.page:customization.price-sources)中自定义各市场的报价来源顺位。
-- 在[价格与数据接口](ref:docs.page:api.prices-and-data)中使用 `fee=personal` 请求个人费后价格。
+所有档位都可以[移除绑定](ref:api.operation:delete_website_calculation_chain_binding_website_calculation_chain_bindings__website_code___purpose__delete)。要在[价格请求](ref:docs.page:api.prices-and-data)中使用个人费率，传入 `fee=personal`。

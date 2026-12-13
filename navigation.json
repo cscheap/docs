@@ -15,9 +15,9 @@
     },
     {
       "title": {
-        "en": "Page features",
-        "zh-CN": "页面工具",
-        "ru": "Функции страниц"
+        "en": "Tools",
+        "zh-CN": "工具",
+        "ru": "Инструменты"
       },
       "icon": "compass",
       "pages": [
@@ -29,7 +29,7 @@
     {
       "title": {
         "en": "Customization",
-        "zh-CN": "自定义设置",
+        "zh-CN": "自定义",
         "ru": "Персонализация"
       },
       "icon": "sliders-horizontal",
@@ -52,9 +52,9 @@
     },
     {
       "title": {
-        "en": "API reference",
-        "zh-CN": "API 参考",
-        "ru": "Справочник API"
+        "en": "API",
+        "zh-CN": "API",
+        "ru": "API"
       },
       "icon": "code-xml",
       "pages": [

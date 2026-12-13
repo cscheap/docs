@@ -1,54 +1,40 @@
 ---
-title: "限速、计费与错误"
-description: "查阅各接口在不同档位下的速率限制与点数费用，了解何时扣费，以及如何处理 HTTP 错误码与重试。"
-sourceDigest: "ccc7c1df3eb68b8f4be89655c466fe4335589284356c4af48590c30510329fad"
+title: "限速与错误处理"
+description: "查阅 API 请求的点数费用和速率限制，判断失败后该修正请求还是等待重试。"
+sourceDigest: "90a3cf0baf18f0650439ce9ad6c27098986eeecb4400b7623b2a6d730d24af59"
 ---
 
-所有受计量的 API 接口均按账号执行 60 秒固定窗口限速，且仅在请求成功（`200`）而当前订阅档位未包含该接口时扣除点数。
+API 按账号和接口分别限速，每个固定窗口为 60 秒。套餐包含的请求仍然占用限速次数。
 
-## 各档位限速与点数费用
+## 每 60 秒可请求次数
 
-**Pro** 档位享有完整的声明限速，**Free**、**Hobby** 与 **Standard** 档位享有 Pro 限额的 1/4（向上取整，至少为 1）。
+| 接口 | 费用（点） | Free、Hobby、Standard | Pro |
+| --- | --- | --- | --- |
+| [`GET /prices`](ref:api.operation:get_item_prices_prices_get) | 1 | 30 | 120 |
+| [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) | 每 100 项 1 点 | 5 | 20 |
+| [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) | 10 | 1 | 2 |
+| [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) | 20 | 8 | 30 |
 
-| 接口 | 计费时的点数消耗 | 免扣点档位 | 速率限制（Pro） | 速率限制（Free / Hobby / Standard） |
-| --- | --- | --- | --- | --- |
-| [`GET /prices`](ref:api.operation:get_item_prices_prices_get) | 每次请求 1 点 | **Standard**、**Pro** | 120 次 / 60 秒 | 30 次 / 60 秒 |
-| [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) | 每 100 个名称 1 点 | **Standard**、**Pro** | 20 次 / 60 秒 | 5 次 / 60 秒 |
-| [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) | 每次 `200` 响应 10 点（`304` 为 0） | **Pro** | 2 次 / 60 秒 | 1 次 / 60 秒 |
-| [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get) | 每次请求 20 点 | **Pro** | 30 次 / 60 秒 | 8 次 / 60 秒 |
-| 账号、费率、来源与公开目录接口 | 0 点 | 全部档位 | 不限 | 不限 |
+Standard 包含单件和批量价格查询，Pro 包含全部四项。程序可从 [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) 读取分档限速 `rate_limit_by_tier` 和免扣点起始档位 `included_from`。
 
-你可以随时调用 [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) 获取机器可读的费用、免扣点档位（`included_from`）与分档限速表（`rate_limit_by_tier`）。
+## 什么时候扣点
 
-## 哪些情况会扣费
+- 套餐未包含的接口返回 `200` 就会扣点，即使筛选后没有报价。失败请求和 `304` 不扣点。`304` 和 `402` 都占用限速次数。
+- 按批扣点时，不足 100 项也按一组计。101 个名称扣 2 点，重复和未知名称都计入。分页时按生效的 `limit` 计费，默认 100，最高 1,000。末页不足一页也按这个值计算。
+- 扣点后，实际费用见 `meta.credit.cost`，文件下载则查看响应头 `X-Credit-Cost`。
 
-- **扣费**：当前档位低于该接口的免扣点档位，且接口返回 `200`（包括筛选后 `markets` 数组为空的 `200` 响应，以及批量查询中的重复名称或未知名称）。
-- **不扣费**：带 `If-None-Match` 且返回 `304 Not Modified` 的导出请求，以及任何失败的请求（`4xx` 或 `5xx`）。注意：`304` 与 `402` 响应仍计入 60 秒限速窗口。
+## 按错误码处理
 
-## 限速响应头（`429`）
+程序应根据 `error.code` 判断原因。`error.message` 的文字可能变化。
 
-触发速率限制时，接口返回 `429 rate_limited` 及以下响应头：
-
-- `Retry-After` 与 `RateLimit-Reset`：距离当前 60 秒窗口重置还需等待的秒数。
-- `RateLimit-Limit` 与 `RateLimit-Remaining`：你当前档位的窗口上限与剩余可用次数。
-
-## 错误码与重试策略
-
-请在代码中根据稳定的 `error.code` 做分支处理，不要依赖英文 `error.message`：
-
-| 状态码 | `error.code` | 含义与处理方式 |
+| HTTP | `error.code` | 处理方式 |
 | --- | --- | --- |
-| `400` | `validation_error`、`invalid_cursor` | 费率引用了不可用的对象（见 `details.missing`），或批量分页 `cursor` 被篡改。修正请求参数。 |
-| `401` | `auth_missing`、`auth_invalid` | 缺少或使用了无效的 Bearer 密钥。请在[账号与设置](ref:docs.page:account.manage-account)核对当前密钥。 |
-| `402` | `credit_insufficient` | 点数不足。请充值点数或升级套餐，切勿立即循环重试。 |
-| `403` | `subscription_required`、`forbidden`、`user_identity_required` | 保存个人费率或来源顺序需要 Standard 或 Pro 档位，或该接口仅限其他内部角色调用。 |
-| `404` | `resource_not_found` | 请求的饰品、市场或记录不存在。 |
-| `409` | `conflict` | `expected_sequence` 已过期，或要废弃的计算链仍被绑定。重新读取最新状态后再试。 |
-| `422` | `validation_error`、`unsupported_currency` | 参数或请求体字段不满足约束（见 `details.errors`），或币种代码不受支持。 |
-| `429` | `rate_limited` | 按 `Retry-After` 给出的秒数等待后再重试。 |
-| `500` / `503` | `internal_error`、`dependency_unavailable` | 上游服务暂时不可用或快照尚未就绪。请使用带随机抖动的指数退避重试。 |
-
-## 下一步
-
-- 在[套餐与计费](ref:docs.page:account.plans-and-billing)中查看四档订阅与点数包说明。
-- 在 [API 概览](ref:docs.page:api.overview)中浏览全部接口入口。
+| `400` | `invalid_cursor`、`validation_error` | 原样传回游标，或检查 `error.details.missing` 列出的引用。 |
+| `401` | `auth_missing`、`auth_invalid` | [核对密钥](ref:docs.page:api.overview)和认证请求头。 |
+| `402` | `credit_insufficient` | 先检查[剩余点数和套餐权益](ref:docs.page:account.plans-and-billing)，点数足够后再试。 |
+| `403` | `subscription_required`、`forbidden`、`user_identity_required` | 核对档位和密钥权限。 |
+| `404` | `resource_not_found` | 核对名称或 ID。 |
+| `409` | `conflict` | 重新读取当前状态，核对改动后再提交。 |
+| `422` | `validation_error`、`unsupported_currency` | 修正 `error.details.errors` 列出的字段，或改用支持的币种。 |
+| `429` | `rate_limited` | 等待 `Retry-After` 指定的秒数后再试。 |
+| `500`、`503` | `internal_error`、`dependency_unavailable` | 读取失败时逐次延长重试间隔。写入失败时先检查是否已经生效。 |

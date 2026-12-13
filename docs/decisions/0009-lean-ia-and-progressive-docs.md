@@ -1,5 +1,7 @@
 # 0009：重构对外文档信息架构——对齐 SaaS 工具优先定位，38 页精简至 12 页，收敛 API 文档长度
 
+> 2026-12-13 更新。入门顺序、篇幅约束、外部调研结论和部分重定向已由 [0010](0010-first-results.md) 修订。下文记录当时的方案。
+
 状态：2026-12-10 用户裁决并实施。取代 [2026-11-06 文档阅读路径重构](../references/2026-11-06-documentation-redesign.md) 的 7 组 38 页结构；更新 [写作规范](../architecture/writing-guide.md) 与 [用户文档目录](../architecture/information-architecture.md)。[ADR 0008](0008-cloudflare-pipeline-migration.md) 的管线交付模型与 [ADR 0007](0007-openapi-rendered-reference-and-writing-rules.md) 第 5、6 条的机器检查机制继续有效。
 
 ## 背景

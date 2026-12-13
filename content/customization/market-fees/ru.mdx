@@ -1,48 +1,25 @@
 ---
 title: "Комиссии рынков"
-description: "Сравнивайте остаток от 100 USD после комиссий площадок и настраивайте собственные цепочки расчёта в панели или через API."
-sourceDigest: "29e7c9959e1d0d2b204f6890810026907de429f4ede21ceae140782e5f9bfbea"
+description: "Сравните комиссии и задайте свой способ расчёта для отдельной площадки."
+sourceDigest: "43ea44203e54f46085786a4f0ea4c649f72440e4ac7bdab2f0042e029b23f3e9"
 ---
 
-Раздел **Комиссии рынков** показывает, сколько остаётся от 100 USD после комиссий каждой площадки на пополнение, продажу и вывод, а также позволяет собирать собственные цепочки расчёта. Откройте его в [панели управления](https://cs.cheap/ru/dashboard/fee).
+Откройте [«Комиссии рынков»](https://cs.cheap/ru/dashboard/fee) и сравните расчёты для 100 долларов. На тарифах Standard и Pro можно сохранить свои правила для пополнения, продажи и вывода.
 
-## Доступ по тарифам и область применения
+## Измените одну комиссию
 
-| Действие | Требуемый тариф |
-| --- | --- |
-| Просмотр матрицы комиссий и официальных цепочек | Любой авторизованный аккаунт (Free, Hobby, Standard, Pro) |
-| Сохранение и применение личных цепочек, операторов и валют | **Standard** или **Pro** |
+1. Выберите площадку и действие. Например, чтобы изменить расчёт суммы к выводу, выберите вывод средств.
+2. Изучите цепочку расчёта. На каждом шаге применяется комиссия или меняется валюта. Скопируйте цепочку, измените шаг и проверьте результат.
+3. Сохраните новую версию и примените её к выбранному действию. Чтобы отменить изменение, верните официальную настройку.
 
-На тарифах Standard и Pro ваши привязанные цепочки действуют в рабочем пространстве комиссий, в актуальном режиме раздела [Курс баланса Steam](ref:docs.page:tools.balance-ratios) и в запросах к API с параметром `fee=personal` ([`GET /prices`](ref:api.operation:get_item_prices_prices_get), [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post), [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get)).
+Цепочка `0` означает, что комиссии нет. Если комиссия неизвестна, сумма может иметь значение `null`.
 
-<Callout type="info">
-Ниже тарифа Standard (на Free и Hobby) сохранённые личные цепочки **приостановлены**: они остаются в аккаунте, но все расчёты выполняются по официальным комиссиям до возврата на Standard или Pro.
-</Callout>
+## Где действуют настройки
 
-## Чтение матрицы и сборка цепочек
+При расчёте [курса баланса Steam](ref:docs.page:tools.balance-ratios) по актуальным данным действуют ваши комиссии. В [поиске цен](ref:docs.page:tools.price-lookup) используются официальные комиссии. На Free и Hobby ваши правила сохраняются, но не применяются.
 
-Для каждой площадки предусмотрены три слота назначения: **покупка** (`deposit`), **продажа** (`sale`) и **вывод** (`withdraw`). Привязка к цепочке `0` означает нулевую комиссию, а пустой слот (`null`) означает, что комиссия неизвестна (не бесплатно).
+## Как изменить привязку через API
 
-**Цепочка расчёта** состоит из упорядоченных шагов с округлением до 8 знаков после запятой на каждом шаге:
+Получите `personal_sequence` в [рабочей области комиссий](ref:api.operation:get_fee_workspace_fee_workspace_get). При [привязке цепочки](ref:api.operation:put_website_calculation_chain_binding_website_calculation_chain_bindings__website_code___purpose__put) передайте это значение как `expected_sequence`. При `409` заново запросите привязку и проверьте изменения.
 
-| Тип шага | Действие |
-| --- | --- |
-| **Оператор комиссии** | Умножает или делит на коэффициент (`mul`, `div`), либо прибавляет или вычитает фиксированную сумму в указанной валюте (`add`, `sub`). |
-| **Оператор конвертации** | Переводит валюту по официальному курсу к USD (`auto`) или по фиксированному курсу (`rate`). |
-| **Группа конвертации** | Выполняет несколько операторов для одной валютной пары и выбирает `min`, `max` или `avg`. |
-
-Нажмите на любую ячейку в панели управления, чтобы посмотреть детали расчёта, создать копию цепочки, сохранить новую версию, применить её к слоту или вернуть официальные комиссии.
-
-## Управление комиссиями через API
-
-Все операции комиссий бесплатны (`0` кредитов). Запись требует тарифа Standard или Pro (иначе возвращается `403 subscription_required`), а сброс привязки через `DELETE` доступен на любом тарифе:
-
-1. Прочитайте рабочее пространство и текущие номера `sequence` через [`GET /fee-workspace`](ref:api.operation:get_fee_workspace_fee_workspace_get).
-2. Найдите или скопируйте цепочку через [`GET /calculation-chains/search`](ref:api.operation:search_calculation_chains_calculation_chains_search_get) и [`POST /calculation-chains/{calculation_chain_id}/fork`](ref:api.operation:fork_calculation_chain_calculation_chains__calculation_chain_id__fork_post), либо проверьте расчёт через [`POST /calculation-chains/preview`](ref:api.operation:preview_calculation_chains_preview_post).
-3. Привяжите цепочку к слоту через [`PUT /website-calculation-chain-bindings/{website_code}/{purpose}`](ref:api.operation:put_website_calculation_chain_binding_website_calculation_chain_bindings__website_code___purpose__put), передав `personal_sequence` в поле `expected_sequence` (при конфликте вернётся `409 conflict`).
-4. Верните официальную комиссию с помощью [`DELETE /website-calculation-chain-bindings/{website_code}/{purpose}`](ref:api.operation:delete_website_calculation_chain_binding_website_calculation_chain_bindings__website_code___purpose__delete).
-
-## Дальнейшие шаги
-
-- Настройте приоритет поставщиков котировок в разделе [Источники цен](ref:docs.page:customization.price-sources).
-- Передавайте `fee=personal` при запросе цен в разделе [API цен и данных](ref:docs.page:api.prices-and-data).
+[Удалить привязку](ref:api.operation:delete_website_calculation_chain_binding_website_calculation_chain_bindings__website_code___purpose__delete) можно на любом тарифе. Чтобы учесть свои комиссии в [запросе цен](ref:docs.page:api.prices-and-data), передайте `fee=personal`.
