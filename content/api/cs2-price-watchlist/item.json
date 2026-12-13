@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "api.cs2-price-watchlist",
+  "slug": "api/cs2-price-watchlist",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "draft",
+      "by": "codex",
+      "at": "2026-12-13T13:43:14Z",
+      "note": "用 Python 批量更新关注列表并保留重复条目"
+    },
+    {
+      "stage": "reviewed",
+      "by": "codex",
+      "at": "2026-12-13T13:45:11Z",
+      "note": "核对三语正文、接口契约、费用及本地示例输出"
+    },
+    {
+      "stage": "published",
+      "by": "codex",
+      "at": "2026-12-13T13:45:11Z",
+      "note": "按用户授权，随文档频道发布三语操作指南"
+    }
+  ],
+  "data": {
+    "kind": "how-to"
+  },
+  "updatedAt": "2026-12-13T13:45:11Z"
+}

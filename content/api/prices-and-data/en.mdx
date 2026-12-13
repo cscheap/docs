@@ -19,6 +19,8 @@ curl -G 'https://api.cs.cheap/prices' \
 
 Read [quotes](ref:docs.page:tools.price-lookup) in `data.markets`. Parse amounts as decimal strings and keep `null` distinct from zero.
 
+[Compare buy costs on Steam and other markets](ref:docs.page:api.cs2-skin-price-api) after deposit fees.
+
 ## A list of names or a page
 
 Send up to 1,000 names to [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post). Results in `data.items` follow request order. Duplicates count toward the cost.
@@ -34,6 +36,8 @@ To page through all priced items, start with `{"app_id":"730","limit":100}`. Omi
 
 On Standard and Pro, use `fee=personal` or `source_order=personal` for single, batch, and balance ratio queries. In a batch, put these fields in the JSON body.
 
+[Update a watchlist in Python](ref:docs.page:api.cs2-price-watchlist) to reuse quotes for duplicate names.
+
 ## A full snapshot
 
 [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) returns a gzip file. This command saves the headers and decompresses the file.
@@ -45,3 +49,5 @@ curl --fail --compressed -D prices.headers -o prices.new.json \
 ```
 
 Next time, send the saved `ETag` in `If-None-Match` for the same URL. On `304`, keep the previous file. Only replace it after a successful `200` download. Use `recommended_interval_seconds` from [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) to schedule checks.
+
+[Automate snapshot updates](ref:docs.page:api.cs2-price-feed) to keep the previous file if a download fails.

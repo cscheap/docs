@@ -1,0 +1,49 @@
+---
+title: "Отслеживание цен на скины CS2 в Python"
+seoTitle: "Цены на скины CS2 в Python через пакетный запрос API"
+description: "Обновите список наблюдения за один запрос, исключите дубликаты из расчёта стоимости и пропускайте уведомления при отсутствии цены."
+sourceDigest: "94bea69e9c2de295dda46ad642fad801018ef234c223b6d3e3dbbd611b6c6b3c"
+---
+
+Если предмет встречается в списке дважды, запросите его цену один раз и подставьте в обе строки. Пример выбирает наименьшую доступную стоимость покупки каждого предмета в долларах и выводит строки в исходном порядке.
+
+## Подготовьте список
+
+[Задайте API-ключ](ref:docs.page:api.overview) в Bash на сервере. В [пакетном запросе](ref:api.operation:batch_item_prices_prices_batch_post) можно передать до 1 000 названий. При оплате за запрос 101 название обойдётся в 2 кредита. Если удалить один дубликат, уйдёт 1 кредит. Неизвестные названия тоже [учитываются при расчёте](ref:docs.page:api.limits-and-errors).
+
+## Получите цены и сопоставьте их со списком
+
+Запустите пример в той же оболочке с Python 3. Для трёх строк достаточно отправить два названия. Когда будете подставлять свои названия из Steam, сохраните степень износа и префиксы вроде `StatTrak™`.
+
+```bash
+CSCHEAP_API_KEY="$CSCHEAP_API_KEY" python3 - <<'PY'
+import json, os
+from decimal import Decimal
+from urllib.request import Request, urlopen
+
+watch = ["Revolution Case", "Kilowatt Case", "Revolution Case"]
+body = {"app_id": "730", "side": "ask", "currency": "USD",
+        "market_hash_names": list(dict.fromkeys(watch))}
+request = Request("https://api.cs.cheap/prices/batch",
+                  data=json.dumps(body).encode(),
+                  headers={"Content-Type": "application/json",
+                           "Authorization": "Bearer " + os.environ["CSCHEAP_API_KEY"]})
+with urlopen(request, timeout=30) as response:
+    items = json.load(response)["data"]["items"]
+
+prices = {}
+for item in items:
+    costs = (Decimal(q["buy_amount"]) for q in item["markets"]
+             if q["source_status"] == "selected"
+             and q["delisted_at"] is None and q["buy_amount"] is not None)
+    prices[item["market_hash_name"]] = min(costs, default=None)
+for name in watch:
+    print(name, prices[name], sep="\t")
+PY
+```
+
+## Решите, когда отправлять уведомление
+
+Первая и третья строки должны совпасть. Если цена равна `None`, пропустите уведомление. Список `markets` может оказаться пустым из-за неизвестного названия или фильтров. Прежде чем менять порог, [проверьте один предмет](ref:docs.page:api.cs2-skin-price-api).
+
+Для длинного списка сначала удалите дубликаты, затем разбейте названия на группы до 1 000 в каждой. При `429` подождите столько секунд, сколько указано в `Retry-After`. Для всего каталога используйте [полный снимок цен](ref:docs.page:api.cs2-price-feed).

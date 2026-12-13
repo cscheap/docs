@@ -1,7 +1,7 @@
 ---
 title: "Запрос и экспорт цен"
 description: "Получите цены на один или несколько предметов либо обновите локальный снимок."
-sourceDigest: "bf42c400969982564f8829f81be48f95e6ce0ef009a56b609f33106ae9fcd723"
+sourceDigest: "bb534dd5278fd16dbb3e5730af5b6d262e6f70912b569593cf4ab04e00e69645"
 ---
 
 Перед запуском примеров [задайте ключ в Bash](ref:docs.page:api.overview) и проверьте [стоимость запросов](ref:docs.page:api.limits-and-errors). Для расчёта курса баланса Steam используйте [`GET /balance-ratios`](ref:api.operation:list_balance_ratios_balance_ratios_get).
@@ -20,6 +20,8 @@ curl -G 'https://api.cs.cheap/prices' \
 
 [Котировки](ref:docs.page:tools.price-lookup) находятся в `data.markets`. Суммы передаются строками с десятичными числами. Отличайте `null` от нуля.
 
+[Сравните стоимость покупки в Steam и на других площадках](ref:docs.page:api.cs2-skin-price-api) с учётом комиссии за пополнение.
+
 ## Список названий или страница
 
 В [`POST /prices/batch`](ref:api.operation:batch_item_prices_prices_batch_post) можно передать до 1 000 названий. Порядок в `data.items` совпадает с запросом. Повторы учитываются при расчёте стоимости.
@@ -35,6 +37,8 @@ curl 'https://api.cs.cheap/prices/batch' \
 
 На Standard и Pro в одиночных и пакетных запросах цен и при расчёте курса можно указать `fee=personal` или `source_order=personal`. В пакетном запросе передайте поля в теле JSON.
 
+Чтобы повторно использовать цену одного предмета, [обновите список наблюдения на Python](ref:docs.page:api.cs2-price-watchlist).
+
 ## Полный снимок
 
 [`GET /prices/export`](ref:api.operation:export_prices_prices_export_get) возвращает файл gzip. Команда сохраняет заголовки и распаковывает файл.
@@ -46,3 +50,5 @@ curl --fail --compressed -D prices.headers -o prices.new.json \
 ```
 
 При следующем запросе того же адреса передайте сохранённый `ETag` в `If-None-Match`. При `304` оставьте прежний файл. Заменяйте его только после успешной загрузки с кодом `200`. Интервал проверок указан в `recommended_interval_seconds` в ответе [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get).
+
+[Настройте обновление снимка](ref:docs.page:api.cs2-price-feed), чтобы сохранить прежний файл при сбое загрузки.

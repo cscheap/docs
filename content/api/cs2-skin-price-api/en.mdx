@@ -1,0 +1,39 @@
+---
+title: "CS2 skin price API"
+seoTitle: "CS2 skin price API for Steam, BUFF, and Skinport"
+description: "Look up a CS2 item by its Steam market hash name and compare buy costs in USD across markets, including deposit fees."
+---
+
+A lower listing price can cost more after you fund a market account. Use the cs.cheap API to compare the cost of buying the same Counter-Strike 2 item on Steam, BUFF, and Skinport.
+
+## 1. Look up one item in USD
+
+[Set your API key](ref:docs.page:api.overview) in Bash on your server. Keep the key out of browser code. A successful [single lookup](ref:api.operation:get_item_prices_prices_get) costs 1 credit when billed. [Check your plan](ref:docs.page:api.limits-and-errors) before you run it.
+
+Use `730` for CS2 and `ask` for sell listings. This example uses curl and jq to print the market code, buy cost in USD, and time the quote was last confirmed.
+
+```bash
+curl -fsSG 'https://api.cs.cheap/prices' \
+  -H "Authorization: Bearer $CSCHEAP_API_KEY" \
+  --data-urlencode 'app_id=730' \
+  --data-urlencode 'market_hash_name=Revolution Case' \
+  --data-urlencode 'side=ask' \
+  --data-urlencode 'currency=USD' |
+  jq -r '.data.markets[]
+    | select(.source_status == "selected" and .delisted_at == null)
+    | select(.buy_amount != null)
+    | [.market_code, .buy_amount, .fresh_at] | @tsv'
+```
+
+## 2. Compare the same amounts
+
+Compare the second column as decimal numbers. A listing of $10.00 with a 5% deposit fee on top would cost $10.50. A listing of $10.30 with no deposit fee would save you $0.20. These figures illustrate the calculation. The returned `buy_amount` already includes deposit fees.
+
+For a sale, request `side=bid` and compare `payout_amount` for cash after sale and withdrawal fees. A `null` payout is unknown. See [how to read a quote](ref:docs.page:tools.price-lookup).
+
+## 3. Check a missing market
+
+- For `404`, check the game and the [exact Steam name](ref:api.operation:market_hash_names_market_hash_names_get), including any exterior.
+- For `200` with no output, inspect `data.markets` before filtering. Even a selected quote may have been delisted. Check the [market codes](ref:api.operation:list_websites_websites_get) and the quote time before using an older price.
+
+To follow several items, [update a watchlist in Python](ref:docs.page:api.cs2-price-watchlist). For the full catalog, [sync a price feed](ref:docs.page:api.cs2-price-feed).

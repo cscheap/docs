@@ -1,0 +1,40 @@
+---
+title: "CS2 饰品价格 API"
+seoTitle: "CS2 饰品价格 API，比较 Steam、BUFF 和 Skinport 的买入成本"
+description: "用 Steam 市场名称查询 CS2 饰品报价，把不同市场含充值费的买入成本统一换算成美元再比较。"
+sourceDigest: "63664e9db39bef0fc6d469733a6547d705610db53d99d309d2acd38dbe0296c5"
+---
+
+挂价更低的饰品，算上充值费后可能反而更贵。用 cs.cheap 的 API 查一次，就能比较同一件 CS2 饰品在 Steam、BUFF 和 Skinport 的买入成本。
+
+## 1. 用美元查询一件饰品
+
+在服务器的 Bash 中[设置 API 密钥](ref:docs.page:api.overview)，避免把密钥写入浏览器代码。按量计费时，[单件查询](ref:api.operation:get_item_prices_prices_get)成功扣 1 点。运行前先[核对套餐权益](ref:docs.page:api.limits-and-errors)。
+
+用 `730` 指定 CS2，用 `ask` 查询在售报价。下面的命令用 curl 和 jq 输出三列，依次为市场代码、买入成本（美元）和上次确认报价的时间。
+
+```bash
+curl -fsSG 'https://api.cs.cheap/prices' \
+  -H "Authorization: Bearer $CSCHEAP_API_KEY" \
+  --data-urlencode 'app_id=730' \
+  --data-urlencode 'market_hash_name=Revolution Case' \
+  --data-urlencode 'side=ask' \
+  --data-urlencode 'currency=USD' |
+  jq -r '.data.markets[]
+    | select(.source_status == "selected" and .delisted_at == null)
+    | select(.buy_amount != null)
+    | [.market_code, .buy_amount, .fresh_at] | @tsv'
+```
+
+## 2. 比较买入成本
+
+把第二列按十进制数比较。假设一件饰品挂价 10 美元，另收 5% 的充值费，买入成本就是 10.50 美元。另一家市场挂价 10.30 美元，免充值费，买入反而省 0.20 美元。这里的数字仅用于演示，接口返回的 `buy_amount` 已经包含充值费。
+
+如果要卖出后提现，改用 `side=bid` 查询求购报价，再比较扣除卖出费和提现费后的 `payout_amount`。值为 `null` 时，提现金额未知。详见[如何读懂报价](ref:docs.page:tools.price-lookup)。
+
+## 3. 排查缺少的市场
+
+- 返回 `404` 时，核对游戏和[完整的 Steam 名称](ref:api.operation:market_hash_names_market_hash_names_get)，包括磨损等级。
+- 返回 `200` 却没有输出时，先看筛选前的 `data.markets`。即使来源被选中，饰品也可能已经下架。使用旧价格前，核对[市场代码](ref:api.operation:list_websites_websites_get)和报价时间。
+
+关注多件饰品时，可以[用 Python 更新关注列表](ref:docs.page:api.cs2-price-watchlist)。需要完整目录时，可以[同步全量价格快照](ref:docs.page:api.cs2-price-feed)。

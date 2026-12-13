@@ -7,6 +7,15 @@
     "frontend",
     "api"
   ],
+  "api.cs2-price-feed": [
+    "api"
+  ],
+  "api.cs2-price-watchlist": [
+    "api"
+  ],
+  "api.cs2-skin-price-api": [
+    "api"
+  ],
   "api.limits-and-errors": [
     "api"
   ],

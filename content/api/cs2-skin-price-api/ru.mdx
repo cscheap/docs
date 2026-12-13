@@ -1,0 +1,40 @@
+---
+title: "API цен на скины CS2"
+seoTitle: "API цен на скины CS2 для Steam, BUFF и Skinport"
+description: "Найдите предмет CS2 по точному названию в Steam и сравните стоимость покупки в долларах с учётом комиссии за пополнение."
+sourceDigest: "63664e9db39bef0fc6d469733a6547d705610db53d99d309d2acd38dbe0296c5"
+---
+
+Из-за комиссии за пополнение баланса лот с более низкой ценой может обойтись дороже. Через API cs.cheap можно сравнить стоимость покупки одного предмета Counter-Strike 2 в Steam, на BUFF и Skinport.
+
+## 1. Запросите цены в долларах
+
+[Задайте API-ключ](ref:docs.page:api.overview) в Bash на сервере. Не передавайте ключ в код браузера. Успешный [запрос одного предмета](ref:api.operation:get_item_prices_prices_get) стоит 1 кредит, если он не входит в тариф. Сначала [проверьте условия тарифа](ref:docs.page:api.limits-and-errors).
+
+Укажите `730` для CS2 и `ask` для лотов на продажу. Команда с curl и jq выведет код площадки, стоимость покупки в долларах и время последнего подтверждения цены.
+
+```bash
+curl -fsSG 'https://api.cs.cheap/prices' \
+  -H "Authorization: Bearer $CSCHEAP_API_KEY" \
+  --data-urlencode 'app_id=730' \
+  --data-urlencode 'market_hash_name=Revolution Case' \
+  --data-urlencode 'side=ask' \
+  --data-urlencode 'currency=USD' |
+  jq -r '.data.markets[]
+    | select(.source_status == "selected" and .delisted_at == null)
+    | select(.buy_amount != null)
+    | [.market_code, .buy_amount, .fresh_at] | @tsv'
+```
+
+## 2. Сравните стоимость покупки
+
+Сравнивайте значения во втором столбце как десятичные числа. Допустим, лот стоит 10 долларов, а за пополнение взимается ещё 5%. Покупка обойдётся в 10,50 доллара. На другой площадке лот за 10,30 доллара без комиссии за пополнение сэкономит вам 0,20 доллара. Это пример расчёта. В `buy_amount` комиссия за пополнение уже учтена.
+
+Чтобы продать предмет и вывести деньги, запросите заявки на покупку с `side=bid`. Сравните суммы после комиссий за продажу и вывод в `payout_amount`. Значение `null` означает, что сумма неизвестна. Подробнее о [составе цены](ref:docs.page:tools.price-lookup).
+
+## 3. Выясните, почему нет цены
+
+- При `404` проверьте игру и [точное название в Steam](ref:api.operation:market_hash_names_market_hash_names_get), включая степень износа.
+- Если при `200` команда ничего не вывела, посмотрите `data.markets` до фильтрации. Даже выбранный источник может сообщить, что лот снят с продажи. Перед использованием старой цены проверьте [коды площадок](ref:api.operation:list_websites_websites_get) и время котировки.
+
+Для нескольких предметов [обновите список наблюдения на Python](ref:docs.page:api.cs2-price-watchlist). Для всего каталога [синхронизируйте снимок цен](ref:docs.page:api.cs2-price-feed).

@@ -1,0 +1,49 @@
+---
+title: "Sync a CS2 price feed"
+seoTitle: "Sync a CS2 price feed with JSON exports and ETags"
+description: "Download a CS2 price snapshot, skip unchanged exports, and keep the previous JSON file if a refresh fails."
+---
+
+Use a [price export](ref:api.operation:export_prices_prices_export_get) to refresh a local catalog. For a short list of items, a [batch request](ref:docs.page:api.cs2-price-watchlist) transfers less data.
+
+## Prepare a snapshot directory
+
+[Set your API key](ref:docs.page:api.overview) on your server. Use Bash, curl 7.68 or later, and jq. A new download costs 10 credits when billed. A `304` costs no credits but counts toward the [rate limit](ref:docs.page:api.limits-and-errors).
+
+Run the example in an empty directory with enough space for two uncompressed files. Use a separate directory for each game, side, and currency. Run only one update at a time.
+
+## Download and verify the file
+
+The first run saves `prices.json` and its `ETag`. Later runs send the saved tag in `If-None-Match` only when the local file exists. curl decompresses the response before jq checks the snapshot.
+
+```bash
+(
+  set -eu
+  tmp=$(mktemp -d .prices.XXXXXXXX)
+  trap 'rm -rf "$tmp"' EXIT
+  url='https://api.cs.cheap/prices/export?app_id=730&side=ask&currency=USD'
+  set --
+  if [[ -s prices.json && -s prices.etag ]]; then
+    set -- --etag-compare prices.etag
+  fi
+  status=$(curl -fsS --compressed -w '%{http_code}' \
+    -H "Authorization: Bearer $CSCHEAP_API_KEY" \
+    "$@" --etag-save "$tmp/tag" -o "$tmp/data" "$url")
+  if [[ $status == 304 ]]; then
+    echo "Unchanged"
+    exit 0
+  fi
+  [[ $status == 200 && -s "$tmp/tag" ]]
+  jq -er 'select(.app_id == "730" and .side == "ask"
+    and .currency == "USD" and (.items | type == "array"))
+    | .generated_at' "$tmp/data"
+  mv "$tmp/data" prices.json
+  mv "$tmp/tag" prices.etag
+)
+```
+
+## Schedule the next check
+
+A successful update prints `generated_at`. Read quotes from `items` at the root of the file. Each quote has its own `fresh_at`. On `304` you see `Unchanged` and keep both files. If the download or validation fails, check the error before retrying.
+
+Use `recommended_interval_seconds` from [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) for your schedule. If you need to read the catalog in smaller pages, use [cursor pagination](ref:docs.page:api.prices-and-data).

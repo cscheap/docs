@@ -60,6 +60,9 @@
       "pages": [
         "docs.page:api.overview",
         "docs.page:api.prices-and-data",
+        "docs.page:api.cs2-skin-price-api",
+        "docs.page:api.cs2-price-watchlist",
+        "docs.page:api.cs2-price-feed",
         "docs.page:api.limits-and-errors"
       ]
     }

@@ -1,0 +1,48 @@
+---
+title: "Track CS2 skin prices in Python"
+seoTitle: "Track CS2 skin prices in Python with the batch API"
+description: "Update a watchlist in one request, avoid paying for duplicate names, and keep missing quotes out of price alerts."
+---
+
+If two rows in your watchlist refer to the same item, request the price once and reuse it. This example finds the lowest available buy cost for each item in USD and prints the results in your original order.
+
+## Prepare the list
+
+[Set your API key](ref:docs.page:api.overview) in Bash on the server. A [batch request](ref:api.operation:batch_item_prices_prices_batch_post) accepts up to 1,000 names. When billed, 101 names cost 2 credits. Removing one duplicate brings that down to 1 credit. Unknown names also count toward [the cost](ref:docs.page:api.limits-and-errors).
+
+## Fetch and match prices
+
+Run this in the same shell with Python 3. The three rows need only two names in the request. Keep the exterior and any `StatTrak™` prefix when you replace them with your own Steam names.
+
+```bash
+CSCHEAP_API_KEY="$CSCHEAP_API_KEY" python3 - <<'PY'
+import json, os
+from decimal import Decimal
+from urllib.request import Request, urlopen
+
+watch = ["Revolution Case", "Kilowatt Case", "Revolution Case"]
+body = {"app_id": "730", "side": "ask", "currency": "USD",
+        "market_hash_names": list(dict.fromkeys(watch))}
+request = Request("https://api.cs.cheap/prices/batch",
+                  data=json.dumps(body).encode(),
+                  headers={"Content-Type": "application/json",
+                           "Authorization": "Bearer " + os.environ["CSCHEAP_API_KEY"]})
+with urlopen(request, timeout=30) as response:
+    items = json.load(response)["data"]["items"]
+
+prices = {}
+for item in items:
+    costs = (Decimal(q["buy_amount"]) for q in item["markets"]
+             if q["source_status"] == "selected"
+             and q["delisted_at"] is None and q["buy_amount"] is not None)
+    prices[item["market_hash_name"]] = min(costs, default=None)
+for name in watch:
+    print(name, prices[name], sep="\t")
+PY
+```
+
+## Decide when to send an alert
+
+The first and third lines should match. If a price is `None`, skip the alert. An unknown name or a filter can leave `markets` empty. [Check one item](ref:docs.page:api.cs2-skin-price-api) before changing your threshold.
+
+For larger lists, remove duplicates before splitting the names into groups of 1,000. If you receive `429`, wait for `Retry-After` seconds. If you need every item, use a [full snapshot](ref:docs.page:api.cs2-price-feed).

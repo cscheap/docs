@@ -1,0 +1,49 @@
+---
+title: "用 Python 追踪 CS2 饰品价格"
+seoTitle: "用 Python 和批量价格 API 追踪 CS2 饰品价格"
+description: "一次更新关注列表，避免为重复名称多付点数，并在报价缺失时跳过价格提醒。"
+sourceDigest: "94bea69e9c2de295dda46ad642fad801018ef234c223b6d3e3dbbd611b6c6b3c"
+---
+
+关注列表里有两行相同的饰品时，查一次就能填回两行。下面的示例按原顺序输出每件饰品的买入成本（美元）。同一件饰品有多条可用报价时，取其中的最小值。
+
+## 准备关注列表
+
+在服务器的 Bash 中[设置 API 密钥](ref:docs.page:api.overview)。[批量查询](ref:api.operation:batch_item_prices_prices_batch_post)每次最多接收 1,000 个名称。按量计费时，101 个名称扣 2 点，去掉一个重复名称后只扣 1 点。查不到的名称也[计入费用](ref:docs.page:api.limits-and-errors)。
+
+## 查询并匹配报价
+
+在同一个终端里用 Python 3 运行示例。列表有三行，请求只需发送两个名称。换成自己的 Steam 饰品名称时，保留磨损等级和 `StatTrak™` 等前缀。
+
+```bash
+CSCHEAP_API_KEY="$CSCHEAP_API_KEY" python3 - <<'PY'
+import json, os
+from decimal import Decimal
+from urllib.request import Request, urlopen
+
+watch = ["Revolution Case", "Kilowatt Case", "Revolution Case"]
+body = {"app_id": "730", "side": "ask", "currency": "USD",
+        "market_hash_names": list(dict.fromkeys(watch))}
+request = Request("https://api.cs.cheap/prices/batch",
+                  data=json.dumps(body).encode(),
+                  headers={"Content-Type": "application/json",
+                           "Authorization": "Bearer " + os.environ["CSCHEAP_API_KEY"]})
+with urlopen(request, timeout=30) as response:
+    items = json.load(response)["data"]["items"]
+
+prices = {}
+for item in items:
+    costs = (Decimal(q["buy_amount"]) for q in item["markets"]
+             if q["source_status"] == "selected"
+             and q["delisted_at"] is None and q["buy_amount"] is not None)
+    prices[item["market_hash_name"]] = min(costs, default=None)
+for name in watch:
+    print(name, prices[name], sep="\t")
+PY
+```
+
+## 判断是否发送提醒
+
+第一行和第三行的结果应该相同。价格为 `None` 时跳过提醒。名称有误或筛选条件过严都可能让 `markets` 为空。调整提醒阈值前，先[单独核对这件饰品](ref:docs.page:api.cs2-skin-price-api)。
+
+列表较长时先去重，再按每组最多 1,000 个名称分批请求。遇到 `429` 时，按 `Retry-After` 指定的秒数等待。需要全部饰品时，改用[全量快照](ref:docs.page:api.cs2-price-feed)。
