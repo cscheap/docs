@@ -1,5 +1,6 @@
 ---
 title: "Price lookup"
+seoTitle: "Read Steam skin listings, buy orders, and CSCP valuations"
 description: "Read sell listings, buy orders, and valuations, and check whether a price is still usable."
 ---
 
@@ -24,6 +25,8 @@ Use [Price lookup](https://cs.cheap/en/dashboard/prices) to compare one skin acr
 
 In [`GET /prices`](ref:api.operation:get_item_prices_prices_get), `fresh_at` tells you when the quote was last confirmed. `changed_at` can be older if the quote stayed the same.
 
-- Skip rows with a nonempty `delisted_at`. Even a selected source can report a delisting.
+- Skip a row when `delisted_at` is set, even if `source_status` is `selected`. Its market price and all three amounts after fees are `null`.
 - `null` means an amount or quantity is unknown. If `is_quantity_minimum=true`, the quantity is a lower bound.
 - If `markets` is empty, remove filters. For `404`, check the game and [item name](ref:api.operation:market_hash_names_market_hash_names_get).
+
+See [how to compare prices after fees](ref:docs.page:tools.price-methodology) for a worked example and a separate check of stock freshness.

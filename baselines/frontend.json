@@ -3,8 +3,8 @@
   "project": "frontend",
   "repository": "https://github.com/senjianlu/cscheap-frontend",
   "ref": "refs/heads/preview",
-  "commit": "6d896f056a42a50a9559ee5aaba7f997092d0ae8",
-  "capturedOn": "2026-12-13",
+  "commit": "0484c1fe899e146fb66739afcddd91f1c0943d9f",
+  "capturedOn": "2026-12-19",
   "verification": "remote-ref-matches-local-head",
   "documentationReview": "reviewed"
 }

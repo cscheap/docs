@@ -2,7 +2,7 @@
 title: "API цен на скины CS2"
 seoTitle: "API цен на скины CS2 для Steam, BUFF и Skinport"
 description: "Найдите предмет CS2 по точному названию в Steam и сравните стоимость покупки в долларах с учётом комиссии за пополнение."
-sourceDigest: "63664e9db39bef0fc6d469733a6547d705610db53d99d309d2acd38dbe0296c5"
+sourceDigest: "6df576aa5d50c23bef1914d5df39dffdc37bd1030c3fc9bc68680faa647ecb45"
 ---
 
 Из-за комиссии за пополнение баланса лот с более низкой ценой может обойтись дороже. Через API cs.cheap можно сравнить стоимость покупки одного предмета Counter-Strike 2 в Steam, на BUFF и Skinport.
@@ -35,6 +35,6 @@ curl -fsSG 'https://api.cs.cheap/prices' \
 ## 3. Выясните, почему нет цены
 
 - При `404` проверьте игру и [точное название в Steam](ref:api.operation:market_hash_names_market_hash_names_get), включая степень износа.
-- Если при `200` команда ничего не вывела, посмотрите `data.markets` до фильтрации. Даже выбранный источник может сообщить, что лот снят с продажи. Перед использованием старой цены проверьте [коды площадок](ref:api.operation:list_websites_websites_get) и время котировки.
+- Если при `200` нет вывода, посмотрите `data.markets` до фильтрации. Сверьте [коды площадок](ref:api.operation:list_websites_websites_get). Выбранный источник может сообщить о снятии лота с продажи. Пропустите строки без стоимости покупки и [проверьте время котировки](ref:docs.page:tools.price-methodology).
 
 Для нескольких предметов [обновите список наблюдения на Python](ref:docs.page:api.cs2-price-watchlist). Для всего каталога [синхронизируйте снимок цен](ref:docs.page:api.cs2-price-feed).

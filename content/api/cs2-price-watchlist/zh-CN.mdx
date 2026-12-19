@@ -2,7 +2,7 @@
 title: "用 Python 追踪 CS2 饰品价格"
 seoTitle: "用 Python 和批量价格 API 追踪 CS2 饰品价格"
 description: "一次更新关注列表，避免为重复名称多付点数，并在报价缺失时跳过价格提醒。"
-sourceDigest: "94bea69e9c2de295dda46ad642fad801018ef234c223b6d3e3dbbd611b6c6b3c"
+sourceDigest: "d414602efac2c816be7d4a590fa952922d5a21727896758543581a8ed71a3b11"
 ---
 
 关注列表里有两行相同的饰品时，查一次就能填回两行。下面的示例按原顺序输出每件饰品的买入成本（美元）。同一件饰品有多条可用报价时，取其中的最小值。
@@ -13,11 +13,12 @@ sourceDigest: "94bea69e9c2de295dda46ad642fad801018ef234c223b6d3e3dbbd611b6c6b3c"
 
 ## 查询并匹配报价
 
-在同一个终端里用 Python 3 运行示例。列表有三行，请求只需发送两个名称。换成自己的 Steam 饰品名称时，保留磨损等级和 `StatTrak™` 等前缀。
+在同一个终端里用 Python 3.9 或更高版本运行示例。列表有三行，请求只需发送两个名称。换成自己的 Steam 饰品名称时，保留磨损等级和 `StatTrak™` 等前缀。
 
 ```bash
 CSCHEAP_API_KEY="$CSCHEAP_API_KEY" python3 - <<'PY'
 import json, os
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from urllib.request import Request, urlopen
 
@@ -32,10 +33,17 @@ with urlopen(request, timeout=30) as response:
     items = json.load(response)["data"]["items"]
 
 prices = {}
+now = datetime.now(timezone.utc)
+max_age = timedelta(minutes=30)
 for item in items:
-    costs = (Decimal(q["buy_amount"]) for q in item["markets"]
-             if q["source_status"] == "selected"
-             and q["delisted_at"] is None and q["buy_amount"] is not None)
+    costs = []
+    for q in item["markets"]:
+        if (q["source_status"] != "selected" or q["delisted_at"] is not None
+                or q["buy_amount"] is None or not q["fresh_at"]):
+            continue
+        confirmed = datetime.fromisoformat(q["fresh_at"].replace("Z", "+00:00"))
+        if timedelta(0) <= now - confirmed <= max_age:
+            costs.append(Decimal(q["buy_amount"]))
     prices[item["market_hash_name"]] = min(costs, default=None)
 for name in watch:
     print(name, prices[name], sep="\t")
@@ -47,3 +55,5 @@ PY
 第一行和第三行的结果应该相同。价格为 `None` 时跳过提醒。名称有误或筛选条件过严都可能让 `markets` 为空。调整提醒阈值前，先[单独核对这件饰品](ref:docs.page:api.cs2-skin-price-api)。
 
 列表较长时先去重，再按每组最多 1,000 个名称分批请求。遇到 `429` 时，按 `Retry-After` 指定的秒数等待。需要全部饰品时，改用[全量快照](ref:docs.page:api.cs2-price-feed)。
+
+示例只使用[最近 30 分钟内确认的报价](ref:docs.page:tools.price-methodology)，跳过时间未知或晚于当前时刻的行。30 分钟是示例设定，与接口的来源规则无关。可以按提醒需求调整 `max_age`。

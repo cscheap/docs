@@ -12,11 +12,12 @@ If two rows in your watchlist refer to the same item, request the price once and
 
 ## Fetch and match prices
 
-Run this in the same shell with Python 3. The three rows need only two names in the request. Keep the exterior and any `StatTrak™` prefix when you replace them with your own Steam names.
+Run this in the same shell with Python 3.9 or later. The three rows need only two names in the request. Keep the exterior and any `StatTrak™` prefix when you replace them with your own Steam names.
 
 ```bash
 CSCHEAP_API_KEY="$CSCHEAP_API_KEY" python3 - <<'PY'
 import json, os
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from urllib.request import Request, urlopen
 
@@ -31,10 +32,17 @@ with urlopen(request, timeout=30) as response:
     items = json.load(response)["data"]["items"]
 
 prices = {}
+now = datetime.now(timezone.utc)
+max_age = timedelta(minutes=30)
 for item in items:
-    costs = (Decimal(q["buy_amount"]) for q in item["markets"]
-             if q["source_status"] == "selected"
-             and q["delisted_at"] is None and q["buy_amount"] is not None)
+    costs = []
+    for q in item["markets"]:
+        if (q["source_status"] != "selected" or q["delisted_at"] is not None
+                or q["buy_amount"] is None or not q["fresh_at"]):
+            continue
+        confirmed = datetime.fromisoformat(q["fresh_at"].replace("Z", "+00:00"))
+        if timedelta(0) <= now - confirmed <= max_age:
+            costs.append(Decimal(q["buy_amount"]))
     prices[item["market_hash_name"]] = min(costs, default=None)
 for name in watch:
     print(name, prices[name], sep="\t")
@@ -46,3 +54,5 @@ PY
 The first and third lines should match. If a price is `None`, skip the alert. An unknown name or a filter can leave `markets` empty. [Check one item](ref:docs.page:api.cs2-skin-price-api) before changing your threshold.
 
 For larger lists, remove duplicates before splitting the names into groups of 1,000. If you receive `429`, wait for `Retry-After` seconds. If you need every item, use a [full snapshot](ref:docs.page:api.cs2-price-feed).
+
+The example accepts quotes [confirmed within 30 minutes](ref:docs.page:tools.price-methodology) and skips missing or future timestamps. Adjust `max_age` for your alert. This threshold is an example, independent of the API source rules.

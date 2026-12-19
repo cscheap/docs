@@ -34,6 +34,6 @@ For a sale, request `side=bid` and compare `payout_amount` for cash after sale a
 ## 3. Check a missing market
 
 - For `404`, check the game and the [exact Steam name](ref:api.operation:market_hash_names_market_hash_names_get), including any exterior.
-- For `200` with no output, inspect `data.markets` before filtering. Even a selected quote may have been delisted. Check the [market codes](ref:api.operation:list_websites_websites_get) and the quote time before using an older price.
+- For `200` with no output, inspect `data.markets` before filtering. Check the [market codes](ref:api.operation:list_websites_websites_get). A selected source can confirm a delisting. Skip missing costs and [check the quote time](ref:docs.page:tools.price-methodology) before comparing markets.
 
 To follow several items, [update a watchlist in Python](ref:docs.page:api.cs2-price-watchlist). For the full catalog, [sync a price feed](ref:docs.page:api.cs2-price-feed).

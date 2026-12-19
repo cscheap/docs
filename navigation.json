@@ -22,6 +22,7 @@
       "icon": "compass",
       "pages": [
         "docs.page:tools.price-lookup",
+        "docs.page:tools.price-methodology",
         "docs.page:tools.indicators",
         "docs.page:tools.balance-ratios"
       ]

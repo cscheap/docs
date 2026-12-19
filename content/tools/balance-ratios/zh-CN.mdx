@@ -1,12 +1,15 @@
 ---
 title: "挂刀比例"
+seoTitle: "Steam 挂刀比例怎么算，如何比较费后成本"
 description: "估算从第三方市场买入饰品再到 Steam 卖出时，换得每单位余额需要花多少钱。"
-sourceDigest: "c2aefad4a29507d1ddda620d0586d6a46ef78093b473d392260d816fa627b2ee"
+sourceDigest: "5173ccbe834fdc7cae7a18e4cfee2d0bd5b838e579a33a988bcaf104112d2fd5"
 ---
 
 挂刀比例等于饰品买入成本除以在 Steam 卖出后预计到账的余额。换得相同的余额，比例越低，成本越低。
 
 例如，花 80 元买入一件饰品，卖出后预计到账 100 元 Steam 余额，挂刀比例就是 `0.8`。饰品可交易前价格可能变化，挂单后也未必能马上卖出。
+
+Steam 端按在售挂价估算扣费后到账的余额，实际成交价和成交时间都可能变化。用 `snapshot_at` 分别对照 `buy.fresh_at` 和 `steam.fresh_at`，[核对两端报价时效](ref:docs.page:tools.price-methodology)。
 
 ## 筛选饰品
 

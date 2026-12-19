@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "type": "docs.page",
+  "id": "tools.price-methodology",
+  "slug": "tools/price-methodology",
+  "stage": "published",
+  "workflow": [
+    {
+      "stage": "published",
+      "by": "codex",
+      "at": "2026-12-19T10:08:09Z",
+      "note": "按当前报价契约新增三语费后金额与报价时效说明，示例使用假设费率"
+    }
+  ],
+  "data": {
+    "kind": "explanation"
+  },
+  "updatedAt": "2026-12-19T10:08:09Z"
+}

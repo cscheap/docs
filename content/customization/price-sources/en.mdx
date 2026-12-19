@@ -1,5 +1,6 @@
 ---
 title: "Price sources"
+seoTitle: "Set the order of price sources for each market"
 description: "Choose which source to use first when several report prices for the same market."
 ---
 
@@ -15,6 +16,7 @@ A market (`market_code`) is where you trade. A source (`provider_code`) supplies
 
 Check `source_status` for each market and side. The first eligible quote is `selected`. Other usable quotes are `standby`. A selected quote can still show that the item was delisted.
 
+- `unavailable` means the evidence is insufficient to select this quote. Use `quote_status` for the state reported by the source. If no row is selected, skip the market for that side.
 - `stale` means the quote is too old. `unranked` means the source has no priority here.
 - `excluded` marks a source you disabled. If no quote qualifies, none is selected.
 

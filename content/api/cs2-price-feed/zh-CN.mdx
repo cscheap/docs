@@ -2,7 +2,7 @@
 title: "同步 CS2 全量价格快照"
 seoTitle: "用 JSON 导出和 ETag 同步 CS2 饰品价格"
 description: "下载 CS2 全量价格，跳过没有变化的快照，并在下载失败时保留上次可用的 JSON 文件。"
-sourceDigest: "f86b48debb6c6e96c75f2b67d7d268ad65301353b228a40bd33bcce7303d15da"
+sourceDigest: "d28fb8ddcfd30a336c4f83ce09449779b839371c2b306c20061769f2ef2681b6"
 ---
 
 本地价格库可以通过[价格导出接口](ref:api.operation:export_prices_prices_export_get)更新。只关注少量饰品时，[批量查询](ref:docs.page:api.cs2-price-watchlist)传输的数据更少。
@@ -45,6 +45,10 @@ sourceDigest: "f86b48debb6c6e96c75f2b67d7d268ad65301353b228a40bd33bcce7303d15da"
 
 ## 安排下次检查
 
-更新成功后会输出快照生成时间 `generated_at`。从文件顶层的 `items` 读取报价，每条报价都有各自的确认时间 `fresh_at`。返回 `304` 时会输出 `Unchanged`，两个文件都保持不变。下载或校验失败时，先检查报错再重试。
+快照每 5 分钟更新一次。`generated_at` 是文件生成时间。读取 `items` 时，用每条报价的 `fresh_at` [核对报价时效](ref:docs.page:tools.price-methodology)。
+
+- 返回 `304` 时，脚本输出 `Unchanged`。两个文件都保留，请求仍计入限速。
+- 返回 `503 dependency_unavailable` 时，保留旧文件和标签，稍后重试。文件超过 1 小时或格式过旧时，服务会在检查 ETag 和扣点前返回该错误。
+- 返回 `429` 时，按 `Retry-After` 指定的时间等待。若返回 `200` 后本地校验失败，再次下载前先检查响应和扣点记录。
 
 按 [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) 返回的 `recommended_interval_seconds` 安排下次请求。想分小批读取整个目录时，可以改用[游标分页](ref:docs.page:api.prices-and-data)。

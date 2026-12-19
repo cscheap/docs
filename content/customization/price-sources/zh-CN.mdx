@@ -1,7 +1,8 @@
 ---
 title: "价格来源"
+seoTitle: "设置饰品报价来源顺序，判断来源状态"
 description: "为同一市场的在售和求购报价分别设置来源优先级。"
-sourceDigest: "08791f38549556e747a8cfb6ce3e5d6dd9e319c46e9cfa92a98d5139d6fddced"
+sourceDigest: "625ecd739544e049775a9785d9f4c00a930321cb21c56610c23aa744aec0bcd6"
 ---
 
 市场（`market_code`）是交易发生的地方，来源（`provider_code`）提供报价。同一市场可能有多个来源，你可以决定先看哪一个。
@@ -16,6 +17,7 @@ sourceDigest: "08791f38549556e747a8cfb6ce3e5d6dd9e319c46e9cfa92a98d5139d6fddced"
 
 按市场和报价方向查看 `source_status`。第一条符合条件的报价标记为 `selected`，其余可用报价标记为 `standby`。选中的来源也可能报告饰品已下架。
 
+- `unavailable` 表示现有数据不足以选用该报价。来源上报的状态另看 `quote_status`。如果没有选中项，比较这个方向的报价时跳过该市场。
 - `stale` 表示报价已过期。`unranked` 表示该来源在这里没有排名。
 - `excluded` 表示你排除了该来源。如果没有符合条件的报价，就没有选中项。
 

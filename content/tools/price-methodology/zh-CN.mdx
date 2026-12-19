@@ -1,0 +1,32 @@
+---
+title: "如何比较费后价格"
+seoTitle: "CS2 饰品比价，买入成本、提现到手与报价时效"
+description: "用同一币种比较 CS2 饰品的买入成本，区分出售到账和提现到手，并核对每条报价的确认时间。"
+sourceDigest: "d2480b2dce64ea704bac47bdf35e071c3c43f17af7ff6c52217568788865a39f"
+---
+
+买入 CS2 饰品时，先统一币种，再比较在售报价里的买入成本（`buy_amount`）。核对完整的 Steam 市场名称，包括磨损等级和 StatTrak™ 或 Souvenir 前缀。可以先[免费查价](https://cs.cheap/zh-CN/playground)。
+
+## 按交易目的选择金额
+
+| 目的 | 报价方向 | 金额 |
+| --- | --- | --- |
+| 直接买入 | 在售（`ask`） | 买入成本（`buy_amount`）已计入充值手续费。 |
+| 卖给求购者 | 求购（`bid`） | 出售到账（`sale_amount`）是扣除销售手续费后进入市场余额的金额。 |
+| 卖出后提现 | 求购（`bid`） | 提现到手（`payout_amount`）还扣除了提现手续费。 |
+
+市场标价 `market_price_amount` 保留市场原币种 `market_currency_code`。比较以上三项金额时，先[指定统一的币种](ref:docs.page:api.cs2-skin-price-api)。每日更新的 CSCP 估值（`mid`）只供参考，不能按估值直接成交。
+
+## 为什么挂价低，买入反而更贵
+
+假设市场 A 挂价 10 美元，充值时按充值额另收 5% 手续费，买入成本是 10.50 美元。市场 B 挂价 10.30 美元，免充值费，买入反而省 0.20 美元。以上费率仅用于演示，接口返回的金额已计入对应的[市场费率](ref:docs.page:customization.market-fees)。
+
+如果目的是换取 Steam 余额，用买入成本除以在 Steam 卖出后预计到账的余额。花 8 美元换得 10 美元余额，[挂刀比例](ref:docs.page:tools.balance-ratios)就是 0.8。等到饰品可以卖出时，价格可能已经变化。
+
+## 检查报价时效
+
+在[价格接口](ref:api.operation:get_item_prices_prices_get)返回的每个市场和报价方向下，先找 `source_status=selected` 的行。跳过已下架或缺少目标金额的行，不要把 `null` 当作零。
+
+- `fresh_at` 记录来源最近确认报价的时间，价格或数量上次变动的时间 `changed_at` 可能更早。库存另看 `quantity_fresh_at`。
+- Playground 使用每 2 小时更新一次的存档，通常延迟 2 到 4 小时。单条报价可能更早。实时查询的用法见[价格查询](ref:docs.page:tools.price-lookup)。
+- [全量快照](ref:docs.page:api.cs2-price-feed)里的 `generated_at` 是文件生成时间。使用前还要核对每条报价自己的确认时间。

@@ -44,6 +44,10 @@ The first run saves `prices.json` and its `ETag`. Later runs send the saved tag 
 
 ## Schedule the next check
 
-A successful update prints `generated_at`. Read quotes from `items` at the root of the file. Each quote has its own `fresh_at`. On `304` you see `Unchanged` and keep both files. If the download or validation fails, check the error before retrying.
+The export refreshes every five minutes. Use `generated_at` for the file time and [check each quote's freshness](ref:docs.page:tools.price-methodology) in `items` using `fresh_at`.
+
+- On `304`, the script prints `Unchanged`. Keep both files. The request still counts toward your rate limit.
+- On `503 dependency_unavailable`, keep both files and retry later. A snapshot over one hour old or in an obsolete format fails before the server checks the ETag or charges credits.
+- On `429`, wait for the interval in `Retry-After`. If validation fails after a `200`, check the response and your credit usage before downloading again.
 
 Use `recommended_interval_seconds` from [`GET /endpoints`](ref:api.operation:read_endpoints_endpoints_get) for your schedule. If you need to read the catalog in smaller pages, use [cursor pagination](ref:docs.page:api.prices-and-data).

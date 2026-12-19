@@ -1,7 +1,8 @@
 ---
 title: "价格查询"
+seoTitle: "Steam 饰品查价，在售、求购与 CSCP 估值怎么看"
 description: "区分在售、求购和估值，读懂费后金额，并判断报价是否仍然有效。"
-sourceDigest: "a220643d668f2c3e1e1cb86f794979b5d37a238863a10a7c1683547edd160a4f"
+sourceDigest: "4e5595927c47213af238d2372be9bf16e45b7e8e20c4d8ba68ab26094825745e"
 ---
 
 在[价格查询](https://cs.cheap/zh-CN/dashboard/prices)中比较同一件饰品的各市场报价。核对完整的 Steam 名称，包括磨损等级和 `StatTrak™` 或 `Souvenir` 前缀。
@@ -25,6 +26,8 @@ sourceDigest: "a220643d668f2c3e1e1cb86f794979b5d37a238863a10a7c1683547edd160a4f"
 
 在 [`GET /prices`](ref:api.operation:get_item_prices_prices_get) 的结果中，`fresh_at` 表示最近确认报价的时间。报价没有变化时，`changed_at` 可能更早。
 
-- 跳过 `delisted_at` 有值的行。即使来源被选中，也可能只剩下架前的价格。
+- 即使 `source_status` 为 `selected`，也要跳过 `delisted_at` 有值的行。此时市场标价和三项费后金额均为 `null`。
 - 金额或数量为 `null` 表示缺少数据。如果 `is_quantity_minimum=true`，数量只代表下限。
 - 若 `markets` 为空，先取消筛选。遇到 `404` 时，核对游戏和[饰品名称](ref:api.operation:market_hash_names_market_hash_names_get)。
+
+[费后价格的计算示例](ref:docs.page:tools.price-methodology)还说明了如何单独核对库存时间。

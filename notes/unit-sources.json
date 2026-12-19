@@ -57,5 +57,10 @@
     "api",
     "spider",
     "refinery"
+  ],
+  "tools.price-methodology": [
+    "frontend",
+    "api",
+    "refinery"
   ]
 }

@@ -1,0 +1,31 @@
+---
+title: "How to compare prices after fees"
+seoTitle: "CS2 skin prices after fees and quote freshness"
+description: "Compare CS2 skins in one currency, calculate what you receive after a sale or withdrawal, and check when each price was confirmed."
+---
+
+To compare the cost of buying a CS2 skin, use the sell listing's `buy_amount` in a single currency. Match the full Steam market name, including wear and any StatTrak™ or Souvenir prefix. Start with a [free lookup](https://cs.cheap/en/playground).
+
+## Choosing the right amount
+
+| Goal | Quote | Amount |
+| --- | --- | --- |
+| Buy now | Sell listing (`ask`) | `buy_amount` includes the deposit fee. |
+| Sell into a buy order | Buy order (`bid`) | `sale_amount` is the credit to your market balance after selling fees. |
+| Withdraw the proceeds | Buy order (`bid`) | `payout_amount` also accounts for the withdrawal fee. |
+
+A market's `market_price_amount` stays in its own `market_currency_code`. [Request the same currency](ref:docs.page:api.cs2-skin-price-api) for all three amounts. The daily CSCP valuation (`mid`) is a reference price. You cannot trade at that valuation.
+
+## When a cheaper listing costs more
+
+Suppose market A lists an item for $10 and adds a 5% fee on top of the deposit. You pay $10.50. Market B lists it for $10.30 with no deposit fee, so you save $0.20 on B. These rates are hypothetical. The API has already applied the [market fees](ref:docs.page:customization.market-fees) to each amount.
+
+To estimate the cost of funding a Steam wallet, divide the buy cost by the expected credit on Steam. Paying $8 for $10 of credit gives a [balance ratio](ref:docs.page:tools.balance-ratios) of 0.8. Prices can change before you can sell.
+
+## Checking the age of a quote
+
+For each market and side in [the price response](ref:api.operation:get_item_prices_prices_get), look for `source_status=selected`. Skip delisted rows and missing amounts. Never replace `null` with zero.
+
+- Check `fresh_at` for the last source confirmation. The last change to price or quantity (`changed_at`) can be earlier. Check `quantity_fresh_at` separately for stock.
+- Playground uses an archive refreshed every two hours, typically delayed by 2 to 4 hours. Individual quotes may be older. The [price lookup guide](ref:docs.page:tools.price-lookup) explains live queries.
+- For a [downloaded snapshot](ref:docs.page:api.cs2-price-feed), `generated_at` tells you when the file was built. Check each quote's own time before acting on it.

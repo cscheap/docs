@@ -2,7 +2,7 @@
 title: "CS2 饰品价格 API"
 seoTitle: "CS2 饰品价格 API，比较 Steam、BUFF 和 Skinport 的买入成本"
 description: "用 Steam 市场名称查询 CS2 饰品报价，把不同市场含充值费的买入成本统一换算成美元再比较。"
-sourceDigest: "63664e9db39bef0fc6d469733a6547d705610db53d99d309d2acd38dbe0296c5"
+sourceDigest: "6df576aa5d50c23bef1914d5df39dffdc37bd1030c3fc9bc68680faa647ecb45"
 ---
 
 挂价更低的饰品，算上充值费后可能反而更贵。用 cs.cheap 的 API 查一次，就能比较同一件 CS2 饰品在 Steam、BUFF 和 Skinport 的买入成本。
@@ -35,6 +35,6 @@ curl -fsSG 'https://api.cs.cheap/prices' \
 ## 3. 排查缺少的市场
 
 - 返回 `404` 时，核对游戏和[完整的 Steam 名称](ref:api.operation:market_hash_names_market_hash_names_get)，包括磨损等级。
-- 返回 `200` 却没有输出时，先看筛选前的 `data.markets`。即使来源被选中，饰品也可能已经下架。使用旧价格前，核对[市场代码](ref:api.operation:list_websites_websites_get)和报价时间。
+- 返回 `200` 却没有输出时，先看筛选前的 `data.markets`，核对[市场代码](ref:api.operation:list_websites_websites_get)。选中的来源也可能报告下架。跳过缺少买入成本的行，比价前[核对报价时间](ref:docs.page:tools.price-methodology)。
 
 关注多件饰品时，可以[用 Python 更新关注列表](ref:docs.page:api.cs2-price-watchlist)。需要完整目录时，可以[同步全量价格快照](ref:docs.page:api.cs2-price-feed)。

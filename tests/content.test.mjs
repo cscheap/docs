@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { globSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { parse } from 'yaml';
 
 const read = path => readFileSync(path, 'utf8');
 const json = path => JSON.parse(read(path));
@@ -61,6 +62,25 @@ test('legacy documentation links lead directly to the same task in each locale',
       const entry = byPath.get(from);
       assert.equal(entry?.status, 308, from);
       assert.equal(entry.to, root + target, from);
+    }
+  }
+});
+
+test('published pages keep distinct, localized search titles and descriptions', () => {
+  for (const locale of locales) {
+    const seen = new Map();
+    for (const { id, stage, dir } of units) {
+      if (stage !== 'published') continue;
+      const file = join(dir, locale + '.mdx');
+      if (!existsSync(file)) continue;
+      const text = read(file);
+      const { seoTitle, title, description } = parse(text.split(/^---$/m)[1]);
+      for (const value of [seoTitle ?? title, description]) {
+        const key = value?.trim().toLocaleLowerCase(locale).replace(/\s+/g, ' ');
+        assert.ok(key, file);
+        assert.ok(!seen.has(key), locale + ': ' + seen.get(key) + ' / ' + id + ' share ' + value);
+        seen.set(key, id);
+      }
     }
   }
 });
